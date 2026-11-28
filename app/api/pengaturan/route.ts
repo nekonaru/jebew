@@ -49,6 +49,7 @@ const skema = z.object({
   ppn_aktif: z.enum(["true", "false"]).optional(),
   ppn_persen: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
   lokasi_aktif: z.enum(["true", "false"]).optional(),
+  jadwal_harian_aktif: z.enum(["true", "false"]).optional(),
 }).strict();
 
 export async function PUT(req: Request) {

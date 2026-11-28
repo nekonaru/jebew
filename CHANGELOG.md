@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v7.0.0
+
+Perbaikan menyeluruh pada status operasional dan konsistensi jam WIB.
+
+### Perbaikan
+
+- **Jam WIB eksplisit.** Waktu sekarang dihitung dari offset tetap `+07:00`, bukan format lokal yang bisa menghasilkan jam `24:xx`.
+- **Status sesuai jam.** Pukul 03.00 WIB kini "Toko tutup" bila jam buka `10:00 - 21:00`. Keterangan status memakai jam pengaturan yang sebenarnya.
+- **Jadwal harian tidak menimpa diam-diam.** Jadwal per hari hanya dipakai bila pemilik mengaktifkan opsi "Gunakan jadwal per hari" di Pengaturan.
+- **Satu sumber kebenaran.** Beranda, dashboard API, preorder API, dan halaman diagnostik memakai fungsi status yang sama.
+- **Fallback klien dihapus.** Konsumen hanya menampilkan status yang dihitung server, bukan menghitung ulang dari pengaturan mentah.
+- **Status punya jejak.** Setiap status kini memuat `sumber` dan `dihitung_pada` dengan akhir `+07:00`, ditampilkan di tooltip.
+- **Halaman diagnostik jam.** Pemilik bisa melihat jam WIB, jam toko, jadwal aktif, hari libur, dan status yang sedang dipakai website.
+- **Pengujian waktu tetap.** Tujuh kasus baru menguji subuh, siang, tengah malam, lintas hari, dan prioritas jadwal harian.
+
 ## final-v6.2.0
 
 Rilis penutup roadmap v6: multi-lokasi, backup, push, API mitra, dan observability.

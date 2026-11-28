@@ -5,7 +5,7 @@ import { formatRupiah, tanggalHariIni } from "@/lib/format.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
 
-const TAB = ["Promo", "Ulasan", "Jadwal harian", "Target", "Stok lanjutan", "Kalkulator", "Piutang", "Operasional", "Zona kirim", "Keuangan", "Langganan", "Artikel", "Riwayat resep"] as const;
+const TAB = ["Promo", "Ulasan", "Jadwal harian", "Target", "Stok lanjutan", "Kalkulator", "Piutang", "Operasional", "Zona kirim", "Keuangan", "Langganan", "Artikel", "Riwayat resep", "Diagnostik jam"] as const;
 type Tab = typeof TAB[number];
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
@@ -63,6 +63,7 @@ export default function HalamanLanjutan() {
   });
   const [formArtikel, setFormArtikel] = useState({ judul: "", isi: "" });
   const [riwayatResep, setRiwayatResep] = useState<Baris[]>([]);
+  const [diagnostik, setDiagnostik] = useState<Baris | null>(null);
 
   const muat = useCallback(async () => {
     try {
@@ -87,6 +88,9 @@ export default function HalamanLanjutan() {
       } else if (tab === "Langganan") {
         const d = await fetch("/api/langganan").then(ambilJson<{ langganan: Baris[] }>);
         setLangganan(d.langganan ?? []);
+      } else if (tab === "Diagnostik jam") {
+        const d = await fetch("/api/diagnostik/jadwal").then(ambilJson<Baris>);
+        setDiagnostik(d);
       } else if (tab === "Riwayat resep") {
         const d = await fetch("/api/riwayat-resep").then(ambilJson<{ riwayat: Baris[] }>);
         setRiwayatResep(d.riwayat ?? []);
@@ -160,7 +164,13 @@ export default function HalamanLanjutan() {
         body: JSON.stringify({ jadwal, libur: [], hapusLibur: [] }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Jadwal harian tersimpan."); void muat();
+      const pengaturanRes = await fetch("/api/pengaturan");
+      const p = await ambilJson<Record<string, string>>(pengaturanRes);
+      await fetch("/api/pengaturan", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...p, jadwal_harian_aktif: "true" }),
+      }).then(ambilJson);
+      setJenis("sukses"); setPesan("Jadwal harian tersimpan dan diaktifkan."); void muat();
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal menyimpan jadwal"); }
   }
 
@@ -541,6 +551,54 @@ export default function HalamanLanjutan() {
                 </li>
               ))}
               {artikel.length === 0 && <li className="text-sm text-tinta-lemah">Belum ada artikel.</li>}
+            </ul>
+          </Kartu>
+        </div>
+      )}
+
+      {tab === "Diagnostik jam" && diagnostik && (
+        <div className="space-y-5">
+          <Kartu>
+            <h2 className="text-lg font-semibold">Waktu sistem saat ini</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-xl bg-latar p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-tinta-lemah">Jam WIB</p>
+                <p className="mt-1 font-judul text-2xl font-semibold">{String((diagnostik.waktu as Baris)?.jam ?? "-")}</p>
+                <p className="text-xs text-tinta-lemah">{String((diagnostik.waktu as Baris)?.tanggal ?? "-")}</p>
+              </div>
+              <div className="rounded-xl bg-latar p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-tinta-lemah">Status toko</p>
+                <p className="mt-1 font-judul text-lg font-semibold">
+                  {String((diagnostik.status_toko as Baris)?.label ?? "-")}
+                </p>
+                <p className="text-xs text-tinta-lemah">{String((diagnostik.status_toko as Baris)?.keterangan ?? "-")}</p>
+              </div>
+              <div className="rounded-xl bg-latar p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-tinta-lemah">Status pre-order</p>
+                <p className="mt-1 font-judul text-lg font-semibold">
+                  {String((diagnostik.status_preorder as Baris)?.label ?? "-")}
+                </p>
+                <p className="text-xs text-tinta-lemah">{String((diagnostik.status_preorder as Baris)?.keterangan ?? "-")}</p>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-2 text-xs text-tinta-lemah sm:grid-cols-2">
+              <p>Jam toko: {String(diagnostik.jam_toko)} - {String(diagnostik.jam_tutup_toko)} WIB</p>
+              <p>Jam pre-order: {String(diagnostik.jam_preorder)} - {String(diagnostik.jam_tutup_preorder)} WIB</p>
+              <p>Jadwal harian aktif: {String(diagnostik.jadwal_harian_aktif)}</p>
+              <p>Sumber status: {String((diagnostik.status_toko as Baris)?.sumber ?? "-")}</p>
+              <p>Dihitung: {String((diagnostik.status_toko as Baris)?.dihitung_pada ?? "-")}</p>
+            </div>
+          </Kartu>
+          <Kartu>
+            <h2 className="text-lg font-semibold">Jadwal harian tersimpan</h2>
+            <p className="mt-1 text-xs text-tinta-lemah">Jadwal ini hanya dipakai bila opsi "Gunakan jadwal per hari" aktif di Pengaturan.</p>
+            <ul className="mt-4 space-y-1 text-xs">
+              {((diagnostik.jadwal as Baris[]) ?? []).map((j, i) => (
+                <li key={i} className="rounded-lg border border-garis px-3 py-2">
+                  {String(j.jenis)} - hari {Number(j.hari)} - {String(j.jam_buka)} sampai {String(j.jam_tutup)} - {j.aktif ? "aktif" : "libur"}
+                </li>
+              ))}
+              {((diagnostik.jadwal as Baris[]) ?? []).length === 0 && <li className="text-tinta-lemah">Tidak ada jadwal harian.</li>}
             </ul>
           </Kartu>
         </div>

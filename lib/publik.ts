@@ -34,6 +34,7 @@ export function pengaturanPublik(pengaturan: Record<string, string>) {
     ppn_aktif: pengaturan.ppn_aktif ?? "false",
     ppn_persen: pengaturan.ppn_persen ?? "0",
     lokasi_aktif: pengaturan.lokasi_aktif ?? "false",
+    jadwal_harian_aktif: pengaturan.jadwal_harian_aktif ?? "false",
   };
 }
 

@@ -170,6 +170,8 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **API mitra** | Endpoint menu untuk mitra dengan API key |
 | **Health detail** | `/api/health` memuat preorder aktif, stok menipis, dan notifikasi tertunda |
 | **Uji beban** | `npm run uji:beban` menguji seratus permintaan paralel |
+| **Status WIB akurat** | Jam dihitung dari offset `+07:00`, jadwal harian hanya aktif bila diaktifkan pemilik |
+| **Diagnostik jam** | Halaman Fitur lanjutan menampilkan jam WIB, sumber status, dan waktu perhitungan |
 | **Riwayat transaksi** | Saring berdasarkan tanggal, nomor, menu, metode, dan sumber, lalu lihat rincian atau unduh CSV |
 | **Lacak pesanan** | Halaman publik memakai kode lacak |
 | **Notifikasi** | Pesan WhatsApp terformat otomatis setelah pre-order dibuat |

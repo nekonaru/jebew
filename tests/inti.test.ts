@@ -6,7 +6,9 @@ import {
   type InfoBahan, type ItemResep,
 } from "../lib/inti-final.ts";
 import { formatRupiah, tanggalHariIni, tanggalParameter, tanggalValid } from "../lib/format.ts";
-import { hariTermasuk, jamDalamRentang, statusPreorder, statusToko } from "../lib/jadwal.ts";
+import {
+  hariTermasuk, jamDalamRentang, menitDalamRentang, statusPreorder, statusToko, wibSekarang,
+} from "../lib/jadwal.ts";
 import { cocokTOTP, kodeTOTP } from "../lib/totp.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "../lib/wa.ts";
 
@@ -165,6 +167,7 @@ test("jadwal harian menggantikan jam umum dan hari libur ditolak", () => {
     jam_buka: "10:00", jam_tutup: "21:00", hari_buka: "Senin - Minggu",
     toko_aktif: "true", preorder_aktif: "true",
     preorder_jam_buka: "10:00", preorder_jam_tutup: "21:00",
+    jadwal_harian_aktif: "true",
   };
   const jadwal = [
     { jenis: "toko", hari: 4, jam_buka: "08:00", jam_tutup: "20:00", aktif: true },
@@ -183,6 +186,49 @@ test("kode TOTP enam angka dan jendela verifikasi", () => {
   assert.equal(cocokTOTP(rahasia, kode, 1700000000000), true);
   assert.equal(cocokTOTP(rahasia, kode, 1700000030000), true);
   assert.equal(cocokTOTP(rahasia, "0000000", 1700000000000), false);
+});
+
+test("wibSekarang memakai offset tetap tanpa jam 24", () => {
+  const subuh = wibSekarang(new Date("2026-11-28T20:05:00Z"));
+  assert.equal(subuh.jam, "03:05");
+  assert.equal(subuh.hari, 0);
+  assert.equal(subuh.menit, 185);
+  const tengahMalam = wibSekarang(new Date("2026-11-28T17:05:00Z"));
+  assert.equal(tengahMalam.jam, "00:05");
+  assert.ok(!tengahMalam.jam.startsWith("24"));
+});
+
+test("status toko mengikuti jam WIB pada jam subuh dan siang", () => {
+  const pengaturan = {
+    toko_aktif: "true", jam_buka: "10:00", jam_tutup: "21:00",
+    hari_buka: "Senin - Minggu", jadwal_harian_aktif: "false",
+  };
+  assert.equal(statusToko(pengaturan, new Date("2026-11-28T20:05:00Z")).buka, false);
+  assert.equal(statusToko(pengaturan, new Date("2026-11-28T04:00:00Z")).buka, true);
+  const siang = statusToko(pengaturan, new Date("2026-11-28T04:00:00Z"));
+  assert.equal(siang.label, "Toko buka");
+  assert.equal(siang.sumber, "pengaturan");
+  assert.ok(siang.dihitung_pada.includes("+07:00"));
+});
+
+test("jadwal harian hanya dipakai bila diaktifkan", () => {
+  const pengaturan = {
+    toko_aktif: "true", jam_buka: "10:00", jam_tutup: "21:00",
+    hari_buka: "Senin - Minggu", jadwal_harian_aktif: "false",
+  };
+  const jadwal = [{ jenis: "toko", hari: 0, jam_buka: "00:00", jam_tutup: "23:59", aktif: true }];
+  const subuh = new Date("2026-11-28T20:05:00Z");
+  assert.equal(statusToko(pengaturan, subuh, jadwal).buka, false);
+  assert.equal(statusToko({ ...pengaturan, jadwal_harian_aktif: "true" }, subuh, jadwal).buka, true);
+  assert.equal(statusToko({ ...pengaturan, jadwal_harian_aktif: "true" }, subuh, jadwal).sumber, "jadwal_harian");
+});
+
+test("rentang menit mendukung lintas tengah malam", () => {
+  assert.equal(menitDalamRentang(180, "10:00", "21:00"), false);
+  assert.equal(menitDalamRentang(720, "10:00", "21:00"), true);
+  assert.equal(menitDalamRentang(180, "22:00", "06:00"), true);
+  assert.equal(menitDalamRentang(1380, "22:00", "06:00"), true);
+  assert.equal(menitDalamRentang(600, "22:00", "06:00"), false);
 });
 
 test("format rupiah dan tanggal", () => {

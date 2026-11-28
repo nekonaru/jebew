@@ -81,7 +81,10 @@ CREATE TABLE IF NOT EXISTS backup_terjadwal (
   ukuran INTEGER NOT NULL DEFAULT 0,
   isi TEXT NOT NULL
 );
-INSERT INTO pengaturan (kunci, nilai) VALUES ('lokasi_aktif', 'false') ON CONFLICT (kunci) DO NOTHING;
+INSERT INTO pengaturan (kunci, nilai) VALUES
+  ('lokasi_aktif', 'false'),
+  ('jadwal_harian_aktif', 'false')
+ON CONFLICT (kunci) DO NOTHING;
 ALTER TABLE preorder ADD COLUMN IF NOT EXISTS lokasi_id INTEGER REFERENCES lokasi(id);
 
 ALTER TABLE preorder ADD COLUMN IF NOT EXISTS pajak INTEGER NOT NULL DEFAULT 0 CHECK (pajak >= 0);

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { besokWIB, formatRupiah, jamMenitWIB, tanggalHariIni } from "@/lib/format.ts";
-import { statusPreorder, statusToko } from "@/lib/jadwal.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, CentangSukses, Dialog, Langkah, Pesan, Tombol } from "./ui.tsx";
 
@@ -12,7 +11,9 @@ type Menu = {
   porsi: number; tersedia: boolean; varian: { id: number; nama: string; harga_tambahan: number }[];
 };
 type Slot = { id: number; tanggal: string; jam: string; kuota: number; dipakai: number };
-type InfoStatus = { buka: boolean; label: string; keterangan: string };
+type InfoStatus = {
+  buka: boolean; label: string; keterangan: string; sumber?: string; dihitung_pada?: string;
+};
 type PengaturanTampil = {
   nama_usaha?: string; tagline?: string; whatsapp_admin?: string;
   hari_buka?: string; jam_buka?: string; jam_tutup?: string; toko_aktif?: string;
@@ -470,8 +471,14 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     finally { setLoading(false); }
   }
 
-  const statusTokoSaatIni = data.pengaturan.status_toko ?? statusToko(data.pengaturan);
-  const statusPreorderSaatIni = data.pengaturan.status_preorder ?? statusPreorder(data.pengaturan);
+  const statusTutup: InfoStatus = {
+    buka: false, label: "Toko tutup", keterangan: "Status belum tersedia", sumber: "pengaturan", dihitung_pada: "",
+  };
+  const statusPreorderTutup: InfoStatus = {
+    buka: false, label: "Pre-order ditutup", keterangan: "Status belum tersedia", sumber: "pengaturan", dihitung_pada: "",
+  };
+  const statusTokoSaatIni = data.pengaturan.status_toko ?? statusTutup;
+  const statusPreorderSaatIni = data.pengaturan.status_preorder ?? statusPreorderTutup;
   const tokoBuka = statusTokoSaatIni.buka;
   const preorderBuka = statusPreorderSaatIni.buka;
   const tersediaCount = data.menu.filter((m) => m.tersedia).length;
@@ -508,6 +515,11 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <p className="mt-1 text-sm font-semibold text-tinta">{data.pengaturan.hari_buka ?? "Senin - Minggu"}</p>
                 <p className="text-sm text-tinta-lemah">{data.pengaturan.jam_buka ?? "10:00"} - {data.pengaturan.jam_tutup ?? "21:00"} WIB</p>
                 <p className="mt-1 text-[11px] text-tinta-lemah">{statusTokoSaatIni.keterangan}</p>
+                {statusTokoSaatIni.dihitung_pada && (
+                  <p className="mt-1 text-[10px] text-tinta-lemah">
+                    Dihitung {statusTokoSaatIni.dihitung_pada} dari {statusTokoSaatIni.sumber ?? "pengaturan"}
+                  </p>
+                )}
               </div>
             </div>
             <div className="group relative flex items-center">
@@ -527,6 +539,11 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                   {data.pengaturan.preorder_jam_buka ?? "10:00"} - {data.pengaturan.preorder_jam_tutup ?? "21:00"} WIB
                 </p>
                 <p className="mt-1 text-[11px] text-tinta-lemah">{statusPreorderSaatIni.keterangan}</p>
+                {statusPreorderSaatIni.dihitung_pada && (
+                  <p className="mt-1 text-[10px] text-tinta-lemah">
+                    Dihitung {statusPreorderSaatIni.dihitung_pada} dari {statusPreorderSaatIni.sumber ?? "pengaturan"}
+                  </p>
+                )}
               </div>
             </div>
             <button type="button" onClick={() => setDialogKeranjang(true)}
