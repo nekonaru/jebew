@@ -11,17 +11,31 @@ export async function ambilPengaturan(): Promise<Record<string, string>> {
   return Object.fromEntries(baris.map((b) => [b.kunci, b.nilai]));
 }
 
+const KUNCI_PENTING = [
+  "jam_buka", "jam_tutup", "hari_buka", "preorder_jam_buka", "preorder_jam_tutup",
+  "toko_aktif", "preorder_aktif", "jadwal_harian_aktif", "pemeliharaan",
+  "minimum_preorder", "biaya_kirim", "bundling_aktif", "bundling_min", "bundling_diskon",
+  "batal_batas_menit", "ppn_aktif", "ppn_persen", "lokasi_aktif", "whatsapp_admin",
+];
+
 export async function simpanPengaturan(
   nilai: Record<string, string>, actorId?: number,
 ): Promise<void> {
   await denganTransaksi(async () => {
+    const lama = await ambilPengaturan();
     for (const [kunci, isi] of Object.entries(nilai)) {
       await jalankan(
         "INSERT INTO pengaturan (kunci, nilai) VALUES ($1,$2) ON CONFLICT (kunci) DO UPDATE SET nilai = EXCLUDED.nilai",
         [kunci, isi],
       );
     }
-    await catatAudit(actorId ? { id: actorId } : null, "ubah", "pengaturan", "Identitas dan jam operasional diperbarui");
+    const perubahan = KUNCI_PENTING
+      .filter((kunci) => Object.prototype.hasOwnProperty.call(nilai, kunci) && lama[kunci] !== nilai[kunci])
+      .map((kunci) => `${kunci}: ${lama[kunci] ?? "-"} -> ${nilai[kunci]}`);
+    const rincian = perubahan.length > 0
+      ? `Perubahan pengaturan: ${perubahan.join(", ")}`
+      : "Pengaturan diperbarui";
+    await catatAudit(actorId ? { id: actorId } : null, "ubah", "pengaturan", rincian);
   });
 }
 

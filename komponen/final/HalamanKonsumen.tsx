@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { besokWIB, formatRupiah, jamMenitWIB, tanggalHariIni } from "@/lib/format.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, CentangSukses, Dialog, Langkah, Pesan, Tombol } from "./ui.tsx";
@@ -92,6 +92,10 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [lokasiList, setLokasiList] = useState<{ id: number; nama: string; alamat: string }[]>([]);
   const [lokasiId, setLokasiId] = useState("");
   const [buktiGambar, setBuktiGambar] = useState("");
+  const gagalMuatRef = useRef(0);
+  const [ringkasanServer, setRingkasanServer] = useState<{
+    subtotal: number; diskon: number; ongkir: number; pajak: number; total: number;
+  } | null>(null);
   const [ulasanPublik, setUlasanPublik] = useState<{
     rating: number; komentar: string; dibuat_pada: string; foto?: string;
   }[]>([]);
@@ -118,7 +122,10 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       setDiperbarui(new Intl.DateTimeFormat("id-ID", {
         timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit",
       }).format(new Date()));
-    } catch { /* biarkan data awal */ }
+      gagalMuatRef.current = 0;
+    } catch {
+      gagalMuatRef.current = Math.min(3, gagalMuatRef.current + 1);
+    }
   }, []);
   useEffect(() => {
     void fetch("/api/slot").then(ambilJson<{ slot: Slot[] }>).then((s) => setSlot(s.slot ?? [])).catch(() => {});
@@ -136,10 +143,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         setUlasanPublik(d?.ulasan ?? []))
       .catch(() => setUlasanPublik([]));
     void muat();
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") void muat();
-    }, 15000);
-    return () => clearInterval(t);
+    let timer: ReturnType<typeof setTimeout>;
+    let aktif = true;
+    const jadwalkan = () => {
+      const jeda = Math.min(60000, 15000 * (2 ** gagalMuatRef.current));
+      timer = setTimeout(() => {
+        if (!aktif) return;
+        if (document.visibilityState === "visible") void muat();
+        jadwalkan();
+      }, jeda);
+    };
+    jadwalkan();
+    return () => { aktif = false; clearTimeout(timer); };
   }, [muat]);
 
   useEffect(() => {
@@ -394,7 +409,28 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const dasarTotal = Math.max(0, totalCheckout - diskonPromo - diskonPoin + ongkirDiperkirakan);
   const pajakDiperkirakan = data.pengaturan.ppn_aktif === "true"
     ? Math.floor(dasarTotal * Math.min(100, Number(data.pengaturan.ppn_persen ?? 0)) / 100) : 0;
-  const totalAkhir = dasarTotal + pajakDiperkirakan;
+  const totalAkhir = ringkasanServer?.total ?? dasarTotal + pajakDiperkirakan;
+
+  useEffect(() => {
+    if (!dialogCheckout || keranjang.length === 0) { setRingkasanServer(null); return; }
+    const t = setTimeout(() => {
+      void fetch("/api/preorder/pratinjau", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: keranjang.map((i) => ({ menu_id: i.menuId, varian_id: i.varianId, jumlah: i.jumlah })),
+          whatsapp: whatsapp || "081200000000",
+          kode_promo: kodePromo.trim() || undefined,
+          poin_dipakai: Number(poinDipakai || 0) > 0 ? Number(poinDipakai) : undefined,
+          tipe_pesanan: tipePesanan,
+          zona_id: tipePesanan === "kirim" && zonaId ? Number(zonaId) : undefined,
+        }),
+      }).then((r) => r.ok ? r.json() : null)
+        .then((d: { ringkasan?: { subtotal: number; diskon: number; ongkir: number; pajak: number; total: number } } | null) =>
+          setRingkasanServer(d?.ringkasan ?? null))
+        .catch(() => setRingkasanServer(null));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [dialogCheckout, keranjang, whatsapp, kodePromo, poinDipakai, tipePesanan, zonaId]);
 
   async function kirim(e: FormEvent) {
     e.preventDefault();
@@ -882,15 +918,15 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </p>
           </div>
           <div className="rounded-xl bg-latar px-4 py-3 text-sm lg:sticky lg:top-0 lg:z-10 lg:shadow-sm">
-            <div className="flex justify-between"><span>{jumlahItem} item pesanan</span><span className="font-semibold">{formatRupiah(totalCheckout)}</span></div>
-            {(diskonPromo > 0 || diskonPoin > 0) && (
-              <div className="flex justify-between text-sukses"><span>Diskon</span><span>- {formatRupiah(diskonPromo + diskonPoin)}</span></div>
+            <div className="flex justify-between"><span>{jumlahItem} item pesanan</span><span className="font-semibold">{formatRupiah(ringkasanServer?.subtotal ?? totalCheckout)}</span></div>
+            {((ringkasanServer?.diskon ?? diskonPromo + diskonPoin) > 0) && (
+              <div className="flex justify-between text-sukses"><span>Diskon</span><span>- {formatRupiah(ringkasanServer?.diskon ?? diskonPromo + diskonPoin)}</span></div>
             )}
-            {ongkirDiperkirakan > 0 && (
-              <div className="flex justify-between"><span>Estimasi ongkir</span><span>{formatRupiah(ongkirDiperkirakan)}</span></div>
+            {((ringkasanServer?.ongkir ?? ongkirDiperkirakan) > 0) && (
+              <div className="flex justify-between"><span>Estimasi ongkir</span><span>{formatRupiah(ringkasanServer?.ongkir ?? ongkirDiperkirakan)}</span></div>
             )}
-            {pajakDiperkirakan > 0 && (
-              <div className="flex justify-between"><span>PPN</span><span>{formatRupiah(pajakDiperkirakan)}</span></div>
+            {((ringkasanServer?.pajak ?? pajakDiperkirakan) > 0) && (
+              <div className="flex justify-between"><span>PPN</span><span>{formatRupiah(ringkasanServer?.pajak ?? pajakDiperkirakan)}</span></div>
             )}
             <div className="flex justify-between border-t border-garis pt-2 font-bold"><span>Total bayar</span><span>{formatRupiah(totalAkhir)}</span></div>
           </div>

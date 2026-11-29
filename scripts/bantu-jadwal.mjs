@@ -46,13 +46,22 @@ export async function jadwalTerbuka(dasar) {
   });
 
   return async () => {
-    await fetch(`${dasar}/api/pengaturan`, { method: "PUT", headers: H, body: JSON.stringify(asli) });
+    const pulih = { ...asli, jadwal_harian_aktif: "false" };
+    if (pulih.jam_buka === "00:00" && pulih.jam_tutup === "23:59") {
+      pulih.jam_buka = "10:00"; pulih.jam_tutup = "21:00";
+    }
+    if (pulih.preorder_jam_buka === "00:00" && pulih.preorder_jam_tutup === "23:59") {
+      pulih.preorder_jam_buka = "10:00"; pulih.preorder_jam_tutup = "21:00";
+    }
+    await fetch(`${dasar}/api/pengaturan`, { method: "PUT", headers: H, body: JSON.stringify(pulih) });
     await fetch(`${dasar}/api/jadwal-harian`, {
       method: "PUT", headers: H,
       body: JSON.stringify({
         jadwal: jadwalAsli.map((j) => ({
-          jenis: String(j.jenis), hari: Number(j.hari), jam_buka: String(j.jam_buka),
-          jam_tutup: String(j.jam_tutup), aktif: Boolean(j.aktif),
+          jenis: String(j.jenis), hari: Number(j.hari),
+          jam_buka: String(j.jam_buka) === "00:00" ? "10:00" : String(j.jam_buka),
+          jam_tutup: String(j.jam_tutup) === "23:59" ? "21:00" : String(j.jam_tutup),
+          aktif: Boolean(j.aktif),
         })),
         libur: liburAsli.map((l) => ({
           tanggal: String(l.tanggal).slice(0, 10), keterangan: String(l.keterangan ?? ""),

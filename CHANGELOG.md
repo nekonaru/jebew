@@ -1,5 +1,21 @@
 # Riwayat Perubahan
 
+## final-v7.1.0
+
+Pendalaman fitur yang sudah ada: satu sumber data, satu perhitungan checkout, dan verifikasi produksi.
+
+### Perbaikan
+
+- **Satu sumber pengaturan.** Beranda, dashboard API, dan preorder API memakai satu helper yang mengambil pengaturan langsung dari database tanpa cache 5 detik.
+- **Menu tetap di-cache.** Menu statis di-cache 30 detik, tetapi status dan pengaturan selalu segar.
+- **Diff perubahan pengaturan.** Perubahan jam, status, PPN, bundling, dan kunci penting lainnya kini tercatat di log audit dengan nilai lama dan baru.
+- **Satu perhitungan checkout.** Endpoint pratinjau dan penyimpanan preorder memakai fungsi `hitungRingkasan` yang sama, sehingga angka di ringkasan dan pesanan identik.
+- **Ringkasan dari server.** Checkout menampilkan subtotal, diskon, ongkir, PPN, dan total hasil perhitungan server.
+- **Polling mundur.** Penyegaran beranda melambat otomatis sampai 60 detik bila permintaan gagal, dan tetap berhenti saat tab tidak terlihat.
+- **Akses pengaturan diperketat.** `GET /api/pengaturan` hanya untuk pemilik, sedangkan pengguna tanpa sesi mendapat 401.
+- **Verifikasi produksi satu perintah.** `npm run verifikasi:produksi` memeriksa health, beranda, promo, artikel, dashboard, zona, lokasi, dan status WIB.
+- **Matriks akses diuji.** Pengguna peran dapur diuji tidak bisa mengakses pengaturan dan laporan, tetapi boleh melihat preorder.
+
 ## final-v7.0.0
 
 Perbaikan menyeluruh pada status operasional dan konsistensi jam WIB.

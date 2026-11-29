@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { galat } from "@/lib/api-final.ts";
 import { ambilMenuPublik } from "@/lib/final/menu.ts";
-import { ambilPengaturan } from "@/lib/final/pengaturan.ts";
-import { pengaturanPublik } from "@/lib/publik.ts";
-import { statusPreorder, statusToko } from "@/lib/jadwal.ts";
-import { ambilHariLibur, ambilJadwalHarian } from "@/lib/final/tambahan.ts";
+import { dataPengunjungSegar } from "@/lib/publik.ts";
 
 export const runtime = "nodejs";
 
@@ -22,37 +19,17 @@ async function denganCobaUlang<T>(kerja: () => Promise<T>, sisa = 1): Promise<T>
   }
 }
 
-/** Data publik untuk website konsumen. Tidak memuat statistik keuangan. */
-const dataPublik = unstable_cache(
-  async () => {
-    const [menu, pengaturan] = await denganCobaUlang(() => Promise.all([
-      ambilMenuPublik(), ambilPengaturan(),
-    ]));
-    return {
-      menu,
-      pengaturan: pengaturanPublik(pengaturan),
-    };
-  },
-  ["status-final"],
-  { revalidate: 5, tags: ["status-final"] },
+/** Menu statis boleh di-cache. Pengaturan dan status selalu diambil segar. */
+const menuPublik = unstable_cache(
+  () => denganCobaUlang(() => ambilMenuPublik()),
+  ["menu-final"],
+  { revalidate: 30, tags: ["status-final"] },
 );
 
 export async function GET() {
   try {
-    const data = await dataPublik();
-    const [jadwal, libur] = await Promise.all([ambilJadwalHarian(), ambilHariLibur()]);
-    const jadwalHari = jadwal.map((j) => ({
-      jenis: String(j.jenis), hari: Number(j.hari),
-      jam_buka: String(j.jam_buka), jam_tutup: String(j.jam_tutup), aktif: Boolean(j.aktif),
-    }));
-    const tanggalLibur = libur.map((l) => String(l.tanggal).slice(0, 10));
-    // Status dihitung setiap permintaan agar perubahan pemilik langsung terlihat.
-    const pengaturan = {
-      ...data.pengaturan,
-      status_toko: statusToko(data.pengaturan, new Date(), jadwalHari, tanggalLibur),
-      status_preorder: statusPreorder(data.pengaturan, new Date(), jadwalHari, tanggalLibur),
-    };
-    return NextResponse.json({ menu: data.menu, pengaturan }, {
+    const [menu, pengaturan] = await Promise.all([menuPublik(), dataPengunjungSegar()]);
+    return NextResponse.json({ menu, pengaturan }, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (kesalahan) {

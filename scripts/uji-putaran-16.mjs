@@ -21,7 +21,9 @@ const po = d.pengaturan?.status_preorder ?? {};
 catat("dashboard memuat status", Boolean(toko.label && po.label), `${toko.label} / ${po.label}`);
 catat("sumber status pengaturan", toko.sumber === "pengaturan", String(toko.sumber));
 catat("waktu dihitung WIB", String(toko.dihitung_pada ?? "").endsWith("+07:00"), String(toko.dihitung_pada));
-catat("jam toko sesuai pengaturan", String(toko.keterangan ?? "").includes(String(d.pengaturan?.jam_buka ?? "")), String(toko.keterangan));
+catat("jam toko sesuai pengaturan",
+  String(toko.keterangan ?? "").includes(String(d.pengaturan?.jam_tutup ?? "")),
+  String(toko.keterangan));
 
 const halaman = await api("/");
 catat("halaman memuat label status yang sama", halaman.status === 200 && halaman.teks.includes(String(toko.label)), String(halaman.status));

@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   try {
-    const { penolakan } = await aman(req, "masuk");
+    const { penolakan } = await aman(req, "pemilik");
     if (penolakan) return penolakan;
     return NextResponse.json(await ambilPengaturan());
   } catch (e) { return galat(e) as NextResponse; }

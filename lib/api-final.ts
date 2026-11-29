@@ -115,7 +115,7 @@ export async function aman(
   }
 
   const pengguna = await penggunaSaatIni();
-  if (peran === "masuk" && !pengguna) {
+  if (peran !== "publik" && !pengguna) {
     return { penolakan: Response.json({ pesan: "Silakan masuk" }, { status: 401 }), pengguna: null };
   }
   if (peran === "pemilik" && pengguna?.peran !== "pemilik") {

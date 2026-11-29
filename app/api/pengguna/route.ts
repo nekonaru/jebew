@@ -47,8 +47,18 @@ export async function DELETE(req: Request) {
   try {
     const { penolakan, pengguna } = await aman(req, "pemilik");
     if (penolakan) return penolakan;
-    const badan = z.object({ id: z.number().int().positive() }).strict().parse(await bacaJsonTerbatasi(req));
-    await hapusPengguna(badan.id, pengguna?.id);
+    const dariTautan = Number(new URL(req.url).searchParams.get("id") ?? 0);
+    let id = dariTautan;
+    if (!id) {
+      const teks = await req.text();
+      if (teks.trim()) {
+        id = z.object({ id: z.number().int().positive() }).strict().parse(JSON.parse(teks)).id;
+      }
+    }
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json({ pesan: "Id pengguna tidak valid" }, { status: 400 });
+    }
+    await hapusPengguna(id, pengguna?.id);
     return NextResponse.json({ berhasil: true });
   } catch (e) { return galat(e) as NextResponse; }
 }

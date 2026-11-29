@@ -1,6 +1,6 @@
 {
   "name": "jebew",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -23,6 +23,8 @@
     "uji:putaran-15": "node scripts/uji-putaran-15.mjs",
     "uji:beban": "node scripts/uji-beban.mjs",
     "uji:putaran-16": "node scripts/uji-putaran-16.mjs",
+    "verifikasi:produksi": "node scripts/verifikasi-produksi.mjs",
+    "uji:putaran-17": "node scripts/uji-putaran-17.mjs",
     "bersih:laju": "node scripts/bersihkan-laju.mjs",
     "muat:contoh": "node scripts/muat-contoh.mjs",
     "verifikasi": "npm run typecheck && npm run test && npm run build"

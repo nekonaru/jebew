@@ -1,4 +1,29 @@
 import { statusPreorder, statusToko, type JadwalHari } from "./jadwal.ts";
+import { ambilPengaturan } from "./final/pengaturan.ts";
+import { ambilHariLibur, ambilJadwalHarian } from "./final/tambahan.ts";
+
+/** Ubah baris database menjadi jadwal yang dipakai mesin status. */
+export function jadwalDariBaris(baris: Record<string, unknown>[]): JadwalHari[] {
+  return baris.map((j) => ({
+    jenis: String(j.jenis),
+    hari: Number(j.hari),
+    jam_buka: String(j.jam_buka),
+    jam_tutup: String(j.jam_tutup),
+    aktif: Boolean(j.aktif),
+  }));
+}
+
+/** Ambil data publik lengkap langsung dari database, tanpa cache pengaturan. */
+export async function dataPengunjungSegar() {
+  const [pengaturan, jadwal, libur] = await Promise.all([
+    ambilPengaturan(), ambilJadwalHarian(), ambilHariLibur(),
+  ]);
+  return dataPengunjung(
+    pengaturan,
+    jadwalDariBaris(jadwal as Record<string, unknown>[]),
+    libur.map((l) => String(l.tanggal).slice(0, 10)),
+  );
+}
 
 /** Daftar putih pengaturan yang boleh dikirim ke pengunjung website. */
 export function pengaturanPublik(pengaturan: Record<string, string>) {

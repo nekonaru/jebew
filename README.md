@@ -172,6 +172,8 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Uji beban** | `npm run uji:beban` menguji seratus permintaan paralel |
 | **Status WIB akurat** | Jam dihitung dari offset `+07:00`, jadwal harian hanya aktif bila diaktifkan pemilik |
 | **Diagnostik jam** | Halaman Fitur lanjutan menampilkan jam WIB, sumber status, dan waktu perhitungan |
+| **Satu sumber data** | Beranda, dashboard, dan checkout memakai perhitungan server yang sama |
+| **Verifikasi produksi** | `npm run verifikasi:produksi` memeriksa seluruh endpoint publik dan status WIB |
 | **Riwayat transaksi** | Saring berdasarkan tanggal, nomor, menu, metode, dan sumber, lalu lihat rincian atau unduh CSV |
 | **Lacak pesanan** | Halaman publik memakai kode lacak |
 | **Notifikasi** | Pesan WhatsApp terformat otomatis setelah pre-order dibuat |

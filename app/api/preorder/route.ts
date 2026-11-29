@@ -2,14 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { ambilPreorder, selesaikanPreorder, simpanPreorder, ubahStatusPreorder } from "@/lib/final/transaksi.ts";
-import { ambilPengaturan } from "@/lib/final/pengaturan.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "@/lib/wa.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
-import { statusPreorder } from "@/lib/jadwal.ts";
-import {
-  ambilHariLibur, ambilJadwalHarian, ambilPoin, pakaiPromo, tukarPoin,
-} from "@/lib/final/tambahan.ts";
+import { dataPengunjungSegar } from "@/lib/publik.ts";
+import { ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -104,18 +101,11 @@ export async function POST(req: Request) {
     if (!(await izinLaju(kunci, 5, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak pre-order. Coba lagi sebentar." }, { status: 429 });
     }
-    const [pengaturan, jadwal, libur] = await Promise.all([
-      ambilPengaturan(), ambilJadwalHarian(), ambilHariLibur(),
-    ]);
-    if ((pengaturan.pemeliharaan ?? "false") === "true") {
+    const pengaturan = await dataPengunjungSegar();
+    if (pengaturan.pemeliharaan === "true") {
       return NextResponse.json({ pesan: "Warung sedang dalam pemeliharaan. Coba lagi sebentar." }, { status: 503 });
     }
-    const jadwalPreorder = statusPreorder(pengaturan, new Date(),
-      jadwal.map((j) => ({
-        jenis: String(j.jenis), hari: Number(j.hari),
-        jam_buka: String(j.jam_buka), jam_tutup: String(j.jam_tutup), aktif: Boolean(j.aktif),
-      })),
-      libur.map((l) => String(l.tanggal).slice(0, 10)));
+    const jadwalPreorder = pengaturan.status_preorder;
     if (!jadwalPreorder.buka) {
       return NextResponse.json({ pesan: jadwalPreorder.keterangan }, { status: 403 });
     }
@@ -198,6 +188,7 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({
       kode: hasil.kode, kode_lacak: hasil.kode_lacak, total: hasil.total, ongkir: hasil.ongkir,
+      ringkasan: hasil.ringkasan,
       items: hasil.items.map(({ hpp: _hpp, ...i }) => i),
       pesan,
       tautan: tautanWhatsApp(nomorAdmin, pesan) || null,

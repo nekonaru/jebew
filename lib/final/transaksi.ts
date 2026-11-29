@@ -218,10 +218,56 @@ function kodePendek(panjang: number): string {
   return randomBytes(panjang).toString("hex").toUpperCase().slice(0, panjang * 2);
 }
 
+/** Satu-satunya tempat menghitung angka checkout. Dipakai simulasi dan penyimpanan. */
+export type RingkasanInput = Pick<PreorderInput,
+  "items" | "whatsapp" | "kode_promo" | "poin_dipakai" | "tipe_pesanan"
+  | "minimum" | "ongkir" | "bundling" | "tingkat" | "ppn"
+>;
+
+export async function hitungRingkasan(input: RingkasanInput) {
+  const idsMenu = [...new Set(input.items.map((i) => i.menu_id))];
+  await query("SELECT id FROM menu WHERE id = ANY($1::int[]) FOR SHARE", [idsMenu]);
+  const { barang } = await siapkanBarang(input.items);
+  const subtotal = barang.reduce((n, b) => n + b.subtotal, 0);
+  const promo = input.kode_promo ? await validasiPromo(input.kode_promo, subtotal) : null;
+  const poin = Math.max(0, Math.floor(Number(input.poin_dipakai ?? 0)));
+  let diskonPoin = 0;
+  if (poin > 0) {
+    if (poin % 100 !== 0) throw new GalatBisnis("Penukaran poin kelipatan 100");
+    const saldo = await ambilPoin(input.whatsapp);
+    if (saldo.poin < poin) throw new GalatBisnis("Poin tidak cukup");
+    diskonPoin = Math.floor(poin / 100) * 5000;
+  }
+  const minimum = Math.max(0, Math.floor(Number(input.minimum ?? 0)));
+  if (subtotal < minimum) throw new GalatBisnis(`Minimum preorder ${minimum}`);
+  const ongkir = input.tipe_pesanan === "kirim"
+    ? Math.max(0, Math.floor(Number(input.ongkir ?? 0))) : 0;
+  const jumlahPorsi = input.items.reduce((n, i) => n + i.jumlah, 0);
+  const diskonBundling = input.bundling?.aktif && jumlahPorsi >= input.bundling.min
+    ? Math.floor(subtotal * Math.min(100, input.bundling.diskon) / 100) : 0;
+  const persenTingkat = input.tingkat === "Platinum" ? 5 : input.tingkat === "Gold" ? 3
+    : input.tingkat === "Silver" ? 2 : 0;
+  const diskonTingkat = Math.floor(subtotal * persenTingkat / 100);
+  const diskon = Math.min(subtotal,
+    (promo?.diskon ?? 0) + diskonPoin + diskonBundling + diskonTingkat);
+  const pajak = input.ppn?.aktif
+    ? Math.floor((subtotal - diskon + ongkir) * Math.min(100, input.ppn.persen) / 100) : 0;
+  const total = subtotal - diskon + ongkir + pajak;
+  return {
+    barang, subtotal, promo, poin, diskonPromo: promo?.diskon ?? 0,
+    diskonPoin, diskonBundling, diskonTingkat, diskon, ongkir, pajak, total,
+    ringkasan: {
+      subtotal, diskonPromo: promo?.diskon ?? 0, diskonPoin, diskonBundling,
+      diskonTingkat, diskon, ongkir, pajak, total,
+    },
+  };
+}
+
 export async function simpanPreorder(input: PreorderInput): Promise<{
   kode: string; kode_lacak: string; total: number; diskon: number; ongkir: number; pajak: number;
   items: Barang[]; kode_promo: string | null; poin_dipakai: number; zona_kirim: string;
   lokasi_id: number | null; lokasi_nama: string;
+  ringkasan: Awaited<ReturnType<typeof hitungRingkasan>>["ringkasan"];
 }> {
   return denganTransaksi(async () => {
     if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(input.waktu_ambil)
@@ -235,36 +281,8 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
         throw new GalatBisnis("Waktu ambil sudah lewat");
       }
     }
-    // Kunci menu yang dipesan agar penghapusan menu tidak bisa menyela preprocessing.
-    const idsMenu = [...new Set(input.items.map((i) => i.menu_id))];
-    await query("SELECT id FROM menu WHERE id = ANY($1::int[]) FOR SHARE", [idsMenu]);
-    const { barang } = await siapkanBarang(input.items);
-    const subtotal = barang.reduce((n, b) => n + b.subtotal, 0);
-    const promo = input.kode_promo ? await validasiPromo(input.kode_promo, subtotal) : null;
-    const poin = Math.max(0, Math.floor(Number(input.poin_dipakai ?? 0)));
-    let diskonPoin = 0;
-    if (poin > 0) {
-      if (poin % 100 !== 0) throw new GalatBisnis("Penukaran poin kelipatan 100");
-      const saldo = await ambilPoin(input.whatsapp);
-      if (saldo.poin < poin) throw new GalatBisnis("Poin tidak cukup");
-      diskonPoin = Math.floor(poin / 100) * 5000;
-    }
-    const minimum = Math.max(0, Math.floor(Number(input.minimum ?? 0)));
-    if (subtotal < minimum) {
-      throw new GalatBisnis(`Minimum preorder ${minimum}`);
-    }
-    const ongkir = input.tipe_pesanan === "kirim"
-      ? Math.max(0, Math.floor(Number(input.ongkir ?? 0))) : 0;
-    const jumlahPorsi = input.items.reduce((n, i) => n + i.jumlah, 0);
-    const bundling = input.bundling?.aktif && jumlahPorsi >= input.bundling.min
-      ? Math.floor(subtotal * Math.min(100, input.bundling.diskon) / 100) : 0;
-    const persenTingkat = input.tingkat === "Platinum" ? 5 : input.tingkat === "Gold" ? 3
-      : input.tingkat === "Silver" ? 2 : 0;
-    const diskonTingkat = Math.floor(subtotal * persenTingkat / 100);
-    const diskon = Math.min(subtotal, (promo?.diskon ?? 0) + diskonPoin + bundling + diskonTingkat);
-    const pajak = input.ppn?.aktif
-      ? Math.floor((subtotal - diskon + ongkir) * Math.min(100, input.ppn.persen) / 100) : 0;
-    const total = subtotal - diskon + ongkir + pajak;
+    const hitungan = await hitungRingkasan(input);
+    const { barang, promo, poin, diskon, ongkir, pajak, total } = hitungan;
     const kode = `JBW-${kodePendek(3)}`;
     const kodeLacak = kodePendek(4);
 
@@ -305,6 +323,7 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
       zona_kirim: input.zona_kirim ?? "",
       lokasi_id: input.lokasi_id ?? null,
       lokasi_nama: input.lokasi_nama ?? "",
+      ringkasan: hitungan.ringkasan,
     };
   });
 }
