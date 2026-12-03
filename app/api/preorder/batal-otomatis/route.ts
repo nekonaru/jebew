@@ -9,7 +9,7 @@ export const maxDuration = 60;
 /** Batalkan preorder aktif yang sudah lewat waktu ambil. Dijalankan pemilik atau Cron. */
 export async function POST(req: Request) {
   try {
-    const rahasia = (process.env.CRON_RAHASIA ?? "").trim();
+    const rahasia = (process.env.CRON_SECRET ?? process.env.CRON_RAHASIA ?? "").trim();
     const panggilanCron = rahasia !== "" && req.headers.get("authorization") === `Bearer ${rahasia}`;
     let pengguna = null;
     if (!panggilanCron) {

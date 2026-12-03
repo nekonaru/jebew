@@ -17,7 +17,7 @@ const TABEL = [
 /** Cadangan otomatis ke tabel internal. Dipanggil Cron dengan bearer token. */
 export async function POST(req: Request) {
   try {
-    const rahasia = (process.env.CRON_RAHASIA ?? "").trim();
+    const rahasia = (process.env.CRON_SECRET ?? process.env.CRON_RAHASIA ?? "").trim();
     if (!rahasia || req.headers.get("authorization") !== `Bearer ${rahasia}`) {
       return NextResponse.json({ pesan: "Tidak diizinkan" }, { status: 403 });
     }
