@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { ambilPreorder, selesaikanPreorder, simpanPreorder, ubahStatusPreorder } from "@/lib/final/transaksi.ts";
+import { ambilMenuPublik } from "@/lib/final/menu.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "@/lib/wa.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
 import { dataPengunjungSegar } from "@/lib/publik.ts";
-import { ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
+import { jamDalamRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
+import { ambilJadwalHarian, ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -115,11 +117,37 @@ export async function POST(req: Request) {
       return NextResponse.json({ pesan: "Nomor WhatsApp admin belum dikonfigurasi" }, { status: 500 });
     }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
+    const menuPublik = await ambilMenuPublik();
+    const petaKategori = new Map(menuPublik.map((m) => [m.id, m.kategori]));
+    const adaMenuUtama = badan.items.some((i) => {
+      const kategoriItem = petaKategori.get(i.menu_id) ?? "";
+      return kategoriItem !== "Minuman" && kategoriItem !== "Extra Topping";
+    });
+    if (!adaMenuUtama) {
+      return NextResponse.json({ pesan: "Tambahkan minimal satu menu utama untuk pre-order" }, { status: 400 });
+    }
     if (badan.tipe_pesanan === "dine_in" && !badan.meja?.trim()) {
       return NextResponse.json({ pesan: "Nomor meja wajib diisi untuk makan di tempat" }, { status: 400 });
     }
     if (badan.tipe_pesanan === "kirim" && !badan.alamat_kirim?.trim()) {
       return NextResponse.json({ pesan: "Alamat kirim wajib diisi untuk pesanan dikirim" }, { status: 400 });
+    }
+    const jadwalBaris = await ambilJadwalHarian();
+    const jadwalHari: JadwalHari[] = jadwalBaris.map((j) => ({
+      jenis: String(j.jenis), hari: Number(j.hari), jam_buka: String(j.jam_buka),
+      jam_tutup: String(j.jam_tutup), aktif: Boolean(j.aktif),
+    }));
+    const slotCek = badan.slot_id
+      ? await querySatu<{ tanggal: string; jam: string }>(
+        "SELECT tanggal, jam FROM slot_waktu WHERE id = $1", [badan.slot_id],
+      )
+      : null;
+    const waktuCek = slotCek ? `${slotCek.tanggal} ${slotCek.jam}` : badan.waktu_ambil;
+    const jw = jamPreorderUntukTanggal(pengaturan, jadwalHari, waktuCek.slice(0, 10));
+    if (!jamDalamRentang(waktuCek.slice(11, 16), jw.buka, jw.tutup)) {
+      return NextResponse.json({
+        pesan: `Waktu ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`,
+      }, { status: 400 });
     }
     let namaLokasi = "";
     if (badan.lokasi_id) {

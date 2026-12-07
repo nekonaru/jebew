@@ -45,17 +45,17 @@ const slot = JSON.parse((await api("/api/slot", { headers: { Cookie: cp } })).te
 if (slot) {
   const salah = await api("/api/preorder", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Slot Salah", whatsapp: "081234567890", waktu_ambil: `${new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)} 12:00`, slot_id: slot.id, catatan: "" }),
+    body: JSON.stringify({ items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Slot Salah", whatsapp: "081234567890", waktu_ambil: `${new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)} 12:00`, slot_id: slot.id, catatan: "" }),
   });
   catat("slot beda tanggal ditolak", salah.status === 400, String(salah.status));
   const jamSalah = await api("/api/preorder", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Jam Salah", whatsapp: "081234567890", waktu_ambil: `${besok} 13:00`, slot_id: slot.id, catatan: "" }),
+    body: JSON.stringify({ items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Jam Salah", whatsapp: "081234567890", waktu_ambil: `${besok} 13:00`, slot_id: slot.id, catatan: "" }),
   });
   catat("slot beda jam ditolak", jamSalah.status === 400, String(jamSalah.status));
   const benar = await api("/api/preorder", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Slot Benar", whatsapp: "081234567890", waktu_ambil: `${besok} 12:00`, slot_id: slot.id, catatan: "" }),
+    body: JSON.stringify({ items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Slot Benar", whatsapp: "081234567890", waktu_ambil: `${besok} 12:00`, slot_id: slot.id, catatan: "" }),
   });
   catat("slot sesuai diterima", benar.status === 201, String(benar.status));
 }
@@ -73,7 +73,7 @@ catat("tanggal slot lampau ditolak", slotLampau.status === 400, String(slotLampa
 
 const menit = await api("/api/preorder", {
   method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Menit", whatsapp: "081234567890", waktu_ambil: `${besok} 12:99`, slot_id: null, catatan: "" }),
+  body: JSON.stringify({ items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Menit", whatsapp: "081234567890", waktu_ambil: `${besok} 12:99`, slot_id: null, catatan: "" }),
 });
 catat("menit tidak valid ditolak", menit.status === 400, String(menit.status));
 

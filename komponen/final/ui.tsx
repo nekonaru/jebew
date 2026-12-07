@@ -4,13 +4,14 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 export function Tombol({
   children, onClick, jenis = "utama", tipe = "button", nonaktif = false,
-  kelas = "", nama = "", ditekan,
+  tidakAktif = false, kelas = "", nama = "", ditekan,
 }: {
   children: ReactNode;
   onClick?: () => void;
   jenis?: "utama" | "sekunder" | "hapus" | "sukses" | "kosong";
   tipe?: "button" | "submit";
   nonaktif?: boolean;
+  tidakAktif?: boolean;
   kelas?: string;
   nama?: string;
   ditekan?: boolean;
@@ -24,7 +25,8 @@ export function Tombol({
   }[jenis];
   return (
     <button
-      type={tipe} name={nama} aria-pressed={ditekan} disabled={nonaktif} onClick={onClick}
+      type={tipe} name={nama} aria-pressed={ditekan} aria-disabled={tidakAktif || undefined}
+      disabled={nonaktif} onClick={onClick}
       className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-[var(--gerak-cepat)] ease-[var(--ease-halus)] disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none ${gaya} ${kelas}`}
     >
       {children}

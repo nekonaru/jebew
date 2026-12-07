@@ -7,7 +7,8 @@ import {
 } from "../lib/inti-final.ts";
 import { formatRupiah, tanggalHariIni, tanggalParameter, tanggalValid } from "../lib/format.ts";
 import {
-  hariTermasuk, jamDalamRentang, menitDalamRentang, statusPreorder, statusToko, wibSekarang,
+  hariTermasuk, jamDalamRentang, jamPreorderUntukTanggal, menitDalamRentang,
+  statusPreorder, statusToko, wibSekarang,
 } from "../lib/jadwal.ts";
 import { cocokTOTP, kodeTOTP } from "../lib/totp.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "../lib/wa.ts";
@@ -229,6 +230,21 @@ test("rentang menit mendukung lintas tengah malam", () => {
   assert.equal(menitDalamRentang(180, "22:00", "06:00"), true);
   assert.equal(menitDalamRentang(1380, "22:00", "06:00"), true);
   assert.equal(menitDalamRentang(600, "22:00", "06:00"), false);
+});
+
+test("jam pre-order mengikuti tanggal dan jadwal harian", () => {
+  const pengaturan = {
+    preorder_jam_buka: "10:00", preorder_jam_tutup: "21:00",
+    jadwal_harian_aktif: "false",
+  };
+  const tanggal = "2026-11-29";
+  assert.deepEqual(jamPreorderUntukTanggal(pengaturan, [], tanggal), {
+    buka: "10:00", tutup: "21:00",
+  });
+  const jadwal = [{ jenis: "preorder", hari: 0, jam_buka: "08:00", jam_tutup: "20:00", aktif: true }];
+  assert.deepEqual(jamPreorderUntukTanggal({ ...pengaturan, jadwal_harian_aktif: "true" }, jadwal, tanggal), {
+    buka: "08:00", tutup: "20:00",
+  });
 });
 
 test("format rupiah dan tanggal", () => {

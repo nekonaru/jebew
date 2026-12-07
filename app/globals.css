@@ -88,6 +88,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 textarea { @apply resize-y; min-height: 90px; }
 
+/* Kontrol pilihan ringkas di formulir pemesanan. */
+input.centang-kecil[type="checkbox"],
+input.centang-kecil[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: var(--warna-utama);
+  cursor: pointer;
+}
+
+label:has(> input.centang-kecil) { align-items: center; }
+
 /* Tekan: balasan segera tanpa menggeser tata letak. */
 button { -webkit-tap-highlight-color: transparent; }
 button:active:not(:disabled) { transform: scale(0.985); }

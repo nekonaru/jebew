@@ -50,13 +50,13 @@ catat("banner tampil di publik", dashboard.status === 200
 
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const tanpaMeja = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Meja",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Meja",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`, slot_id: null,
   catatan: "", tipe_pesanan: "dine_in",
 }));
 catat("dine-in tanpa meja ditolak", tanpaMeja.status === 400, String(tanpaMeja.status));
 const denganMeja = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Meja",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Meja",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`, slot_id: null,
   catatan: "", tipe_pesanan: "dine_in", meja: "A3", kode_undangan: "UJIUNDANG",
 }));

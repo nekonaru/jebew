@@ -44,11 +44,11 @@ await api("/api/pengaturan", {
 });
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const po = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji PPN",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji PPN",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`, slot_id: null, catatan: "",
 }));
 const hasilPo = po.status === 201 ? JSON.parse(po.teks) : {};
-catat("PPN dihitung server", po.status === 201 && hasilPo.total === 4400,
+catat("PPN dihitung server", po.status === 201 && hasilPo.total === 11000,
   `${po.status} total ${hasilPo.total}`);
 catat("pesan memuat PPN", String(hasilPo.pesan ?? "").includes("PPN:"), String(po.status));
 

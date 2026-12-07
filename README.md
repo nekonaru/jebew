@@ -30,7 +30,7 @@
 - [Fitur Final](#fitur-final)
 - [Persyaratan](#persyaratan)
 - [Instalasi](#instalasi)
-- [Akun Demo](#akun-demo)
+- [Akun dan Kata Sandi](#akun-dan-kata-sandi)
 - [Penggunaan](#penggunaan)
 - [Struktur Proyek](#struktur-proyek)
 - [Keamanan](#keamanan)
@@ -55,7 +55,7 @@ Kedua versi bisa dibuka langsung tanpa instalasi:
 | Versi | Website konsumen | Dashboard admin |
 |-------|------------------|-----------------|
 | Prototipe Tahap 1 | [jebew-nu.vercel.app](https://jebew-nu.vercel.app) | `/admin`, PIN `1234` |
-| Produk Jadi Tahap 2 | [jebew-final.vercel.app](https://jebew-final.vercel.app) | `/login`, akun demo ada di bagian Akun Demo |
+| Produk Jadi Tahap 2 | [jebew-final.vercel.app](https://jebew-final.vercel.app) | `/login`, gunakan akun produksi Anda, bukan kredensial demo lokal |
 
 > [!TIP]
 > Gunakan dua tab berdampingan untuk membandingkan alur pre-order di prototipe dan di produk jadi.
@@ -192,7 +192,7 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Menu favorit** | Simpan menu favorit di perangkat dan saring berdasarkan favorit |
 | **Rekomendasi** | Lihat menu yang sering dipesan bersamaan dengan pilihan pertama |
 | **Pesanan besar** | Opsi pesanan minimal sepuluh porsi untuk kebutuhan katering |
-| **Alur jelas** | Stepper checkout, kalender tanggal ambil, langkah periksa pesanan, draft lokal, dan validasi per kolom |
+| **Alur jelas** | Keranjang dikelompokkan menjadi menu utama wajib serta minuman dan topping opsional, kalender WIB, daftar jam yang bisa digulir, dan validasi jam pre-order |
 | **Identitas visual** | Ilustrasi SVG lokal dan foto menu opsional dengan rasio tetap |
 | **Pembaruan berkala** | Status menyegarkan setiap 15 detik |
 
@@ -239,14 +239,18 @@ Buat project Vercel baru yang menarik repo ini dengan branch produksi `final`. I
 
 ---
 
-## Akun Demo
+## Akun dan Kata Sandi
 
-| Peran | Email | Kata sandi |
-|-------|-------|------------|
-| Pemilik | `pemilik@jebew.test` | `pemilik123` |
-| Kasir | `kasir@jebew.test` | `kasir123` |
+| Lingkungan | Email | Kata sandi |
+|------------|-------|------------|
+| Database lokal setelah `npm run muat:contoh` | `pemilik@jebew.test` | `pemilik123` |
+| Database lokal setelah `npm run muat:contoh` | `kasir@jebew.test` | `kasir123` |
+| Produksi | `pemilik@jebew.test` | Kata sandi sudah diganti, tersimpan di perangkat pemilik |
+| Produksi | `kasir@jebew.test` | Kata sandi sudah diganti, tersimpan di perangkat pemilik |
 
-Akun demo ini hanya untuk prototipe dan demo. Jangan menjalankan `npm run siap:supabase` atau `npm run muat:contoh` pada database produksi. Sebelum memakai aplikasi untuk usaha nyata, ganti kedua akun ini dengan akun sendiri dan kata sandi minimal delapan karakter. Mengganti kata sandi otomatis mencabut sesi lama. Tombol Keluar juga mencabut seluruh sesi akun yang bersangkutan.
+Kredensial demo di atas hanya berlaku untuk database lokal yang baru dimuat ulang. Keduanya **tidak berlaku** di produksi. Jangan menjalankan `npm run siap:supabase` atau `npm run muat:contoh` pada database produksi.
+
+Kata sandi produksi sengaja tidak disimpan di repositori. Pemilik menyimpannya di berkas lokal pada perangkat kerja. Bila kata sandi hilang, pemilik yang masih memiliki sesi aktif bisa menggantinya lewat halaman Pengaturan atau endpoint `/api/pengguna`. Gunakan kata sandi minimal delapan karakter. Mengganti kata sandi otomatis mencabut sesi lama. Tombol Keluar juga mencabut seluruh sesi akun yang bersangkutan.
 
 ---
 

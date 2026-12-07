@@ -41,13 +41,13 @@ await api("/api/pengaturan", {
   }),
 });
 const tanpaLokasi = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Lokasi",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Lokasi",
   whatsapp: "081234567890", waktu_ambil: `${new Date(Date.now() + 86400000).toISOString().slice(0, 10)} 18:00`,
   slot_id: null, catatan: "",
 }));
 catat("lokasi wajib ditolak", tanpaLokasi.status === 400, String(tanpaLokasi.status));
 const denganLokasi = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Lokasi",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Lokasi",
   whatsapp: "081234567890", waktu_ambil: `${new Date(Date.now() + 86400000).toISOString().slice(0, 10)} 18:00`,
   slot_id: null, catatan: "", lokasi_id: lokasiUji?.id,
 }));

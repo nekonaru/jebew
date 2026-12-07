@@ -45,7 +45,7 @@ if (idDapur) {
 }
 
 const pratinjau = await api("/api/preorder/pratinjau", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], whatsapp: "081234567890",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], whatsapp: "081234567890",
 }));
 catat("pratinjau checkout tersedia", pratinjau.status === 200
   && typeof JSON.parse(pratinjau.teks).ringkasan?.total === "number", String(pratinjau.status));

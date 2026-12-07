@@ -23,7 +23,7 @@
 - Cabang `final` adalah **Tahap 2 (Produk Jadi)**. Keduanya sengaja dipertahankan untuk keperluan demo berdampingan.
 - Deploy: Vercel project lama memantau `main`. Vercel project baru memantau `final`. Supabase juga terpisah untuk tiap versi.
 - Database memakai Supabase Postgres. Koneksi hanya dari kode server lewat `DATABASE_URL`. Skema dan data contoh ada di folder `database/` dan dipasang lewat `npm run siap:supabase`.
-- Deploy target adalah Vercel. Variabel produksi wajib diisi: `DATABASE_URL`, `RAHASIA_SESI`, `WHATSAPP_ADMIN`. Versi final memakai login email dan kata sandi, bukan PIN.
+- Deploy target adalah Vercel. Variabel produksi wajib diisi: `DATABASE_URL`, `RAHASIA_SESI`, `WHATSAPP_ADMIN`. Versi final memakai login email dan kata sandi, bukan PIN. Kata sandi akun produksi sudah diganti dari nilai demo dan disimpan pemilik di perangkat kerja, bukan di repositori.
 - Warna identitas berasal dari lembar identitas logo yang disediakan pemilik proyek: merah bata `#D8432B`, oranye `#F29A2E`, krem `#FFF1D6`, coklat tua `#3A2218`, hijau `#2E9E5B`.
 - Tipografi yang dimaksud: Poppins Medium untuk judul dan Inter Regular untuk isi. Font diambil dari sistem bila tersedia agar aplikasi tetap jalan tanpa unduhan luar jaringan.
 - Zona waktu yang dipakai adalah WIB (`Asia/Jakarta`).

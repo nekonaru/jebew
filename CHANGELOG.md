@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.0.0
+
+Alur pemesanan lebih jelas tanpa stepper, dengan waktu yang hanya tersedia saat pre-order buka.
+
+### Perbaikan
+
+- **Keranjang dikelompokkan.** Menu utama ditandai wajib, minuman dan topping ditandai opsional. Tiap grup punya jumlah dan subtotal sendiri.
+- **Menu utama wajib.** Bila belum ada menu utama, tombol "Isi data pesanan" ditandai tidak aktif, peringatan muncul, dan server menolak pre-order berisi minuman atau topping saja.
+- **Formulir lebih ringkas.** Centang dan radio diperkecil, field wajib dan opsional dibedakan, dan jarak antarbagian dirapikan.
+- **Kalender WIB.** Pemilih tanggal dan jam kini memakai kalender bulanan dengan anak panah untuk pindah bulan. Tanggal lampau dan hari libur tidak bisa dipilih.
+- **Jam digulir.** Daftar jam memakai area gulir ringkas dengan centang pada jam terpilih, bukan deretan tombol yang memenuhi layar.
+- **Jam dibatasi.** Opsi jam hanya muncul saat pre-order buka dan dibatasi pada rentang jam aktif. Server menolak waktu di luar rentang tersebut.
+- **Animasi halus.** Perubahan keranjang, dialog, toast, dan centang memakai transisi singkat serta mengikuti preferensi pengurangan gerak.
+- **Dokumentasi akun diperbaiki.** README tidak lagi menampilkan kata sandi demo produksi yang sudah diganti.
+
 ## final-v7.1.0
 
 Pendalaman fitur yang sudah ada: satu sumber data, satu perhitungan checkout, dan verifikasi produksi.

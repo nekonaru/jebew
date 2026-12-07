@@ -36,11 +36,11 @@ await api("/api/pengaturan", {
 
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const po = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 3 }], nama_pelanggan: "Uji Bundling",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 3 }], nama_pelanggan: "Uji Bundling",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`, slot_id: null, catatan: "",
 }));
 const hasilPo = po.status === 201 ? JSON.parse(po.teks) : {};
-catat("bundling memberi diskon", po.status === 201 && hasilPo.total === 11400,
+catat("bundling memberi diskon", po.status === 201 && hasilPo.total === 28500,
   `${po.status} total ${hasilPo.total}`);
 
 const piutang = await api("/api/operasional", {

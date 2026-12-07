@@ -42,7 +42,7 @@ catat("slot massal terbaca", dibuat.length === 4, String(dibuat.length));
 const terpakai = dibuat.find((s) => s.jam === "12:00");
 if (terpakai) {
   const po = await api("/api/preorder", json({
-    items: [{ menu_id: 28, varian_id: null, jumlah: 1 }],
+    items: [{ menu_id: 1, varian_id: null, jumlah: 1 }],
     nama_pelanggan: "Uji Slot Massal", whatsapp: "081234567890",
     waktu_ambil: `${terpakai.tanggal} 12:00`, slot_id: terpakai.id, catatan: "",
   }));
@@ -53,7 +53,7 @@ if (terpakai) {
 
   await api("/api/slot", json({ tanggal: terpakai.tanggal, jam: terpakai.jam, kuota: 10 }, cp));
   await api("/api/preorder", json({
-    items: [{ menu_id: 28, varian_id: null, jumlah: 1 }],
+    items: [{ menu_id: 1, varian_id: null, jumlah: 1 }],
     nama_pelanggan: "Uji Slot Massal 2", whatsapp: "081234567890",
     waktu_ambil: `${terpakai.tanggal} 12:00`, slot_id: terpakai.id, catatan: "",
   }));
@@ -105,7 +105,7 @@ if (tambah.status === 200) {
 const besar = await api("/api/preorder", {
   method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    items: [{ menu_id: 28, varian_id: null, jumlah: 1 }],
+    items: [{ menu_id: 1, varian_id: null, jumlah: 1 }],
     nama_pelanggan: "Uji Besar", whatsapp: "081234567890",
     waktu_ambil: `${tambahHari(new Date().toISOString().slice(0, 10), 2)} 18:00`,
     slot_id: null, catatan: "x".repeat(200 * 1024),

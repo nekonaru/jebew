@@ -31,13 +31,13 @@ catat("validasi promo", cek.status === 200 && JSON.parse(cek.teks).diskon === 20
 
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const po = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }],
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }],
   nama_pelanggan: "Uji Promo", whatsapp: "081234567890",
   waktu_ambil: `${besok} 18:00`, slot_id: null, catatan: "", kode_promo: kode,
 }));
 const hasilPo = po.status === 201 ? JSON.parse(po.teks) : {};
 const menuPublik = await (await fetch(`${dasar}/api/dashboard`)).json();
-const hargaMenu = Number(menuPublik.menu?.find((m) => m.id === 28)?.harga ?? 0);
+const hargaMenu = Number(menuPublik.menu?.find((m) => m.id === 1)?.harga ?? 0);
 catat("preorder memakai promo", po.status === 201 && hasilPo.total === hargaMenu - 2000,
   `${po.status} ${hasilPo.total} dari ${hargaMenu}`);
 

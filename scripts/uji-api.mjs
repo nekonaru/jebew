@@ -53,7 +53,7 @@ catat("kasir field ekstra", jualEkstra.status, jualEkstra.status === 400);
 
 // Preorder
 const pulihkanJadwal = await jadwalTerbuka(dasar);
-const po = await api("/api/preorder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Audit", whatsapp: "081234567890", waktu_ambil: waktuAmbil, slot_id: null, catatan: "" }) });
+const po = await api("/api/preorder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Audit", whatsapp: "081234567890", waktu_ambil: waktuAmbil, slot_id: null, catatan: "" }) });
 catat("preorder", po.status, po.status === 201);
 if (po.status === 201) {
   const data = JSON.parse(po.isi);

@@ -44,7 +44,7 @@ catat("QRIS tampil di dashboard", JSON.parse(dashboard.teks).pengaturan.qris_tek
 
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const po = await api("/api/preorder", json({
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Zona",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Zona",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`, slot_id: null, catatan: "",
   tipe_pesanan: "kirim", alamat_kirim: "Jalan Uji", zona_id: zonaUji?.id,
 }));

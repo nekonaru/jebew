@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { besokWIB, formatRupiah, jamMenitWIB, tanggalHariIni } from "@/lib/format.ts";
+import { jamDalamRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
-import { Badge, CentangSukses, Dialog, Langkah, Pesan, Tombol } from "./ui.tsx";
+import { Badge, CentangSukses, Dialog, Pesan, Tombol } from "./ui.tsx";
+import PemilihWaktu from "./PemilihWaktu.tsx";
 
 type Menu = {
   id: number; nama: string; harga: number; deskripsi: string; kategori: string; foto: string | null;
@@ -28,6 +30,8 @@ type PengaturanTampil = {
 type DataAwal = { menu: Menu[]; pengaturan: PengaturanTampil };
 type KeranjangItem = { menuId: number; varianId: number | null; jumlah: number };
 type Hasil = { kode: string; kode_lacak: string; total: number; pesan: string; tautan: string | null };
+
+const KATEGORI_OPSIONAL = new Set(["Minuman", "Extra Topping"]);
 
 const AKSESEN_KATEGORI: Record<string, { teks: string; garis: string; pinggir: string; ikon: string }> = {
   "Mie Jebew": {
@@ -91,6 +95,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [zonaId, setZonaId] = useState("");
   const [lokasiList, setLokasiList] = useState<{ id: number; nama: string; alamat: string }[]>([]);
   const [lokasiId, setLokasiId] = useState("");
+  const [jadwalPublik, setJadwalPublik] = useState<JadwalHari[]>([]);
+  const [liburPublik, setLiburPublik] = useState<string[]>([]);
   const [buktiGambar, setBuktiGambar] = useState("");
   const gagalMuatRef = useRef(0);
   const [ringkasanServer, setRingkasanServer] = useState<{
@@ -129,6 +135,13 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   }, []);
   useEffect(() => {
     void fetch("/api/slot").then(ambilJson<{ slot: Slot[] }>).then((s) => setSlot(s.slot ?? [])).catch(() => {});
+    void fetch("/api/jadwal-harian")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { jadwal?: JadwalHari[]; libur?: { tanggal: string }[] } | null) => {
+        setJadwalPublik(d?.jadwal ?? []);
+        setLiburPublik((d?.libur ?? []).map((l) => String(l.tanggal).slice(0, 10)));
+      })
+      .catch(() => { setJadwalPublik([]); setLiburPublik([]); });
     void fetch("/api/lokasi?publik=true")
       .then((r) => r.ok ? r.json() : null)
       .then((d: { lokasi?: { id: number; nama: string; alamat: string }[] } | null) => setLokasiList(d?.lokasi ?? []))
@@ -295,6 +308,24 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const totalKeranjang = detailKeranjang.reduce((n, i) => n + i.subtotal, 0);
   const jumlahItem = keranjang.reduce((n, i) => n + i.jumlah, 0);
 
+  const detailBersama = useMemo(
+    () => detailKeranjang.map((item, indeks) => ({ ...item, indeks })),
+    [detailKeranjang],
+  );
+  const grupKeranjang = useMemo(() => {
+    const grup: Record<"utama" | "minuman" | "topping", typeof detailBersama> = {
+      utama: [], minuman: [], topping: [],
+    };
+    for (const baris of detailBersama) {
+      const kategoriItem = baris.menu?.kategori ?? "";
+      if (kategoriItem === "Minuman") grup.minuman.push(baris);
+      else if (kategoriItem === "Extra Topping") grup.topping.push(baris);
+      else grup.utama.push(baris);
+    }
+    return grup;
+  }, [detailBersama]);
+  const adaMenuUtama = grupKeranjang.utama.length > 0;
+
   const slotTersedia = useMemo(() => slot.filter((s) => {
     if (s.dipakai >= s.kuota) return false;
     if (s.tanggal > tanggalHariIni()) return true;
@@ -314,8 +345,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
 
   useEffect(() => {
     if (tanggalPilih) return;
-    const pertama = slotPerTanggal[0]?.[0];
-    if (pertama) setTanggalPilih(pertama);
+    const pertama = slotPerTanggal[0]?.[0] ?? besokWIB();
+    setTanggalPilih(pertama);
   }, [slotPerTanggal, tanggalPilih]);
 
   function toggleFavorit(id: number) {
@@ -358,9 +389,59 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   }
 
   function bukaCheckout() {
-    if (keranjang.length === 0) return;
+    if (!adaMenuUtama) {
+      setToast("Tambahkan minimal satu menu utama sebelum mengisi data.");
+      setToastGalat(true); setToastUrut((n) => n + 1);
+      document.getElementById("judul-menu")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     setPesan(""); setTotalCheckout(totalKeranjang); setInfoDiskon("");
     setDialogKeranjang(false); setDialogCheckout(true);
+  }
+
+  function renderGrupKeranjang(
+    judul: string, wajib: boolean, items: typeof detailBersama,
+  ) {
+    return (
+      <div className={`rounded-xl border p-3 ${wajib && !adaMenuUtama ? "border-utama/40 bg-utama/5 animasi-muncul" : "border-garis"}`}>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-tinta-lemah">{judul}</p>
+          <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
+            wajib ? "bg-utama/10 text-utama" : "bg-latar text-tinta-lemah"
+          }`}>{wajib ? "Wajib" : "Opsional"}</span>
+        </div>
+        <ul className="mt-2 space-y-2">
+          {items.map((item) => (
+            <li key={`${item.menuId}-${item.varianId}`} className="rounded-lg bg-permukaan p-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold">{item.menu?.nama}</p>
+                  {item.varian && <p className="text-[11px] text-tinta-lemah">{item.varian.nama}</p>}
+                </div>
+                <button type="button" aria-label={`Hapus ${item.menu?.nama ?? "menu"} dari pesanan`}
+                  onClick={() => setKeranjang((l) => l.filter((_, j) => j !== item.indeks))}
+                  className="text-[11px] font-semibold text-bahaya hover:underline">Hapus</button>
+              </div>
+              <div className="mt-2 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <button type="button" aria-label={`Kurangi ${item.menu?.nama ?? "menu"}`}
+                    onClick={() => ubahJumlah(item.indeks, -1)} className="h-10 w-10 rounded-lg border border-garis">-</button>
+                  <span className="w-6 text-center text-sm font-semibold">{item.jumlah}</span>
+                  <button type="button" aria-label={`Tambah ${item.menu?.nama ?? "menu"}`}
+                    onClick={() => ubahJumlah(item.indeks, 1)} className="h-10 w-10 rounded-lg border border-garis">+</button>
+                </div>
+                <span className="text-sm font-semibold">{formatRupiah(item.subtotal)}</span>
+              </div>
+            </li>
+          ))}
+          {items.length === 0 && (
+            <li className="py-2 text-center text-[11px] text-tinta-lemah">
+              {wajib ? "Belum ada menu utama" : "Tidak ada, dan tidak apa apa"}
+            </li>
+          )}
+        </ul>
+      </div>
+    );
   }
 
   function unggahBukti(berkas: File | undefined) {
@@ -410,6 +491,10 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const pajakDiperkirakan = data.pengaturan.ppn_aktif === "true"
     ? Math.floor(dasarTotal * Math.min(100, Number(data.pengaturan.ppn_persen ?? 0)) / 100) : 0;
   const totalAkhir = ringkasanServer?.total ?? dasarTotal + pajakDiperkirakan;
+  const jamWindow = jamPreorderUntukTanggal(
+    data.pengaturan, jadwalPublik, tanggalPilih || besokWIB(),
+  );
+  const jamPilih = waktu.slice(11, 16);
 
   useEffect(() => {
     if (!dialogCheckout || keranjang.length === 0) { setRingkasanServer(null); return; }
@@ -434,11 +519,25 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
 
   async function kirim(e: FormEvent) {
     e.preventDefault();
+    if (!adaMenuUtama) {
+      setToast("Tambahkan minimal satu menu utama sebelum pre-order.");
+      setToastGalat(true); setToastUrut((n) => n + 1);
+      return;
+    }
     const galatBaru: typeof kesalahan = {};
     if (!nama.trim()) galatBaru.nama = "Nama wajib diisi";
     const angkaWa = whatsapp.replace(/\D/g, "");
     if (angkaWa.length < 8 || angkaWa.length > 16) galatBaru.whatsapp = "Nomor WhatsApp harus 8 sampai 16 angka";
-    if (!slotId && !waktu.trim()) galatBaru.waktu = "Pilih slot atau ketik waktu ambil";
+    const slotAwal = slot.find((s) => s.id === Number(slotId));
+    const waktuFinal = slotAwal ? `${slotAwal.tanggal} ${slotAwal.jam}` : waktu;
+    if (!preorderBuka) galatBaru.waktu = statusPreorderSaatIni.keterangan;
+    else if (!waktuFinal.trim()) galatBaru.waktu = "Pilih tanggal dan jam ambil";
+    else {
+      const jw = jamPreorderUntukTanggal(data.pengaturan, jadwalPublik, waktuFinal.slice(0, 10));
+      if (!jamDalamRentang(waktuFinal.slice(11, 16), jw.buka, jw.tutup)) {
+        galatBaru.waktu = `Jam ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`;
+      }
+    }
     if (!setuju) galatBaru.setuju = "Periksa pesanan lalu centang konfirmasi";
     if (data.pengaturan.lokasi_aktif === "true" && !lokasiId) galatBaru.alamat = "Pilih lokasi ambil terlebih dahulu";
     if (tipePesanan === "dine_in" && !meja.trim()) galatBaru.meja = "Nomor meja wajib diisi";
@@ -447,7 +546,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     setKesalahan(galatBaru);
     if (Object.keys(galatBaru).length > 0) {
       const urutan: [keyof typeof galatBaru, string][] = [
-        ["nama", "p-nama"], ["whatsapp", "p-wa"], ["waktu", "p-waktu"],
+        ["nama", "p-nama"], ["whatsapp", "p-wa"], ["waktu", "p-jam-scroll"],
         ["meja", "p-meja"], ["alamat", "p-alamat-kirim"], ["setuju", "p-setuju"],
       ];
       const pertama = urutan.find(([kunci]) => galatBaru[kunci]);
@@ -740,7 +839,14 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                       className="mb-3 h-32 w-full rounded-xl object-cover" />
                   )}
                   <div className="flex items-start justify-between gap-3">
-                    <p className={`text-[10px] font-bold uppercase tracking-[0.16em] ${AKSESEN_KATEGORI[m.kategori]?.teks ?? "text-tinta-lemah"}`}>{m.kategori}</p>
+                    <div>
+                      <p className={`text-[10px] font-bold uppercase tracking-[0.16em] ${AKSESEN_KATEGORI[m.kategori]?.teks ?? "text-tinta-lemah"}`}>{m.kategori}</p>
+                      <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        KATEGORI_OPSIONAL.has(m.kategori) ? "bg-latar text-tinta-lemah" : "bg-utama/10 text-utama-gelap"
+                      }`}>
+                        {KATEGORI_OPSIONAL.has(m.kategori) ? "Opsional" : "Menu utama, wajib"}
+                      </span>
+                    </div>
                     <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${
                       !preorderBuka ? "bg-red-50 text-bahaya" : m.tersedia ? "bg-sukses-terang text-sukses" : "bg-stone-100 text-stone-600"
                     }`}>
@@ -837,7 +943,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <span className="block truncate text-sm font-semibold text-tinta">{formatRupiah(totalKeranjang)}</span>
               </span>
             </button>
-            <Tombol onClick={bukaCheckout} kelas="shrink-0 px-5">Isi data pesanan</Tombol>
+            <Tombol onClick={bukaCheckout} tidakAktif={!adaMenuUtama}
+              kelas={`shrink-0 px-5 ${!adaMenuUtama ? "opacity-60" : ""}`}>Isi data pesanan</Tombol>
           </div>
         </div>
       )}
@@ -862,29 +969,16 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <p className="py-8 text-center text-sm text-tinta-lemah">Keranjang masih kosong. Klik menu untuk menambah.</p>
         ) : (
           <div className="space-y-4">
-            <ul className="space-y-3">
-              {detailKeranjang.map((item, i) => (
-                <li key={`${item.menuId}-${item.varianId}`} className="rounded-xl border border-garis p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">{item.menu?.nama}</p>
-                      {item.varian && <p className="text-xs text-tinta-lemah">{item.varian.nama}</p>}
-                    </div>
-                    <button type="button" aria-label={`Hapus ${item.menu?.nama ?? "menu"} dari pesanan`}
-                      onClick={() => setKeranjang((l) => l.filter((_, j) => j !== i))}
-                      className="text-xs font-semibold text-bahaya hover:underline">Hapus</button>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <button type="button" aria-label={`Kurangi ${item.menu?.nama ?? "menu"}`} onClick={() => ubahJumlah(i, -1)} className="h-11 w-11 rounded-lg border border-garis">-</button>
-                      <span className="w-6 text-center text-sm font-semibold">{item.jumlah}</span>
-                      <button type="button" aria-label={`Tambah ${item.menu?.nama ?? "menu"}`} onClick={() => ubahJumlah(i, 1)} className="h-11 w-11 rounded-lg border border-garis">+</button>
-                    </div>
-                    <span className="text-sm font-semibold">{formatRupiah(item.subtotal)}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-3">
+              {!adaMenuUtama && (
+                <p role="status" className="animasi-muncul rounded-xl border border-aksen/40 bg-aksen/10 px-3 py-2 text-xs font-semibold text-utama">
+                  Tambahkan minimal satu menu utama dulu. Minuman dan topping boleh kosong.
+                </p>
+              )}
+              {renderGrupKeranjang("Menu utama", true, grupKeranjang.utama)}
+              {renderGrupKeranjang("Minuman", false, grupKeranjang.minuman)}
+              {renderGrupKeranjang("Topping dan add-ons", false, grupKeranjang.topping)}
+            </div>
             {rekomendasi.length > 0 && (
               <div className="rounded-xl bg-latar p-3">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-utama">Sering dipesan bersamaan</p>
@@ -903,18 +997,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               <span className="font-semibold">Total</span>
               <span className="font-judul text-xl font-semibold text-utama">{formatRupiah(totalKeranjang)}</span>
             </div>
-            <Tombol onClick={bukaCheckout} kelas="w-full">Isi data pesanan</Tombol>
+            <Tombol onClick={bukaCheckout} tidakAktif={!adaMenuUtama}
+              kelas={`w-full ${!adaMenuUtama ? "opacity-60" : ""}`}>Isi data pesanan</Tombol>
           </div>
         )}
       </Dialog>
 
-      <Dialog terbuka={dialogCheckout} judul="Langkah 2 dari 3 - Isi data pemesanan" padaTutup={() => setDialogCheckout(false)} lebar="42rem">
-        <form onSubmit={kirim} noValidate className="space-y-5">
-          <Langkah langkah={2} aktif={2} judul={["Pilih menu", "Isi data", "Kirim WA"]} />
+      <Dialog terbuka={dialogCheckout} judul="Isi data pemesanan" padaTutup={() => setDialogCheckout(false)} lebar="42rem">
+        <form onSubmit={kirim} noValidate className="space-y-4">
           <div>
-            <h3 className="font-judul text-lg font-semibold text-tinta">Data diri dan waktu ambil</h3>
+            <h3 className="font-judul text-lg font-semibold text-tinta">Data pemesan</h3>
             <p className="mt-1 text-xs leading-relaxed text-tinta-lemah">
-              Isi nama dan WhatsApp, lalu pilih slot atau ketik waktu ambil. Setelah pesanan dibuat, tekan Kirim ke WhatsApp agar admin menerima pesanmu.
+              Field bertanda wajib harus diisi. Yang bertanda opsional boleh dikosongkan. Setelah pesanan dibuat, tekan Kirim ke WhatsApp agar admin menerima pesanmu.
             </p>
           </div>
           <div className="rounded-xl bg-latar px-4 py-3 text-sm lg:sticky lg:top-0 lg:z-10 lg:shadow-sm">
@@ -947,9 +1041,9 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </div>
           </div>
           <label className="flex items-start gap-2 text-xs text-tinta-lemah">
-            <input type="checkbox" className="mt-0.5" checked={ingatKontak}
+            <input type="checkbox" className="centang-kecil" checked={ingatKontak}
               onChange={(e) => setIngatKontak(e.target.checked)} />
-            Ingat nama dan WhatsApp di perangkat ini untuk pesanan berikutnya.
+            <span><span className="mr-1 rounded-full bg-latar px-1.5 py-0.5 text-[9px] font-bold text-tinta-lemah">Opsional</span> Ingat nama dan WhatsApp di perangkat ini.</span>
           </label>
           <fieldset className="rounded-xl border border-garis p-4">
             <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Jenis pesanan</legend>
@@ -962,7 +1056,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <label key={nilai} className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                   tipePesanan === nilai ? "border-utama bg-utama/5 text-utama" : "border-garis text-tinta-lemah"
                 }`}>
-                  <input type="radio" name="tipe-pesanan" value={nilai} checked={tipePesanan === nilai}
+                  <input type="radio" name="tipe-pesanan" value={nilai} className="centang-kecil" checked={tipePesanan === nilai}
                     onChange={() => setTipePesanan(nilai)} />
                   {label}
                 </label>
@@ -1014,7 +1108,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <label key={nilai} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
                   metodeBayar === nilai ? "border-utama bg-utama/5 text-utama" : "border-garis text-tinta-lemah"
                 }`}>
-                  <input type="radio" name="metode-bayar" value={nilai} className="mr-1.5"
+                  <input type="radio" name="metode-bayar" value={nilai} className="centang-kecil mr-1.5"
                     checked={metodeBayar === nilai} onChange={() => setMetodeBayar(nilai)} />
                   {nilai === "tunai" ? "Tunai" : nilai === "qris" ? "QRIS" : "Transfer"}
                 </label>
@@ -1040,9 +1134,9 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             )}
           </fieldset>
           <label className="flex items-start gap-2 rounded-xl border border-garis p-3 text-xs text-tinta-lemah">
-            <input type="checkbox" className="mt-0.5" checked={pesananBesar}
+            <input type="checkbox" className="centang-kecil" checked={pesananBesar}
               onChange={(e) => setPesananBesar(e.target.checked)} />
-            Pesanan besar, minimal 10 porsi. Admin akan menghubungi untuk konfirmasi jumlah dan waktu ambil.
+            <span><span className="mr-1 rounded-full bg-latar px-1.5 py-0.5 text-[9px] font-bold text-tinta-lemah">Opsional</span> Pesanan besar, minimal 10 porsi. Admin akan menghubungi untuk konfirmasi.</span>
           </label>
           <fieldset className="rounded-xl border border-garis p-4">
             <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Promo dan poin, opsional</legend>
@@ -1059,49 +1153,26 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             {infoDiskon && <p className="mt-2 text-xs font-semibold text-utama">{infoDiskon}</p>}
           </fieldset>
           <div className="rounded-xl border border-garis bg-latar/60 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Wajib diisi</p>
-            <div className="mt-3">
-              <p id="p-tanggal-label" className="mb-2 text-xs font-semibold uppercase tracking-wide text-tinta-lemah">Pilih tanggal ambil</p>
-              <div role="group" aria-labelledby="p-tanggal-label" className="flex gap-2 overflow-x-auto pb-2">
-                {slotPerTanggal.map(([tanggal]) => (
-                  <button key={tanggal} type="button" aria-pressed={tanggalPilih === tanggal}
-                    onClick={() => { setTanggalPilih(tanggal); setSlotId(""); }}
-                    className={`shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      tanggalPilih === tanggal ? "border-utama bg-utama text-white" : "border-garis bg-white text-tinta-lemah hover:border-utama/40"
-                    }`}>
-                    {tanggal}
-                  </button>
-                ))}
-                {slotPerTanggal.length === 0 && <p className="text-xs text-tinta-lemah">Belum ada slot tersedia.</p>}
-              </div>
-              <div role="group" aria-label="Pilih jam ambil" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {(slotPerTanggal.find(([t]) => t === tanggalPilih)?.[1] ?? []).map((s) => (
-                  <button key={s.id} type="button" aria-pressed={slotId === String(s.id)}
-                    onClick={() => setSlotId(String(s.id))}
-                    className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                      slotId === String(s.id) ? "border-sukses bg-sukses-terang text-sukses" : "border-garis bg-white text-tinta hover:border-utama/40"
-                    }`}>
-                    {s.jam} WIB
-                    <span className="mt-0.5 block text-[10px] font-normal text-tinta-lemah">sisa {s.kuota - s.dipakai}</span>
-                  </button>
-                ))}
-              </div>
-              <p id="p-slot-bantuan" className="mt-2 text-[11px] leading-relaxed text-tinta-lemah">
-                Pilih salah satu jam. Bila tidak ada slot, isi waktu manual di bawah.
-              </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Waktu ambil</p>
+              <span className="rounded-full bg-utama/10 px-2 py-0.5 text-[9px] font-bold text-utama">Wajib</span>
             </div>
-            {!slotId && (
-              <div className="mt-3">
-                <label htmlFor="p-waktu">Atau ketik waktu ambil sendiri</label>
-                <input id="p-waktu" aria-describedby={kesalahan.waktu ? "p-waktu-galat" : "p-waktu-bantuan"}
-                  aria-invalid={Boolean(kesalahan.waktu)} value={waktu} onChange={(e) => setWaktu(e.target.value)}
-                  placeholder={`${besokWIB()} 18:00`} />
-                {kesalahan.waktu && <p id="p-waktu-galat" className="mt-1 text-xs text-bahaya">{kesalahan.waktu}</p>}
-                <p id="p-waktu-bantuan" className="mt-1.5 text-[11px] text-tinta-lemah">
-                  Format: tanggal jam, contoh 2026-11-26 18:00. Semua waktu memakai WIB.
-                </p>
-              </div>
-            )}
+            <div className="mt-3">
+              <PemilihWaktu
+                tanggal={tanggalPilih}
+                onTanggal={setTanggalPilih}
+                jam={jamPilih}
+                onJam={(jam) => setWaktu(`${tanggalPilih || besokWIB()} ${jam}`)}
+                slotId={slotId}
+                onSlot={setSlotId}
+                slot={slotTersedia}
+                libur={liburPublik}
+                buka={jamWindow.buka}
+                tutup={jamWindow.tutup}
+                tersedia={preorderBuka}
+              />
+              {kesalahan.waktu && <p id="p-waktu-galat" className="mt-2 text-xs text-bahaya">{kesalahan.waktu}</p>}
+            </div>
           </div>
           <div>
             <label htmlFor="p-catatan">Catatan (opsional)</label>
@@ -1124,7 +1195,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           </details>
           <div>
             <label className="flex items-start gap-2 text-xs text-tinta-lemah">
-              <input id="p-setuju" type="checkbox" className="mt-0.5" checked={setuju}
+              <input id="p-setuju" type="checkbox" className="centang-kecil" checked={setuju}
                 aria-invalid={Boolean(kesalahan.setuju)}
                 aria-describedby={kesalahan.setuju ? "p-setuju-galat" : undefined}
                 onChange={(e) => setSetuju(e.target.checked)} />

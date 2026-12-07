@@ -21,7 +21,8 @@ const H = { Cookie: cookie };
 
 // Kasir multi-item: HPP harus menjumlahkan semua item.
 const menu = JSON.parse((await api("/api/menu", { headers: H })).teks).menu ?? [];
-const pilih = menu.filter((m) => m.aktif && Number(m.hpp) > 0).slice(0, 2);
+const opsional = new Set(["Minuman", "Extra Topping"]);
+const pilih = menu.filter((m) => m.aktif && !opsional.has(m.kategori) && Number(m.hpp) > 0).slice(0, 2);
 if (pilih.length === 2) {
   const jual = await api("/api/kasir", json({
     items: pilih.map((m) => ({ menu_id: m.id, varian_id: null, jumlah: 1 })),

@@ -34,7 +34,7 @@ await api("/api/pengaturan", {
 });
 const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const poDasar = {
-  items: [{ menu_id: 28, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Minimum",
+  items: [{ menu_id: 1, varian_id: null, jumlah: 1 }], nama_pelanggan: "Uji Minimum",
   whatsapp: "081234567890", waktu_ambil: `${besok} 18:00`,
   slot_id: null, catatan: "",
 };
