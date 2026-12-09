@@ -1,5 +1,6 @@
 // Menu, resep, varian, perhitungan porsi, dan HPP.
 
+import { cache } from "react";
 import { jalankan, query, querySatu, denganTransaksi } from "../database.ts";
 import { hitungHpp, hitungPorsi, type InfoBahan, type ItemResep } from "../inti-final.ts";
 import { GalatBisnis } from "./galat.ts";
@@ -137,6 +138,9 @@ export async function ambilMenuPublik() {
       })),
     }));
 }
+
+/** Versi yang dipakai bersama metadata dan render dalam satu permintaan. */
+export const ambilMenuPublikSekali = cache(ambilMenuPublik);
 
 export async function resepMenu(menuId: number): Promise<ResepBaris[]> {
   const semua = await ambilSemuaResep();

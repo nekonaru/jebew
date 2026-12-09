@@ -2,13 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { ambilPreorder, selesaikanPreorder, simpanPreorder, ubahStatusPreorder } from "@/lib/final/transaksi.ts";
-import { ambilMenuPublik } from "@/lib/final/menu.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "@/lib/wa.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
 import { konteksPublikSegar } from "@/lib/publik.ts";
 import { jamDalamRentang, jamPreorderUntukTanggal } from "@/lib/jadwal.ts";
-import { ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
+import { ambilPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -118,15 +117,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ pesan: "Nomor WhatsApp admin belum dikonfigurasi" }, { status: 500 });
     }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
-    const menuPublik = await ambilMenuPublik();
-    const petaKategori = new Map(menuPublik.map((m) => [m.id, m.kategori]));
-    const adaMenuUtama = badan.items.some((i) => {
-      const kategoriItem = petaKategori.get(i.menu_id) ?? "";
-      return kategoriItem !== "Minuman" && kategoriItem !== "Extra Topping";
-    });
-    if (!adaMenuUtama) {
-      return NextResponse.json({ pesan: "Tambahkan minimal satu menu utama untuk pre-order" }, { status: 400 });
-    }
     if (badan.tipe_pesanan === "dine_in" && !badan.meja?.trim()) {
       return NextResponse.json({ pesan: "Nomor meja wajib diisi untuk makan di tempat" }, { status: 400 });
     }
@@ -192,8 +182,6 @@ export async function POST(req: Request) {
         diskon: Number(pengaturan.bundling_diskon ?? 5),
       },
     });
-    if (hasil.kode_promo) await pakaiPromo(hasil.kode_promo, hasil.kode_lacak, hasil.diskon ?? 0);
-    if (hasil.poin_dipakai) await tukarPoin(badan.whatsapp, hasil.poin_dipakai);
     const pesan = susunPesanWhatsApp({
       kode: `${hasil.kode} / ${hasil.kode_lacak}`,
       namaPelanggan: badan.nama_pelanggan,

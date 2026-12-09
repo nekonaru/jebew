@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/format.ts";
-import { ambilMenuPublik } from "@/lib/final/menu.ts";
+import { ambilMenuPublikSekali } from "@/lib/final/menu.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const menu = (await ambilMenuPublik()).find((m) => m.id === Number(id));
+  const menu = (await ambilMenuPublikSekali()).find((m) => m.id === Number(id));
   if (!menu) return { title: "Menu tidak ditemukan | Jebew" };
   return {
     title: `${menu.nama} | Mie Jebew Warung Kak Ikaa`,
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HalamanMenuDetail({ params }: Props) {
   const { id } = await params;
-  const menu = (await ambilMenuPublik()).find((m) => m.id === Number(id));
+  const menu = (await ambilMenuPublikSekali()).find((m) => m.id === Number(id));
   if (!menu) {
     return (
       <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-16 text-center">

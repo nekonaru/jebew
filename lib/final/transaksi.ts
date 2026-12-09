@@ -10,7 +10,7 @@ import { catatAudit } from "../audit.ts";
 import { escapeLike, jamMenitWIB, tanggalHariIni } from "../format.ts";
 import {
   catatRiwayatStatus, catatNotifikasi, tandaiNotifikasi, tambahPoin, validasiPromo,
-  ambilPoin, ambilRiwayatStatus, estimasiSiapMenit,
+  ambilPoin, ambilRiwayatStatus, estimasiSiapMenit, catatPemakaianPromo, potongPoin,
 } from "./tambahan.ts";
 import { kirimWhatsApp, pesanStatus } from "../notifikasi.ts";
 
@@ -32,7 +32,10 @@ export type KasirInput = {
   catatan: string;
 };
 
-type ResepDipakai = { menuId: number; varianId: number | null; jumlah: number; item: { bahanId: number; jumlahPerPorsi: number }[] };
+type ResepDipakai = {
+  menuId: number; varianId: number | null; jumlah: number;
+  kategori: string; item: { bahanId: number; jumlahPerPorsi: number }[];
+};
 
 /** Validasi stok dan susun barang. Semua menu, varian, dan resep dimuat sekali, lalu diindeks. */
 async function siapkanBarang(items: KasirInput["items"], untukPreorder = false): Promise<{ barang: Barang[]; resepDipakai: ResepDipakai[] }> {
@@ -83,7 +86,10 @@ async function siapkanBarang(items: KasirInput["items"], untukPreorder = false):
       subtotal: harga * item.jumlah,
       hpp: Math.round(hitungHpp(resep, bahan)),
     });
-    resepDipakai.push({ menuId: menu.id, varianId: item.varian_id, jumlah: item.jumlah, item: resep });
+    resepDipakai.push({
+      menuId: menu.id, varianId: item.varian_id, jumlah: item.jumlah,
+      kategori: menu.kategori, item: resep,
+    });
   }
   return { barang, resepDipakai };
 }
@@ -227,7 +233,10 @@ export type RingkasanInput = Pick<PreorderInput,
 export async function hitungRingkasan(input: RingkasanInput) {
   const idsMenu = [...new Set(input.items.map((i) => i.menu_id))];
   await query("SELECT id FROM menu WHERE id = ANY($1::int[]) FOR SHARE", [idsMenu]);
-  const { barang } = await siapkanBarang(input.items);
+  const { barang, resepDipakai } = await siapkanBarang(input.items);
+  const adaMenuUtama = resepDipakai.some(
+    (e) => e.kategori !== "Minuman" && e.kategori !== "Extra Topping",
+  );
   const subtotal = barang.reduce((n, b) => n + b.subtotal, 0);
   const promo = input.kode_promo ? await validasiPromo(input.kode_promo, subtotal) : null;
   const poin = Math.max(0, Math.floor(Number(input.poin_dipakai ?? 0)));
@@ -255,7 +264,7 @@ export async function hitungRingkasan(input: RingkasanInput) {
   const total = subtotal - diskon + ongkir + pajak;
   return {
     barang, subtotal, promo, poin, diskonPromo: promo?.diskon ?? 0,
-    diskonPoin, diskonBundling, diskonTingkat, diskon, ongkir, pajak, total,
+    diskonPoin, diskonBundling, diskonTingkat, diskon, ongkir, pajak, total, adaMenuUtama,
     ringkasan: {
       subtotal, diskonPromo: promo?.diskon ?? 0, diskonPoin, diskonBundling,
       diskonTingkat, diskon, ongkir, pajak, total,
@@ -283,6 +292,9 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
     }
     const hitungan = await hitungRingkasan(input);
     const { barang, promo, poin, diskon, ongkir, pajak, total } = hitungan;
+    if (!hitungan.adaMenuUtama) {
+      throw new GalatBisnis("Tambahkan minimal satu menu utama untuk pre-order");
+    }
     const kode = `JBW-${kodePendek(3)}`;
     const kodeLacak = kodePendek(4);
 
@@ -317,6 +329,10 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
           item.harga_satuan, item.jumlah, item.subtotal, item.hpp],
       );
     }
+    // Pemakaian promo dan poin terjadi dalam transaksi yang sama dengan pesanan,
+    // sehingga kuota dan saldo tidak bisa terpakai dua kali saat permintaan paralel.
+    if (promo) await catatPemakaianPromo(promo.kode, kodeLacak, promo.diskon);
+    if (poin > 0) await potongPoin(input.whatsapp, poin);
     return {
       kode, kode_lacak: kodeLacak, total, diskon, ongkir, pajak, items: barang,
       kode_promo: promo?.kode ?? null, poin_dipakai: poin,

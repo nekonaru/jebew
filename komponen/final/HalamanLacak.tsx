@@ -17,7 +17,9 @@ type Hasil = {
 const TAHAPAN = ["baru", "diproses", "siap", "selesai"];
 const warna = { baru: "peringatan", diproses: "info", selesai: "sukses", batal: "bahaya" } as const;
 
-export default function HalamanLacak({ kodeAwal }: { kodeAwal: string }) {
+export default function HalamanLacak({
+  kodeAwal, namaUsaha = "Warung Kak Ikaa",
+}: { kodeAwal: string; namaUsaha?: string }) {
   const [kode, setKode] = useState(kodeAwal);
   const [hasil, setHasil] = useState<Hasil | null>(null);
   const [pesan, setPesan] = useState("");
@@ -30,7 +32,6 @@ export default function HalamanLacak({ kodeAwal }: { kodeAwal: string }) {
   const [member, setMember] = useState<{
     poin: number; total_belanja: number; tingkat: string; kode_undangan: string;
   } | null>(null);
-  const [namaUsaha, setNamaUsaha] = useState("Warung Kak Ikaa");
   const pengendali = useRef<AbortController | null>(null);
 
   function muatMember(whatsapp: string) {
@@ -99,13 +100,6 @@ export default function HalamanLacak({ kodeAwal }: { kodeAwal: string }) {
   }, [kodeAwal]);
 
   useEffect(() => () => pengendali.current?.abort(), []);
-
-  useEffect(() => {
-    void fetch("/api/dashboard")
-      .then(ambilJson<{ pengaturan: Record<string, string> }>)
-      .then((d) => setNamaUsaha(d.pengaturan.nama_usaha ?? "Warung Kak Ikaa"))
-      .catch(() => {});
-  }, []);
 
   const indeks = hasil ? TAHAPAN.indexOf(hasil.status) : -1;
 

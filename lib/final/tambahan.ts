@@ -157,23 +157,31 @@ export async function validasiPromo(kode: string, subtotal: number): Promise<{
   return { kode: promo.kode, diskon, jenis: promo.jenis, nilai: angka(promo.nilai) };
 }
 
-/** Catat pemakaian promo setelah pesanan berhasil dibuat. */
+/** Inti pemakaian promo. Memakai transaksi yang sedang berjalan. */
+export async function catatPemakaianPromo(
+  kode: string, kodeLacak: string, diskon: number,
+): Promise<void> {
+  const promo = await querySatu<{ id: number; kuota: number; terpakai: number }>(
+    "SELECT id, kuota, terpakai FROM promo WHERE kode = $1 FOR UPDATE", [kode],
+  );
+  if (!promo) throw new GalatBisnis("Promo tidak ditemukan");
+  if (angka(promo.terpakai) >= angka(promo.kuota)) throw new GalatBisnis("Kuota promo habis");
+  await jalankan(
+    `INSERT INTO promo_pemakaian (promo_id, kode_lacak, diskon) VALUES ($1,$2,$3)
+     ON CONFLICT (promo_id, kode_lacak) DO NOTHING`,
+    [promo.id, kodeLacak, diskon],
+  );
+  await jalankan(
+    `UPDATE promo SET terpakai = (SELECT COUNT(*) FROM promo_pemakaian WHERE promo_id = $1) WHERE id = $1`,
+    [promo.id],
+  );
+}
+
+/** Catat pemakaian promo mandiri, dengan transaksinya sendiri. */
 export async function pakaiPromo(
   kode: string, kodeLacak: string, diskon: number,
 ): Promise<void> {
-  await denganTransaksi(async () => {
-    const promo = await querySatu<{ id: number }>("SELECT id FROM promo WHERE kode = $1", [kode]);
-    if (!promo) throw new GalatBisnis("Promo tidak ditemukan");
-    await jalankan(
-      `INSERT INTO promo_pemakaian (promo_id, kode_lacak, diskon) VALUES ($1,$2,$3)
-       ON CONFLICT (promo_id, kode_lacak) DO NOTHING`,
-      [promo.id, kodeLacak, diskon],
-    );
-    await jalankan(
-      `UPDATE promo SET terpakai = (SELECT COUNT(*) FROM promo_pemakaian WHERE promo_id = $1) WHERE id = $1`,
-      [promo.id],
-    );
-  });
+  await denganTransaksi(() => catatPemakaianPromo(kode, kodeLacak, diskon));
 }
 
 /** Tambah poin loyalitas. Seribu rupiah setara satu poin. */
@@ -244,26 +252,31 @@ export async function ambilPoin(whatsapp: string): Promise<{
   return { poin: angka(baris?.poin), total_belanja: total, tingkat, kode_undangan: kode };
 }
 
-/** Tukar poin menjadi diskon. Seratus poin setara lima ribu rupiah. */
-export async function tukarPoin(whatsapp: string, poin: number): Promise<number> {
+/** Inti pemotongan poin. Memakai transaksi yang sedang berjalan dan mengunci baris. */
+export async function potongPoin(whatsapp: string, poin: number): Promise<number> {
   const nomor = nomorWhatsApp(whatsapp);
   if (!nomor) throw new GalatBisnis("Nomor WhatsApp tidak valid");
-  if (!Number.isInteger(poin) || poin < 100) throw new GalatBisnis("Minimal penukaran 100 poin");
-  return denganTransaksi(async () => {
-    const baris = await querySatu<{ poin: number }>(
-      "SELECT poin FROM poin_pelanggan WHERE whatsapp = $1 FOR UPDATE", [nomor],
-    );
-    if (!baris || angka(baris.poin) < poin) throw new GalatBisnis("Poin tidak cukup");
-    await jalankan(
-      "UPDATE poin_pelanggan SET poin = poin - $1, diperbarui_pada = (now() AT TIME ZONE 'Asia/Jakarta') WHERE whatsapp = $2",
-      [poin, nomor],
-    );
-    await jalankan(
-      "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
-      [nomor, -poin, "Penukaran diskon"],
-    );
-    return Math.floor(poin / 100) * 5000;
-  });
+  if (!Number.isInteger(poin) || poin < 100 || poin % 100 !== 0) {
+    throw new GalatBisnis("Penukaran poin kelipatan 100");
+  }
+  const baris = await querySatu<{ poin: number }>(
+    "SELECT poin FROM poin_pelanggan WHERE whatsapp = $1 FOR UPDATE", [nomor],
+  );
+  if (!baris || angka(baris.poin) < poin) throw new GalatBisnis("Poin tidak cukup");
+  await jalankan(
+    "UPDATE poin_pelanggan SET poin = poin - $1, diperbarui_pada = (now() AT TIME ZONE 'Asia/Jakarta') WHERE whatsapp = $2",
+    [poin, nomor],
+  );
+  await jalankan(
+    "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
+    [nomor, -poin, "Penukaran diskon"],
+  );
+  return Math.floor(poin / 100) * 5000;
+}
+
+/** Tukar poin mandiri, dengan transaksinya sendiri. */
+export async function tukarPoin(whatsapp: string, poin: number): Promise<number> {
+  return denganTransaksi(() => potongPoin(whatsapp, poin));
 }
 
 /** Ulasan dari pelanggan memakai kode lacak. */

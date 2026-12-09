@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.3.0
+
+Audit lanjutan dan penguatan integrasi di bawah beban paralel.
+
+### Perbaikan
+
+- **Promo dan poin atomik.** Pemakaian promo dan pemotongan poin kini terjadi di transaksi yang sama dengan pesanan. Dua permintaan paralel tidak bisa lagi memakai kuota atau saldo yang sama.
+- **Kuota promo dikunci.** Kuota diperiksa ulang saat baris promo dikunci, bukan hanya saat validasi awal.
+- **Diskon promo tercatat benar.** Pemakaian promo mencatat diskon promo saja, bukan seluruh diskon pesanan.
+- **Menu tidak dibaca berulang.** Pemeriksaan menu utama memakai data menu yang sudah dimuat transaksi, menghapus lima kueri tambahan per pesanan.
+- **Halaman lacak lebih ringan.** Nama usaha dikirim server, bukan mengunduh seluruh dashboard.
+- **Halaman detail menu lebih hemat.** Metadata dan tampilan berbagi satu pengambilan menu lewat cache permintaan.
+- **Polling dengan ETag.** Dashboard mengembalikan 304 tanpa body bila data tidak berubah, sehingga polling 15 detik jauh lebih ringan.
+- **Jam sekarang akurat.** Daftar jam membandingkan menit, bukan teks jam, sehingga slot dalam menit berjalan tidak lagi salah dinonaktifkan.
+
 ## final-v8.2.0
 
 Ulasan pelanggan yang benar-benar bisa dipakai dan hero yang lebih bersih.

@@ -153,7 +153,7 @@ export default function PemilihWaktu({
           <div id="p-jam-scroll" role="group" aria-label="Pilih jam ambil" tabIndex={-1}
             className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-garis bg-permukaan p-1 snap-y">
             {jamOptions.map((opsi) => {
-              const lewat = tanggal === sekarang.tanggal && opsi <= sekarang.jam;
+              const lewat = tanggal === sekarang.tanggal && keMenit(opsi) <= sekarang.menit;
               const slotJam = slot.find((s) => s.tanggal === tanggal && s.jam === opsi && s.kuota > s.dipakai);
               const dipilih = opsi === jam;
               return (

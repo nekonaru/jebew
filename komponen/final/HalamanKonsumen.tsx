@@ -133,9 +133,15 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [toastUrut, setToastUrut] = useState(0);
   const [diperbarui, setDiperbarui] = useState(awal.diperbarui ?? "");
 
+  const etagRef = useRef("");
   const muat = useCallback(async () => {
     try {
-      const d = await fetch("/api/dashboard").then(ambilJson<DataAwal>);
+      const jawaban = await fetch("/api/dashboard", {
+        headers: etagRef.current ? { "If-None-Match": etagRef.current } : {},
+      });
+      if (jawaban.status === 304) { gagalMuatRef.current = 0; return; }
+      const d = await ambilJson<DataAwal>(jawaban);
+      etagRef.current = jawaban.headers.get("ETag") ?? "";
       setData((lama) => (JSON.stringify(lama) === JSON.stringify(d) ? lama : d));
       setSlot(d.slot ?? []);
       setJadwalPublik(d.jadwal ?? []);
