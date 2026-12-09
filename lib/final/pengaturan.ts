@@ -169,10 +169,16 @@ export async function ambilAudit(filter: FilterAudit = {}): Promise<{
 export async function ambilSlotWaktu(): Promise<{
   id: number; tanggal: string; jam: string; kuota: number; terisi: number; dipakai: number;
 }[]> {
+  // Satu agregasi, bukan subquery yang dijalankan untuk setiap baris slot.
   return query(
     `SELECT s.id, s.tanggal, s.jam, s.kuota, s.terisi,
-            (SELECT COUNT(*) FROM preorder p WHERE p.slot_id = s.id AND p.status <> 'batal') AS dipakai
-     FROM slot_waktu s ORDER BY s.tanggal, s.jam`,
+            COALESCE(p.dipakai, 0) AS dipakai
+     FROM slot_waktu s
+     LEFT JOIN (
+       SELECT slot_id, COUNT(*) AS dipakai FROM preorder
+       WHERE slot_id IS NOT NULL AND status <> 'batal' GROUP BY slot_id
+     ) p ON p.slot_id = s.id
+     ORDER BY s.tanggal, s.jam`,
   );
 }
 

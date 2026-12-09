@@ -179,7 +179,9 @@ export default function Panel({
         </div>
       </div>
 
-      <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-garis bg-permukaan/95 px-2 py-1 backdrop-blur lg:hidden">
+      <nav aria-label="Navigasi bawah"
+        style={{ paddingBottom: "max(4px, env(safe-area-inset-bottom))" }}
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-garis bg-permukaan/95 px-2 py-1 backdrop-blur lg:hidden">
         {item.filter((n) => NAV_BAWAH.includes(n.href)).map((n) => {
           const aktif = jalur === n.href;
           return (

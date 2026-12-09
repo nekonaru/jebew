@@ -16,6 +16,6 @@ export async function GET(req: Request) {
     const rata = ulasan.length > 0
       ? Math.round((ulasan.reduce((n, u) => n + Number(u.rating), 0) / ulasan.length) * 10) / 10
       : 0;
-    return NextResponse.json({ ulasan, rata, jumlah: ulasan.length });
+    return NextResponse.json({ ulasan, rata, jumlah: ulasan.length }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
   } catch (e) { return galat(e) as NextResponse; }
 }

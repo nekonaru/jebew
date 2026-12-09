@@ -18,6 +18,6 @@ export async function GET(req: Request) {
          AND TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') < jam_selesai
        ORDER BY berlaku_sampai LIMIT 20`,
     );
-    return NextResponse.json({ promo });
+    return NextResponse.json({ promo }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
   } catch (e) { return galat(e) as NextResponse; }
 }

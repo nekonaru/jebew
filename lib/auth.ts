@@ -53,6 +53,10 @@ export function buatToken(isi: PenggunaSesi, versi = 0, jti = randomBytes(16).to
 /** Tantangan sementara saat pengguna memiliki 2FA aktif. Disimpan agar sekali pakai. */
 export async function buatTantangan2FA(id: number): Promise<string> {
   const nonce = randomBytes(16).toString("hex");
+  // Bersihkan tantangan kedaluwarsa agar tabel tidak menumpuk.
+  await jalankan(
+    "DELETE FROM tantangan_2fa WHERE berlaku_hingga <= (now() AT TIME ZONE 'Asia/Jakarta')",
+  );
   await jalankan(
     `INSERT INTO tantangan_2fa (id, pengguna_id, berlaku_hingga)
      VALUES ($1,$2,(now() AT TIME ZONE 'Asia/Jakarta') + INTERVAL '5 minutes')`,

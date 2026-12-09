@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const zona = await query<{ id: number; nama: string; tarif: number; keterangan: string; aktif: boolean }>(
       "SELECT id, nama, tarif, keterangan, aktif FROM zona_kirim WHERE aktif = TRUE ORDER BY tarif, nama",
     );
-    return NextResponse.json({ zona });
+    return NextResponse.json({ zona }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
   } catch (e) { return galat(e) as NextResponse; }
 }
 

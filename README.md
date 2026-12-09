@@ -199,6 +199,8 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Batal mengembalikan dana** | Poin dan kuota promo kembali saat pesanan dibatalkan |
 | **Cadangan lengkap** | Seluruh tabel data usaha ikut tercadangkan, cadangan lama tetap bisa dipulihkan |
 | **2FA sekali pakai** | Tantangan verifikasi dihapus setelah dipakai |
+| **Native di ponsel** | Safe-area bawah, viewport cover, halaman galat dan 404 ramah |
+| **Cache publik** | Endpoint promo, ulasan, zona, dan lokasi memakai cache singkat |
 | **Identitas visual** | Foto menu opsional dengan rasio tetap dan aksen warna per kategori |
 | **Ulasan pelanggan** | Formulir ulasan di beranda dengan bintang, komentar, dan foto, ditampilkan setelah disetujui admin |
 | **Pembaruan berkala** | Status menyegarkan setiap 15 detik |

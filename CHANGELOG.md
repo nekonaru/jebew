@@ -1,5 +1,19 @@
 # Riwayat Perubahan
 
+## final-v8.5.0
+
+Peningkatan native, ringan, dan integrasi pada fitur yang sudah ada.
+
+### Perbaikan
+
+- **Tampilan ponsel lebih native.** Viewport memakai `viewport-fit=cover`, dan bilah navigasi bawah menghormati area aman perangkat.
+- **Metadata modern.** Tema warna memakai ekspor `viewport`, ditambah `metadataBase`, canonical, dan ikon Apple touch.
+- **Halaman galat ramah.** Halaman error dan 404 baru berbahasa Indonesia dengan tombol coba lagi dan kembali.
+- **Agregasi slot lebih ringan.** Daftar slot memakai satu kueri gabungan, bukan subquery per baris.
+- **Cache endpoint publik.** Promo, ulasan, zona kirim, dan lokasi memakai header cache singkat untuk mengurangi permintaan berulang.
+- **Tantangan 2FA dibersihkan** otomatis agar tabel tidak menumpuk.
+- **Skeleton panel tidak dipasang** karena membuat redirect halaman pemilik berubah menjadi 200. Halaman tetap cepat tanpa itu.
+
 ## final-v8.4.0
 
 Perbaikan bug hasil penelusuran menyeluruh.

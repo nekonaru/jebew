@@ -21,7 +21,7 @@ export async function GET(req: Request) {
     }
     const syarat = publik ? "WHERE aktif = TRUE" : "";
     const daftar = await query(`SELECT id, nama, alamat, aktif FROM lokasi ${syarat} ORDER BY nama`);
-    return NextResponse.json({ lokasi: daftar });
+    return NextResponse.json({ lokasi: daftar }, { headers: { "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60" } });
   } catch (e) { return galat(e) as NextResponse; }
 }
 
