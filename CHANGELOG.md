@@ -1,5 +1,31 @@
 # Riwayat Perubahan
 
+## final-v8.4.0
+
+Perbaikan bug hasil penelusuran menyeluruh.
+
+### Perbaikan
+
+- **Poin dan promo dikembalikan saat batal.** Pesanan yang dibatalkan mengembalikan poin pelanggan dan kuota promo. Pembatalan kedua tidak menambah poin lagi.
+- **Cadangan lengkap.** Ekspor, pemulihan, dan backup Cron memakai satu daftar tabel yang mencakup seluruh data usaha, termasuk promo, poin, ulasan, zona, lokasi, shift, piutang, dan artikel. Cadangan lama tetap bisa dipulihkan karena tabel inti tetap wajib.
+- **Pengingat tidak ganda.** Cron pengingat hanya membuat satu pengingat per pesanan per hari dan menandai notifikasinya terkirim atau gagal.
+- **Daftar jam tidak melewati jam tutup** ketika jam buka bukan kelipatan 30 menit.
+- **Kontak tersimpan tidak terhapus.** Centang "ingat kontak" dipulihkan saat data tersimpan dimuat.
+- **Langganan bisa memilih menu asli**, bukan hanya satu menu cadangan.
+- **Form limbah dan barcode punya pilihan bahan sendiri**, tidak bergantung pada tab lain.
+- **Promo bisa dihapus dari tampilan** dengan konfirmasi.
+- **Default tanggal keuangan memakai WIB**, bukan UTC.
+- **Fokus validasi waktu selalu punya target**, termasuk saat pre-order ditutup.
+- **Nomor purchase order memakai tanggal WIB.**
+- **Poin loyalitas dihitung dari nilai makanan**, tanpa ongkir dan pajak.
+- **Tantangan 2FA sekali pakai.** Tantangan disimpan di database dan dihapus setelah dipakai, meski kodenya masih valid.
+- **Kode undangan tidak lagi terbuka hanya dari nomor WhatsApp.** Hanya diberikan bila kode lacak milik nomor yang sama ikut dikirim.
+- **Form checkout di-reset penuh** setelah pesanan berhasil.
+
+### Catatan
+
+Database pada `.env.local` ternyata menunjuk ke database Supabase yang sama dengan produksi. Migrasi lokal otomatis berlaku di produksi, tetapi pengujian lokal ikut menulis ke data produksi. Disarankan memisahkan database uji.
+
 ## final-v8.3.0
 
 Audit lanjutan dan penguatan integrasi di bawah beban paralel.

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import {
-  bacaTantangan2FA, buatToken, daftarkanSesi, pilihanCookie,
+  bacaTantangan2FA, buatToken, daftarkanSesi, pakaiTantangan2FA, pilihanCookie,
 } from "@/lib/auth.ts";
 import { asalValid, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
@@ -26,8 +26,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ pesan: "Terlalu banyak percobaan kode. Coba lagi beberapa menit." }, { status: 429 });
     }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
-    const id = bacaTantangan2FA(badan.tantangan);
-    if (!id) return NextResponse.json({ pesan: "Tantangan kedaluwarsa. Masuk lagi." }, { status: 400 });
+    const tantangan = bacaTantangan2FA(badan.tantangan);
+    if (!tantangan) return NextResponse.json({ pesan: "Tantangan kedaluwarsa. Masuk lagi." }, { status: 400 });
+    const id = tantangan.id;
     const [rahasia, pengguna] = await Promise.all([
       querySatu<{ rahasia: string }>(
         "SELECT rahasia FROM totp_secret WHERE pengguna_id = $1 AND aktif = TRUE", [id],
@@ -38,6 +39,10 @@ export async function POST(req: Request) {
     ]);
     if (!rahasia || !pengguna || !cocokTOTP(rahasia.rahasia, badan.kode)) {
       return NextResponse.json({ pesan: "Kode tidak valid" }, { status: 400 });
+    }
+    // Tantangan hanya berlaku sekali, meski kodenya masih dalam jendela waktu.
+    if (!(await pakaiTantangan2FA(tantangan.nonce, id))) {
+      return NextResponse.json({ pesan: "Tantangan sudah dipakai. Masuk lagi." }, { status: 400 });
     }
     const jti = randomBytes(16).toString("hex");
     await daftarkanSesi(jti, pengguna.id);

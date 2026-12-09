@@ -3,27 +3,15 @@ import { z } from "zod";
 import { aman, galat , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { jalankan, query, denganTransaksi } from "@/lib/database.ts";
 import { catatAudit } from "@/lib/audit.ts";
+import { TABEL_EKSPOR, TABEL_WAJIB, URUTAN_HAPUS } from "@/lib/tabel-cadangan.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const TABEL = [
-  "pengaturan", "supplier", "konversi_satuan", "bahan", "pergerakan_stok",
-  "pembelian", "item_pembelian", "stok_opname", "item_opname",
-  "menu", "resep", "varian", "item_varian",
-  "slot_waktu", "preorder", "item_preorder",
-  "penjualan", "item_penjualan",
-  "kategori_pengeluaran", "pengeluaran", "tutup_kasir", "log_audit",
-];
+const TABEL = TABEL_EKSPOR;
 
-// Urutan mengikuti kunci asing. Pengguna dan pembatasan laju sengaja tidak dipulihkan.
-const HAPUS = [
-  "item_penjualan", "item_preorder", "item_pembelian", "item_opname", "item_varian",
-  "log_audit", "tutup_kasir", "pengeluaran", "pergerakan_stok",
-  "penjualan", "preorder", "pembelian", "stok_opname", "resep", "varian",
-  "menu", "bahan", "slot_waktu", "supplier", "konversi_satuan",
-  "kategori_pengeluaran", "pengaturan",
-];
+// Pengguna dan pembatasan laju sengaja tidak dipulihkan.
+const HAPUS = URUTAN_HAPUS;
 
 const KOLOM_PENGGUNA = ["kasir_id", "pengguna_id"];
 const UKURAN_BATCH = 200;
@@ -53,7 +41,8 @@ export async function POST(req: Request) {
     // Akun dan pembatasan laju sengaja tidak dipulihkan dari cadangan.
     const { pengguna: _pengguna, pembatasan_laju: _laju, ...dataCadangan } = badan.data;
 
-    for (const tabel of TABEL) {
+    // Hanya tabel inti yang wajib. Tabel fitur lanjutan boleh tidak ada pada cadangan lama.
+    for (const tabel of TABEL_WAJIB) {
       if (!(tabel in dataCadangan)) {
         return NextResponse.json({ pesan: `Berkas cadangan tidak lengkap, tabel ${tabel} tidak ada` }, { status: 400 });
       }

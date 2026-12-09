@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat } from "@/lib/api-final.ts";
+import { tanggalHariIni } from "@/lib/format.ts";
 import {
   ambilAnggaran, arusKas, hutangSupplier, lunasiSupplier, retensiPelanggan,
   rfmPelanggan, simpanAnggaran,
@@ -13,8 +14,9 @@ export async function GET(req: Request) {
     const { penolakan } = await aman(req, "pemilik");
     if (penolakan) return penolakan;
     const p = new URL(req.url).searchParams;
-    const bulan = p.get("bulan") ?? new Date().toISOString().slice(0, 7);
-    const sampai = p.get("sampai") ?? new Date().toISOString().slice(0, 10);
+    const hariIni = tanggalHariIni();
+    const bulan = p.get("bulan") ?? hariIni.slice(0, 7);
+    const sampai = p.get("sampai") ?? hariIni;
     const dari = p.get("dari") ?? `${bulan}-01`;
     const [kas, anggaran, hutang, rfm, retensi] = await Promise.all([
       arusKas(dari, sampai), ambilAnggaran(bulan), hutangSupplier(), rfmPelanggan(), retensiPelanggan(),

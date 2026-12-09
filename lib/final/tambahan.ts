@@ -184,6 +184,42 @@ export async function pakaiPromo(
   await denganTransaksi(() => catatPemakaianPromo(kode, kodeLacak, diskon));
 }
 
+/** Kembalikan poin dan kuota promo saat pesanan dibatalkan. */
+export async function kembalikanPoinDanPromo(
+  whatsapp: string, kodeLacak: string, poin: number, kodePromo: string,
+): Promise<void> {
+  const nomor = nomorWhatsApp(whatsapp);
+  if (nomor && poin > 0) {
+    await jalankan(
+      `INSERT INTO poin_pelanggan (whatsapp, poin, diperbarui_pada)
+       VALUES ($1,$2,(now() AT TIME ZONE 'Asia/Jakarta'))
+       ON CONFLICT (whatsapp) DO UPDATE SET
+         poin = poin_pelanggan.poin + EXCLUDED.poin,
+         diperbarui_pada = EXCLUDED.diperbarui_pada`,
+      [nomor, poin],
+    );
+    await jalankan(
+      "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
+      [nomor, poin, "Pengembalian pembatalan"],
+    );
+  }
+  if (kodePromo) {
+    const promo = await querySatu<{ id: number }>(
+      "SELECT id FROM promo WHERE kode = $1 FOR UPDATE", [kodePromo],
+    );
+    if (promo) {
+      await jalankan(
+        "DELETE FROM promo_pemakaian WHERE promo_id = $1 AND kode_lacak = $2",
+        [promo.id, kodeLacak],
+      );
+      await jalankan(
+        "UPDATE promo SET terpakai = (SELECT COUNT(*) FROM promo_pemakaian WHERE promo_id = $1) WHERE id = $1",
+        [promo.id],
+      );
+    }
+  }
+}
+
 /** Tambah poin loyalitas. Seribu rupiah setara satu poin. */
 export async function tambahPoin(
   whatsapp: string, total: number, kodeUndangan?: string,
@@ -232,7 +268,7 @@ export async function tambahPoin(
   });
 }
 
-export async function ambilPoin(whatsapp: string): Promise<{
+export async function ambilPoin(whatsapp: string, buatUndangan = false): Promise<{
   poin: number; total_belanja: number; tingkat: string; kode_undangan: string;
 }> {
   const nomor = nomorWhatsApp(whatsapp);
@@ -242,14 +278,18 @@ export async function ambilPoin(whatsapp: string): Promise<{
   const total = angka(baris?.total_belanja);
   const tingkat = total >= 1000000 ? "Platinum" : total >= 500000 ? "Gold" : total >= 100000 ? "Silver" : "Reguler";
   let kode = String(baris?.kode_undangan ?? "");
-  if (!kode && nomor) {
+  // Kode undangan hanya dibuat dari halaman yang sudah membuktikan kepemilikan pesanan.
+  if (buatUndangan && !kode && nomor) {
     kode = randomBytes(4).toString("hex").toUpperCase();
     await jalankan(
       "UPDATE poin_pelanggan SET kode_undangan = $1 WHERE whatsapp = $2 AND kode_undangan IS NULL",
       [kode, nomor],
     );
   }
-  return { poin: angka(baris?.poin), total_belanja: total, tingkat, kode_undangan: kode };
+  return {
+    poin: angka(baris?.poin), total_belanja: total, tingkat,
+    kode_undangan: buatUndangan ? kode : "",
+  };
 }
 
 /** Inti pemotongan poin. Memakai transaksi yang sedang berjalan dan mengunci baris. */

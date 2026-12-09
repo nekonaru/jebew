@@ -2,6 +2,7 @@
 
 import { jalankan, query, querySatu, denganTransaksi } from "../database.ts";
 import { GalatBisnis } from "./galat.ts";
+import { tanggalHariIni } from "../format.ts";
 
 type Baris = Record<string, unknown>;
 
@@ -99,7 +100,7 @@ export async function ambilPurchaseOrder(): Promise<Baris[]> {
 }
 
 function nomorPurchaseOrder(): string {
-  return `PO-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
+  return `PO-${tanggalHariIni().replace(/-/g, "")}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
 }
 
 /** Buat purchase order dari beberapa bahan sekaligus. */

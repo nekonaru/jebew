@@ -55,7 +55,7 @@ export async function POST(permintaan: Request) {
     );
     if (duaFaktor) {
       return NextResponse.json({
-        masuk: false, butuh2fa: true, tantangan: buatTantangan2FA(pengguna.id),
+        masuk: false, butuh2fa: true, tantangan: await buatTantangan2FA(pengguna.id),
       });
     }
 

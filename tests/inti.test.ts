@@ -7,7 +7,7 @@ import {
 } from "../lib/inti-final.ts";
 import { formatRupiah, tanggalHariIni, tanggalParameter, tanggalValid } from "../lib/format.ts";
 import {
-  hariTermasuk, jamDalamRentang, jamPreorderUntukTanggal, menitDalamRentang,
+  daftarJam, hariTermasuk, jamDalamRentang, jamPreorderUntukTanggal, menitDalamRentang,
   statusPreorder, statusToko, wibSekarang,
 } from "../lib/jadwal.ts";
 import { cocokTOTP, kodeTOTP } from "../lib/totp.ts";
@@ -222,6 +222,16 @@ test("jadwal harian hanya dipakai bila diaktifkan", () => {
   assert.equal(statusToko(pengaturan, subuh, jadwal).buka, false);
   assert.equal(statusToko({ ...pengaturan, jadwal_harian_aktif: "true" }, subuh, jadwal).buka, true);
   assert.equal(statusToko({ ...pengaturan, jadwal_harian_aktif: "true" }, subuh, jadwal).sumber, "jadwal_harian");
+});
+
+test("daftar jam berhenti di jam tutup walau jam tidak kelipatan 30", () => {
+  const jam = daftarJam("10:10", "21:00");
+  assert.ok(jam.length > 0 && jam.length <= 22, String(jam.length));
+  assert.equal(jam[0], "10:10");
+  assert.ok(jam.every((j) => jamDalamRentang(j, "10:10", "21:00")), jam.at(-1));
+  assert.equal(daftarJam("10:00", "21:00").at(-1), "20:30");
+  assert.equal(daftarJam("22:00", "06:00").at(-1), "05:30");
+  assert.equal(daftarJam("10:00", "10:00").length, 48);
 });
 
 test("rentang menit mendukung lintas tengah malam", () => {

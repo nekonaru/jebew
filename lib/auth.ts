@@ -50,15 +50,21 @@ export function buatToken(isi: PenggunaSesi, versi = 0, jti = randomBytes(16).to
   return `${muatan}.${tanda(muatan)}`;
 }
 
-/** Tantangan sementara saat pengguna memiliki 2FA aktif. */
-export function buatTantangan2FA(id: number): string {
+/** Tantangan sementara saat pengguna memiliki 2FA aktif. Disimpan agar sekali pakai. */
+export async function buatTantangan2FA(id: number): Promise<string> {
+  const nonce = randomBytes(16).toString("hex");
+  await jalankan(
+    `INSERT INTO tantangan_2fa (id, pengguna_id, berlaku_hingga)
+     VALUES ($1,$2,(now() AT TIME ZONE 'Asia/Jakarta') + INTERVAL '5 minutes')`,
+    [nonce, id],
+  );
   const muatan = Buffer.from(JSON.stringify({
-    id, berlakuHingga: Math.floor(Date.now() / 1000) + 300,
+    id, nonce, berlakuHingga: Math.floor(Date.now() / 1000) + 300,
   })).toString("base64url");
   return `${muatan}.${tanda(muatan)}`;
 }
 
-export function bacaTantangan2FA(token: string | undefined): number | null {
+export function bacaTantangan2FA(token: string | undefined): { id: number; nonce: string } | null {
   if (!token) return null;
   const [muatan, tandaDiterima] = token.split(".");
   if (!muatan || !tandaDiterima) return null;
@@ -67,13 +73,24 @@ export function bacaTantangan2FA(token: string | undefined): number | null {
   if (dihitung.length !== diterima.length || !timingSafeEqual(dihitung, diterima)) return null;
   try {
     const isi = JSON.parse(Buffer.from(muatan, "base64url").toString("utf8")) as {
-      id?: number; berlakuHingga?: number;
+      id?: number; nonce?: string; berlakuHingga?: number;
     };
     if (typeof isi.id !== "number" || !Number.isInteger(isi.id)) return null;
+    if (typeof isi.nonce !== "string" || isi.nonce.length !== 32) return null;
     if (typeof isi.berlakuHingga !== "number") return null;
     if (isi.berlakuHingga <= Date.now() / 1000) return null;
-    return isi.id;
+    return { id: isi.id, nonce: isi.nonce };
   } catch { return null; }
+}
+
+/** Pakai tantangan sekali saja. Mengembalikan false bila sudah dipakai atau kedaluwarsa. */
+export async function pakaiTantangan2FA(nonce: string, penggunaId: number): Promise<boolean> {
+  const jumlah = await jalankan(
+    `DELETE FROM tantangan_2fa
+     WHERE id = $1 AND pengguna_id = $2 AND berlaku_hingga > (now() AT TIME ZONE 'Asia/Jakarta')`,
+    [nonce, penggunaId],
+  );
+  return jumlah > 0;
 }
 
 /** Daftarkan sesi agar bisa dicabut satu per satu. */

@@ -199,6 +199,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         const kontak = JSON.parse(teks) as { nama?: string; whatsapp?: string };
         if (typeof kontak.nama === "string") setNama(kontak.nama.slice(0, 100));
         if (typeof kontak.whatsapp === "string") setWhatsapp(kontak.whatsapp.slice(0, 30));
+        // Kontak yang tersimpan berarti pengguna pernah memilih "ingat".
+        if (kontak.nama || kontak.whatsapp) setIngatKontak(true);
       }
     } catch { /* abaikan data rusak */ }
     try {
@@ -546,9 +548,12 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     const waktuFinal = slotAwal ? `${slotAwal.tanggal} ${slotAwal.jam}` : waktu;
     if (!preorderBuka) galatBaru.waktu = statusPreorderSaatIni.keterangan;
     else if (!waktuFinal.trim()) galatBaru.waktu = "Pilih tanggal dan jam ambil";
-    else {
-      const jw = jamPreorderUntukTanggal(data.pengaturan, jadwalPublik, waktuFinal.slice(0, 10));
-      if (!jamDalamRentang(waktuFinal.slice(11, 16), jw.buka, jw.tutup)) {
+    else if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(waktuFinal)) {
+      galatBaru.waktu = "Jam belum lengkap. Pilih dari daftar atau ketik HH:mm.";
+    } else {
+      const jw = jamPreorderUntukTanggal(data.pengaturan, jadwalPublik, waktuFinal.slice(0, 10), liburPublik);
+      if (!jw.tersedia) galatBaru.waktu = "Tanggal itu hari libur atau pre-order tidak dibuka.";
+      else if (!jamDalamRentang(waktuFinal.slice(11, 16), jw.buka, jw.tutup)) {
         galatBaru.waktu = `Jam ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`;
       }
     }
@@ -560,7 +565,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     setKesalahan(galatBaru);
     if (Object.keys(galatBaru).length > 0) {
       const urutan: [keyof typeof galatBaru, string][] = [
-        ["nama", "p-nama"], ["whatsapp", "p-wa"], ["waktu", "p-jam-scroll"],
+        ["nama", "p-nama"], ["whatsapp", "p-wa"],
+        ["waktu", preorderBuka ? "p-jam-scroll" : "p-waktu-status"],
         ["meja", "p-meja"], ["alamat", "p-alamat-kirim"], ["setuju", "p-setuju"],
       ];
       const pertama = urutan.find(([kunci]) => galatBaru[kunci]);
@@ -613,7 +619,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         else localStorage.removeItem("jebew_kontak");
       } catch { /* penyimpanan lokal tidak tersedia */ }
       setKeranjang([]); setNama(""); setWhatsapp(""); setSlotId(""); setWaktu(""); setCatatan("");
-      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setPesananBesar(false); setSetuju(false); setKesalahan({}); setBuktiGambar(""); setPesanBukti("");
+      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setPesananBesar(false); setSetuju(false); setKesalahan({}); setBuktiGambar(""); setPesanBukti(""); setMetodeBayar("tunai");
       try { localStorage.removeItem("jebew_draf"); } catch { /* abaikan */ }
       void muat();
     } catch (err) { setPesan(err instanceof Error ? err.message : "Gagal mengirim pre-order"); }

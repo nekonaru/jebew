@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { wibSekarang } from "@/lib/jadwal.ts";
+import { daftarJam, wibSekarang } from "@/lib/jadwal.ts";
 
 type Slot = { id: number; tanggal: string; jam: string; kuota: number; dipakai: number };
 
@@ -57,21 +57,7 @@ export default function PemilihWaktu({
     return sel;
   }, [bulan]);
 
-  const jamOptions = useMemo(() => {
-    const awal = keMenit(buka);
-    const akhir = keMenit(tutup);
-    const hasil: string[] = [];
-    if (awal === akhir) {
-      for (let m = 0; m < 1440; m += 30) hasil.push(keJam(m));
-      return hasil;
-    }
-    let m = awal;
-    while (m !== akhir && hasil.length < 96) {
-      hasil.push(keJam(m));
-      m = (m + 30) % 1440;
-    }
-    return hasil;
-  }, [buka, tutup]);
+  const jamOptions = useMemo(() => daftarJam(buka, tutup), [buka, tutup]);
 
   function gesihBulan(selisih: number) {
     const [tahun, bulanAngka] = bulan.split("-").map(Number);
@@ -81,7 +67,8 @@ export default function PemilihWaktu({
 
   if (!tersedia) {
     return (
-      <div className="rounded-xl border border-aksen/40 bg-aksen/10 px-4 py-3">
+      <div id="p-waktu-status" tabIndex={-1} role="status"
+        className="rounded-xl border border-aksen/40 bg-aksen/10 px-4 py-3">
         <p className="text-xs font-semibold text-utama">Pre-order sedang ditutup</p>
         <p className="mt-1 text-[11px] text-tinta-lemah">
           Opsi waktu hanya muncul saat pre-order dibuka pukul {buka} sampai {tutup} WIB.

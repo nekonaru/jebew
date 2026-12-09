@@ -11,6 +11,7 @@ import { escapeLike, jamMenitWIB, tanggalHariIni } from "../format.ts";
 import {
   catatRiwayatStatus, catatNotifikasi, tandaiNotifikasi, tambahPoin, validasiPromo,
   ambilPoin, ambilRiwayatStatus, estimasiSiapMenit, catatPemakaianPromo, potongPoin,
+  kembalikanPoinDanPromo,
 } from "./tambahan.ts";
 import { kirimWhatsApp, pesanStatus } from "../notifikasi.ts";
 
@@ -312,13 +313,14 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
 
     const baris = await querySatu<{ id: number }>(
       `INSERT INTO preorder (kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, slot_id, catatan, diskon,
-        tipe_pesanan, meja, alamat_kirim, kode_undangan, metode_bayar, bukti_bayar, ongkir, zona_kirim, pajak, lokasi_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING id`,
+        tipe_pesanan, meja, alamat_kirim, kode_undangan, metode_bayar, bukti_bayar, ongkir, zona_kirim, pajak,
+        lokasi_id, poin_dipakai, kode_promo)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING id`,
       [kode, kodeLacak, input.nama_pelanggan, input.whatsapp, input.waktu_ambil,
         input.slot_id, input.catatan, diskon, input.tipe_pesanan ?? "ambil",
         input.meja ?? "", input.alamat_kirim ?? "", input.kode_undangan ?? "",
         input.metode_bayar ?? "tunai", input.bukti_bayar ?? "", ongkir, input.zona_kirim ?? "",
-        pajak, input.lokasi_id ?? null],
+        pajak, input.lokasi_id ?? null, poin, promo?.kode ?? ""],
     );
     await catatRiwayatStatus(baris!.id, "baru");
     for (const item of barang) {
@@ -499,7 +501,8 @@ export async function selesaikanPreorder(
       "UPDATE preorder SET status='selesai', penjualan_id=$1 WHERE id=$2", [baris!.id, id],
     );
     await catatRiwayatStatus(id, "selesai", pengguna?.id);
-    await tambahPoin(preorder!.whatsapp, total, preorder!.kode_undangan || undefined);
+    // Poin dari nilai makanan, bukan dari ongkir atau pajak.
+    await tambahPoin(preorder!.whatsapp, subtotal - diskon, preorder!.kode_undangan || undefined);
     await catatNotifikasi(id, preorder!.whatsapp,
       pesanStatus(preorder!.kode, preorder!.kode_lacak, "selesai", preorder!.waktu_ambil));
     await catatAudit(pengguna, "ubah", "preorder", `${id} selesai, penjualan ${nomor}`);
@@ -512,9 +515,9 @@ export async function ubahStatusPreorder(
   const hasilKirim = await denganTransaksi(async () => {
     const ada = await querySatu<{
       status: string; slot_id: number | null; kode: string; kode_lacak: string;
-      whatsapp: string; waktu_ambil: string;
+      whatsapp: string; waktu_ambil: string; poin_dipakai: number; kode_promo: string;
     }>(
-      `SELECT status, slot_id, kode, kode_lacak, whatsapp, waktu_ambil
+      `SELECT status, slot_id, kode, kode_lacak, whatsapp, waktu_ambil, poin_dipakai, kode_promo
        FROM preorder WHERE id = $1 FOR UPDATE`, [id],
     );
     if (!ada) throw new GalatBisnis("Preorder tidak ditemukan");
@@ -522,9 +525,15 @@ export async function ubahStatusPreorder(
     if (ada.status === "batal" && status !== "batal") {
       throw new GalatBisnis("Preorder batal tidak bisa diaktifkan kembali");
     }
-    if (status === "batal" && ada.status !== "batal" && ada.slot_id) {
-      await jalankan(
-        "UPDATE slot_waktu SET terisi = GREATEST(0, terisi - 1) WHERE id = $1", [ada.slot_id],
+    if (status === "batal" && ada.status !== "batal") {
+      if (ada.slot_id) {
+        await jalankan(
+          "UPDATE slot_waktu SET terisi = GREATEST(0, terisi - 1) WHERE id = $1", [ada.slot_id],
+        );
+      }
+      // Poin dan kuota promo dikembalikan sekali, saat pesanan pertama kali dibatalkan.
+      await kembalikanPoinDanPromo(
+        ada.whatsapp, ada.kode_lacak, Number(ada.poin_dipakai ?? 0), ada.kode_promo ?? "",
       );
     }
     await jalankan("UPDATE preorder SET status = $1 WHERE id = $2", [status, id]);

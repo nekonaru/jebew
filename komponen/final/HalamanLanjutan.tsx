@@ -62,6 +62,9 @@ export default function HalamanLanjutan() {
     nama: "", whatsapp: "", menu_id: "", jumlah: "10", jam: "12:00",
   });
   const [formArtikel, setFormArtikel] = useState({ judul: "", isi: "" });
+  const [menuAdmin, setMenuAdmin] = useState<{ id: number; nama: string }[]>([]);
+  const [bahanOperasional, setBahanOperasional] = useState({ limbah: "", barcode: "" });
+  const [hapusPromo, setHapusPromo] = useState<number | null>(null);
   const [riwayatResep, setRiwayatResep] = useState<Baris[]>([]);
   const [diagnostik, setDiagnostik] = useState<Baris | null>(null);
 
@@ -86,8 +89,11 @@ export default function HalamanLanjutan() {
           .then(ambilJson<{ target: Baris[] }>);
         setData(d.target ?? []);
       } else if (tab === "Langganan") {
-        const d = await fetch("/api/langganan").then(ambilJson<{ langganan: Baris[] }>);
-        setLangganan(d.langganan ?? []);
+        const [d, m] = await Promise.all([
+          fetch("/api/langganan").then(ambilJson<{ langganan: Baris[] }>),
+          fetch("/api/menu").then(ambilJson<{ menu: { id: number; nama: string }[] }>),
+        ]);
+        setLangganan(d.langganan ?? []); setMenuAdmin(m.menu ?? []);
       } else if (tab === "Diagnostik jam") {
         const d = await fetch("/api/diagnostik/jadwal").then(ambilJson<Baris>);
         setDiagnostik(d);
@@ -111,10 +117,12 @@ export default function HalamanLanjutan() {
         ]);
         setZona(d.zona ?? []); setLokasiAdmin(l.lokasi ?? []);
       } else if (tab === "Piutang" || tab === "Operasional") {
-        const d = await fetch("/api/operasional").then(ambilJson<{
-          piutang: Baris[]; shift: Baris[];
-        }>);
+        const [d, b] = await Promise.all([
+          fetch("/api/operasional").then(ambilJson<{ piutang: Baris[]; shift: Baris[] }>),
+          fetch("/api/bahan").then(ambilJson<{ bahan: { id: number; nama: string }[] }>),
+        ]);
         setOperasional({ piutang: d.piutang ?? [], shift: d.shift ?? [] });
+        setMasterBahan(b.bahan ?? []);
       } else {
         const [d, bahan, supplier] = await Promise.all([
           fetch("/api/stok-lanjutan").then(ambilJson<{
@@ -285,12 +293,30 @@ export default function HalamanLanjutan() {
                 <span className="font-semibold">{String(p.kode)}</span>
                 <span className="text-xs text-tinta-lemah">{String(p.jenis)} {formatRupiah(Number(p.nilai))}, minimum {formatRupiah(Number(p.minimum_belanja))}</span>
                 <span className="ml-auto text-xs">{Number(p.terpakai)}/{Number(p.kuota)}</span>
+                <Tombol jenis="hapus" kelas="min-h-[34px] px-2 text-xs"
+                  onClick={() => setHapusPromo(Number(p.id))}>Hapus</Tombol>
               </li>
             ))}
             {data.length === 0 && <li className="text-sm text-tinta-lemah">Belum ada promo.</li>}
           </ul>
         </Kartu>
       )}
+
+      <Dialog terbuka={hapusPromo !== null} judul="Hapus promo" padaTutup={() => setHapusPromo(null)}>
+        <p className="text-sm text-tinta-lemah">Promo yang dihapus tidak bisa dipakai lagi. Riwayat pemakaiannya ikut terhapus.</p>
+        <div className="mt-5 flex gap-3">
+          <Tombol jenis="sekunder" kelas="flex-1" onClick={() => setHapusPromo(null)}>Batal</Tombol>
+          <Tombol jenis="hapus" kelas="flex-1" onClick={() => {
+            if (hapusPromo === null) return;
+            void fetch(`/api/promo?id=${hapusPromo}`, { method: "DELETE" })
+              .then(ambilJson).then(() => {
+                setJenis("sukses"); setPesan("Promo dihapus."); setHapusPromo(null); void muat();
+              }).catch((err) => {
+                setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menghapus promo");
+              });
+          }}>Hapus promo</Tombol>
+        </div>
+      </Dialog>
 
       {tab === "Ulasan" && (
         <Kartu>
@@ -502,7 +528,7 @@ export default function HalamanLanjutan() {
             <div><label htmlFor="lg-menu">Menu</label>
               <select id="lg-menu" value={formLangganan.menu_id} onChange={(e) => setFormLangganan({ ...formLangganan, menu_id: e.target.value })}>
                 <option value="">Pilih menu</option>
-                {masterBahan.length === 0 && <option value="28">Es Teh</option>}
+                {menuAdmin.map((m) => <option key={m.id} value={m.id}>{m.nama}</option>)}
               </select>
             </div>
             <div><label htmlFor="lg-jumlah">Jumlah porsi</label><input id="lg-jumlah" type="number" min={1} required value={formLangganan.jumlah} onChange={(e) => setFormLangganan({ ...formLangganan, jumlah: e.target.value })} /></div>
@@ -854,13 +880,20 @@ export default function HalamanLanjutan() {
             <h2 className="text-lg font-semibold">Kode barcode bahan</h2>
             <form onSubmit={(e) => {
               e.preventDefault();
-              if (!formStok.bahan_id) { setJenis("galat"); setPesan("Pilih bahan di tab Stok lanjutan."); return; }
+              if (!bahanOperasional.barcode) { setJenis("galat"); setPesan("Pilih bahan untuk barcode."); return; }
               void fetch("/api/barcode", {
                 method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ bahan_id: Number(formStok.bahan_id), kode: formLimbah.alasan }),
+                body: JSON.stringify({ bahan_id: Number(bahanOperasional.barcode), kode: formLimbah.alasan }),
               }).then(ambilJson).then(() => { setJenis("sukses"); setPesan("Barcode tersimpan."); })
                 .catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan barcode"); });
-            }} className="mt-4 grid gap-3 sm:grid-cols-2">
+            }} className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div><label htmlFor="barcode-bahan">Bahan</label>
+                <select id="barcode-bahan" required value={bahanOperasional.barcode}
+                  onChange={(e) => setBahanOperasional({ ...bahanOperasional, barcode: e.target.value })}>
+                  <option value="">Pilih bahan</option>
+                  {masterBahan.map((b) => <option key={b.id} value={b.id}>{b.nama}</option>)}
+                </select>
+              </div>
               <div><label htmlFor="barcode-kode">Kode barcode</label><input id="barcode-kode" required maxLength={100} value={formLimbah.alasan} onChange={(e) => setFormLimbah({ ...formLimbah, alasan: e.target.value })} placeholder="8991234567890" /></div>
               <div className="flex items-end"><Tombol tipe="submit" kelas="w-full">Simpan barcode</Tombol></div>
             </form>
@@ -869,13 +902,20 @@ export default function HalamanLanjutan() {
             <h2 className="text-lg font-semibold">Catat bahan rusak</h2>
             <form onSubmit={(e) => {
               e.preventDefault();
-              if (!formStok.bahan_id) { setJenis("galat"); setPesan("Pilih bahan di tab Stok lanjutan."); return; }
-              void kirimOperasional({ aksi: "limbah", bahan_id: Number(formStok.bahan_id),
+              if (!bahanOperasional.limbah) { setJenis("galat"); setPesan("Pilih bahan yang rusak."); return; }
+              void kirimOperasional({ aksi: "limbah", bahan_id: Number(bahanOperasional.limbah),
                 jumlah: Number(formLimbah.jumlah), alasan: formLimbah.alasan }, "Limbah tercatat.");
               setFormLimbah({ jumlah: "1", alasan: "" });
             }} className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div><label htmlFor="lm-bahan">Bahan</label>
+                <select id="lm-bahan" required value={bahanOperasional.limbah}
+                  onChange={(e) => setBahanOperasional({ ...bahanOperasional, limbah: e.target.value })}>
+                  <option value="">Pilih bahan</option>
+                  {masterBahan.map((b) => <option key={b.id} value={b.id}>{b.nama}</option>)}
+                </select>
+              </div>
               <div><label htmlFor="lm-jumlah">Jumlah</label><input id="lm-jumlah" type="number" min={0.01} step="any" required value={formLimbah.jumlah} onChange={(e) => setFormLimbah({ ...formLimbah, jumlah: e.target.value })} /></div>
-              <div className="sm:col-span-2"><label htmlFor="lm-alasan">Alasan</label><input id="lm-alasan" required maxLength={300} value={formLimbah.alasan} onChange={(e) => setFormLimbah({ ...formLimbah, alasan: e.target.value })} placeholder="Contoh: terbuang saat persiapan" /></div>
+              <div><label htmlFor="lm-alasan">Alasan</label><input id="lm-alasan" required maxLength={300} value={formLimbah.alasan} onChange={(e) => setFormLimbah({ ...formLimbah, alasan: e.target.value })} placeholder="Contoh: terbuang saat persiapan" /></div>
               <div className="sm:col-span-3"><Tombol tipe="submit">Catat limbah</Tombol></div>
             </form>
           </Kartu>

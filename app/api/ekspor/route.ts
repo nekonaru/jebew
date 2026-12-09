@@ -4,6 +4,7 @@ import path from "node:path";
 import { aman, galat, izinLaju } from "@/lib/api-final.ts";
 import { denganTransaksi, query } from "@/lib/database.ts";
 import { tanggalHariIni } from "@/lib/format.ts";
+import { TABEL_EKSPOR } from "@/lib/tabel-cadangan.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -26,14 +27,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ pesan: "Terlalu banyak unduhan. Coba lagi sebentar." }, { status: 429 });
     }
 
-    const tabel = [
-      "pengaturan", "supplier", "konversi_satuan", "bahan", "pergerakan_stok",
-      "pembelian", "item_pembelian", "stok_opname", "item_opname",
-      "menu", "resep", "varian", "item_varian",
-      "slot_waktu", "preorder", "item_preorder",
-      "penjualan", "item_penjualan",
-      "kategori_pengeluaran", "pengeluaran", "tutup_kasir", "log_audit",
-    ];
+    const tabel = TABEL_EKSPOR;
     // Satu transaksi menghasilkan snapshot konsisten. Kueri dijalankan berurutan
     // karena transaksi memakai satu koneksi.
     const data = await denganTransaksi(async () => {

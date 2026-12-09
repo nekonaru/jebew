@@ -34,8 +34,8 @@ export default function HalamanLacak({
   } | null>(null);
   const pengendali = useRef<AbortController | null>(null);
 
-  function muatMember(whatsapp: string) {
-    void fetch(`/api/poin?whatsapp=${encodeURIComponent(whatsapp)}`)
+  function muatMember(whatsapp: string, kodeLacak: string) {
+    void fetch(`/api/poin?whatsapp=${encodeURIComponent(whatsapp)}&kode_lacak=${encodeURIComponent(kodeLacak)}`)
       .then((r) => r.ok ? r.json() : null)
       .then((d: typeof member) => setMember(d))
       .catch(() => setMember(null));
@@ -53,7 +53,7 @@ export default function HalamanLacak({
         signal: kontrol.signal,
       }).then(ambilJson<Hasil>);
       setHasil(data);
-      muatMember(data.whatsapp ?? "");
+      muatMember(data.whatsapp ?? "", data.kode_lacak);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setPesan(err instanceof Error ? err.message : "Pesanan tidak ditemukan");

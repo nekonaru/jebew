@@ -70,6 +70,24 @@ export function jamDalamRentang(jam: string, mulai: string, selesai: string): bo
   return menitDalamRentang(menitDariJam(jam), mulai, selesai);
 }
 
+/** Daftar jam tiap 30 menit di dalam rentang buka, termasuk lintas tengah malam. */
+export function daftarJam(buka: string, tutup: string): string[] {
+  const awal = menitDariJam(buka);
+  const akhir = menitDariJam(tutup);
+  const hasil: string[] = [];
+  const label = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  if (awal === akhir) {
+    for (let m = 0; m < 1440; m += 30) hasil.push(label(m));
+    return hasil;
+  }
+  let m = awal;
+  for (let n = 0; n < 48 && menitDalamRentang(m, buka, tutup); n++) {
+    hasil.push(label(m));
+    m = (m + 30) % 1440;
+  }
+  return hasil;
+}
+
 function teks(nilai: unknown, cadangan: string): string {
   return typeof nilai === "string" && nilai ? nilai : cadangan;
 }

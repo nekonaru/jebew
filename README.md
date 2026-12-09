@@ -196,6 +196,9 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Privasi terverifikasi** | Data pelanggan hanya dibuka atau dianonimisasi bila kode lacak dan WhatsApp cocok |
 | **Ringan dan cepat** | Satu payload per halaman, polling berhenti saat tab tidak aktif, ETag untuk respons tanpa perubahan, dan dialog dimuat saat dibuka |
 | **Pesanan atomik** | Promo dan poin dipakai dalam transaksi yang sama dengan pesanan |
+| **Batal mengembalikan dana** | Poin dan kuota promo kembali saat pesanan dibatalkan |
+| **Cadangan lengkap** | Seluruh tabel data usaha ikut tercadangkan, cadangan lama tetap bisa dipulihkan |
+| **2FA sekali pakai** | Tantangan verifikasi dihapus setelah dipakai |
 | **Identitas visual** | Foto menu opsional dengan rasio tetap dan aksen warna per kategori |
 | **Ulasan pelanggan** | Formulir ulasan di beranda dengan bintang, komentar, dan foto, ditampilkan setelah disetujui admin |
 | **Pembaruan berkala** | Status menyegarkan setiap 15 detik |
