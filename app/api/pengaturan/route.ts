@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { nomorValid } from "@/lib/wa.ts";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { aman, galat , bacaJsonTerbatasi} from "@/lib/api-final.ts";
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
 const skema = z.object({
   nama_usaha: z.string().trim().min(1).max(100),
   tagline: z.string().trim().max(150),
-  whatsapp_admin: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp_admin: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   hari_buka: z.string().trim().regex(
     /^(?:Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu)(?: - (?:Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu))?$/,
     "Format hari: Senin - Minggu",

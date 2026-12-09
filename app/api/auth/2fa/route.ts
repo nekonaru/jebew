@@ -23,6 +23,15 @@ export async function POST(req: Request) {
   try {
     const { penolakan, pengguna } = await aman(req, "masuk");
     if (penolakan) return penolakan;
+    // Rahasia aktif tidak boleh ditimpa tanpa kode lama, agar sesi curian tidak bisa mematikan 2FA.
+    const aktif = await querySatu<{ aktif: boolean }>(
+      "SELECT aktif FROM totp_secret WHERE pengguna_id = $1", [pengguna!.id],
+    );
+    if (aktif?.aktif) {
+      return NextResponse.json({
+        pesan: "2FA sudah aktif. Nonaktifkan dulu memakai kode dari aplikasi authenticator.",
+      }, { status: 400 });
+    }
     const rahasia = buatRahasia();
     await jalankan(
       `INSERT INTO totp_secret (pengguna_id, rahasia, aktif) VALUES ($1,$2,FALSE)

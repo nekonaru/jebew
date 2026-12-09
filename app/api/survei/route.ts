@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
-import { nomorSama } from "@/lib/wa.ts";
+import { nomorSama, nomorValid} from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
 const skema = z.object({
   kode_lacak: z.string().trim().min(4).max(20),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   nilai: z.number().int().min(1).max(5),
   komentar: z.string().trim().max(300),
 }).strict();
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     }
     await jalankan(
       `INSERT INTO survei (kode_lacak, nilai, komentar) VALUES ($1,$2,$3)
-       ON CONFLICT DO NOTHING`,
+       ON CONFLICT (kode_lacak) DO NOTHING`,
       [badan.kode_lacak.trim().toUpperCase(), badan.nilai, badan.komentar],
     );
     return NextResponse.json({ berhasil: true });

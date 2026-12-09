@@ -55,7 +55,7 @@ catat("pesan memuat PPN", String(hasilPo.pesan ?? "").includes("PPN:"), String(p
 const kodePromo = `FLASH${Date.now().toString().slice(-5)}`;
 const promo = await api("/api/promo", {
   ...json({ kode: kodePromo, jenis: "nominal", nilai: 1000, minimum_belanja: 0, kuota: 5,
-    berlaku_dari: new Date().toISOString().slice(0, 10), berlaku_sampai: new Date().toISOString().slice(0, 10),
+    berlaku_dari: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()), berlaku_sampai: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()),
     aktif: true, jam_mulai: "00:00", jam_selesai: "23:59" }, cp),
 });
 catat("promo jam dibuat", promo.status === 200, String(promo.status));

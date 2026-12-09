@@ -20,7 +20,7 @@ const masuk = await api("/api/auth", json({ email: "pemilik@jebew.test", kata_sa
 const cp = masuk.cookie?.split(";")[0] ?? "";
 
 const kode = `UJI${Date.now().toString().slice(-6)}`;
-const hariIni = new Date().toISOString().slice(0, 10);
+const hariIni = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 const promo = await api("/api/promo", {
   ...json({ kode, jenis: "nominal", nilai: 2000, minimum_belanja: 0, kuota: 5,
     berlaku_dari: hariIni, berlaku_sampai: hariIni, aktif: true }, cp),

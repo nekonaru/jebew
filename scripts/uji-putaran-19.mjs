@@ -45,7 +45,7 @@ const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const kodePromo = `REF${Date.now().toString().slice(-6)}`;
 await api("/api/promo", {
   ...json({ kode: kodePromo, jenis: "nominal", nilai: 1000, minimum_belanja: 0, kuota: 5,
-    berlaku_dari: new Date().toISOString().slice(0, 10), berlaku_sampai: new Date().toISOString().slice(0, 10),
+    berlaku_dari: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()), berlaku_sampai: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date()),
     aktif: true, jam_mulai: "00:00", jam_selesai: "23:59" }, cp),
 });
 const po = await api("/api/preorder", json({

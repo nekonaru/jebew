@@ -3,7 +3,7 @@ import { z } from "zod";
 import { aman, galat , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { jalankan, query, denganTransaksi } from "@/lib/database.ts";
 import { catatAudit } from "@/lib/audit.ts";
-import { TABEL_EKSPOR, TABEL_WAJIB, URUTAN_HAPUS } from "@/lib/tabel-cadangan.ts";
+import { TABEL_EKSPOR, TABEL_WAJIB, URUTAN_HAPUS, URUTAN_SISIP } from "@/lib/tabel-cadangan.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,7 +21,14 @@ function nilaiValid(nilai: unknown): boolean {
   if (nilai === null || nilai === undefined) return true;
   if (typeof nilai === "number") return Number.isFinite(nilai) && Math.abs(nilai) <= 1e12;
   if (typeof nilai === "string") return nilai.length <= 20000;
-  return typeof nilai === "boolean";
+  if (typeof nilai === "boolean") return true;
+  // Kolom array seperti langganan.hari berisi daftar angka sederhana.
+  if (Array.isArray(nilai)) {
+    return nilai.length <= 1000 && nilai.every((n) =>
+      (typeof n === "number" && Number.isFinite(n) && Math.abs(n) <= 1e12)
+      || (typeof n === "string" && n.length <= 2000));
+  }
+  return false;
 }
 
 const skema = z.object({
@@ -37,7 +44,8 @@ export async function POST(req: Request) {
   try {
     const { penolakan, pengguna } = await aman(req, "pemilik", 4 * 1024 * 1024);
     if (penolakan) return penolakan;
-    const badan = skema.parse(await bacaJsonTerbatasi(req));
+    // Cadangan berisi foto dan bukti bayar bisa beberapa MB, sesuai batas UI 4 MB.
+    const badan = skema.parse(await bacaJsonTerbatasi(req, 4 * 1024 * 1024));
     // Akun dan pembatasan laju sengaja tidak dipulihkan dari cadangan.
     const { pengguna: _pengguna, pembatasan_laju: _laju, ...dataCadangan } = badan.data;
 
@@ -80,7 +88,7 @@ export async function POST(req: Request) {
         await jalankan(`DELETE FROM ${tabel}`);
       }
 
-      for (const tabel of TABEL) {
+      for (const tabel of URUTAN_SISIP) {
         const baris = dataCadangan[tabel] ?? [];
         const diizinkan = petaKolom.get(tabel)!;
         const kunci = [...new Set(baris.flatMap((b) => Object.keys(b)))].filter((k) => diizinkan.has(k));

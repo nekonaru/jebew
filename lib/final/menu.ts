@@ -259,7 +259,7 @@ export async function hapusMenu(id: number, pengguna: PenggunaSesi | null = null
     const aktif = await querySatu<{ jumlah: number }>(
       `SELECT COUNT(*) AS jumlah FROM preorder p
        JOIN item_preorder i ON i.preorder_id = p.id
-       WHERE i.menu_id = $1 AND p.status IN ('baru','diproses')`, [id],
+       WHERE i.menu_id = $1 AND p.status IN ('baru','diproses','siap')`, [id],
     );
     if (Number(aktif?.jumlah ?? 0) > 0) {
       throw new GalatBisnis("Menu masih dipakai preorder aktif. Selesaikan atau batalkan dulu.");

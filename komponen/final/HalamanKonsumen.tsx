@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { besokWIB, formatRupiah, jamMenitWIB, tanggalHariIni } from "@/lib/format.ts";
-import { jamDalamRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
+import { jamDiRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, CentangSukses, Dialog, Pesan, Tombol } from "./ui.tsx";
 import PemilihWaktu from "./PemilihWaktu.tsx";
@@ -26,6 +26,7 @@ type PengaturanTampil = {
   email_usaha?: string; instagram_usaha?: string; logo_url?: string;
   banner_judul?: string; banner_isi?: string; banner_tautan?: string;
   minimum_preorder?: string; biaya_kirim?: string; qris_gambar?: string; qris_teks?: string;
+  bundling_aktif?: string; bundling_min?: string; bundling_diskon?: string;
   ppn_aktif?: string; ppn_persen?: string; lokasi_aktif?: string;
 };
 type DataAwal = {
@@ -503,7 +504,17 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const zonaDipilih = zonaList.find((z) => z.id === Number(zonaId));
   const ongkirDiperkirakan = tipePesanan === "kirim"
     ? (zonaDipilih?.tarif ?? Math.max(0, Number(data.pengaturan.biaya_kirim ?? 0))) : 0;
-  const dasarTotal = Math.max(0, totalCheckout - diskonPromo - diskonPoin + ongkirDiperkirakan);
+  // Perkiraan sementara memakai aturan yang sama dengan server sampai ringkasan tiba.
+  const bundlingPerkiraan = data.pengaturan.bundling_aktif === "true"
+    && jumlahItem >= Number(data.pengaturan.bundling_min ?? 3)
+    ? Math.floor(totalCheckout * Math.min(100, Number(data.pengaturan.bundling_diskon ?? 5)) / 100) : 0;
+  const persenTingkat = tingkatPoin === "Platinum" ? 5 : tingkatPoin === "Gold" ? 3
+    : tingkatPoin === "Silver" ? 2 : 0;
+  const tingkatPerkiraan = Math.floor(totalCheckout * persenTingkat / 100);
+  const diskonPerkiraan = Math.min(
+    totalCheckout, diskonPromo + diskonPoin + bundlingPerkiraan + tingkatPerkiraan,
+  );
+  const dasarTotal = Math.max(0, totalCheckout - diskonPerkiraan + ongkirDiperkirakan);
   const pajakDiperkirakan = data.pengaturan.ppn_aktif === "true"
     ? Math.floor(dasarTotal * Math.min(100, Number(data.pengaturan.ppn_persen ?? 0)) / 100) : 0;
   const totalAkhir = ringkasanServer?.total ?? dasarTotal + pajakDiperkirakan;
@@ -513,7 +524,9 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const jamPilih = waktu.slice(11, 16);
 
   useEffect(() => {
-    if (!dialogCheckout || keranjang.length === 0) { setRingkasanServer(null); return; }
+    // Angka lama tidak boleh tampil saat pesanan atau diskon berubah.
+    setRingkasanServer(null);
+    if (!dialogCheckout || keranjang.length === 0) return;
     const t = setTimeout(() => {
       void fetch("/api/preorder/pratinjau", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -553,7 +566,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     } else {
       const jw = jamPreorderUntukTanggal(data.pengaturan, jadwalPublik, waktuFinal.slice(0, 10), liburPublik);
       if (!jw.tersedia) galatBaru.waktu = "Tanggal itu hari libur atau pre-order tidak dibuka.";
-      else if (!jamDalamRentang(waktuFinal.slice(11, 16), jw.buka, jw.tutup)) {
+      else if (!jamDiRentang(jw.rentang, waktuFinal.slice(11, 16))) {
         galatBaru.waktu = `Jam ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`;
       }
     }
@@ -1186,6 +1199,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 libur={liburPublik}
                 buka={jamWindow.buka}
                 tutup={jamWindow.tutup}
+                rentang={jamWindow.rentang}
                 tersedia={preorderBuka}
               />
               {kesalahan.waktu && <p id="p-waktu-galat" role="alert" className="mt-2 text-xs text-bahaya">{kesalahan.waktu}</p>}

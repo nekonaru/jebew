@@ -3,10 +3,10 @@ import { z } from "zod";
 import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
 import { ambilPreorder, selesaikanPreorder, simpanPreorder, ubahStatusPreorder } from "@/lib/final/transaksi.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
-import { susunPesanWhatsApp, tautanWhatsApp } from "@/lib/wa.ts";
+import { susunPesanWhatsApp, tautanWhatsApp, nomorValid} from "@/lib/wa.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
 import { konteksPublikSegar } from "@/lib/publik.ts";
-import { jamDalamRentang, jamPreorderUntukTanggal } from "@/lib/jadwal.ts";
+import { jamDiRentang, jamPreorderUntukTanggal } from "@/lib/jadwal.ts";
 import { ambilPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 
@@ -64,7 +64,7 @@ export async function GET(req: Request) {
 const skema = z.object({
   items: z.array(item).min(1).max(30),
   nama_pelanggan: z.string().trim().min(1).max(100),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   waktu_ambil: z.string().trim().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, "Format waktu ambil: YYYY-MM-DD HH:mm")
     .refine((v) => tanggalValid(v.slice(0, 10)), "Tanggal tidak valid")
     .refine((v) => v.slice(0, 10) >= tanggalHariIni(), "Waktu ambil tidak boleh lampau")
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
         pesan: "Tanggal itu hari libur atau pre-order tidak dibuka. Pilih tanggal lain.",
       }, { status: 400 });
     }
-    if (!jamDalamRentang(waktuCek.slice(11, 16), jw.buka, jw.tutup)) {
+    if (!jamDiRentang(jw.rentang, waktuCek.slice(11, 16))) {
       return NextResponse.json({
         pesan: `Waktu ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`,
       }, { status: 400 });

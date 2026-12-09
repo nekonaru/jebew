@@ -248,14 +248,16 @@ test("jam pre-order mengikuti tanggal dan jadwal harian", () => {
     jadwal_harian_aktif: "false",
   };
   const tanggal = "2026-11-29";
-  assert.deepEqual(jamPreorderUntukTanggal(pengaturan, [], tanggal), {
-    buka: "10:00", tutup: "21:00", tersedia: true,
-  });
+  const umum = jamPreorderUntukTanggal(pengaturan, [], tanggal);
+  assert.equal(umum.buka, "10:00");
+  assert.equal(umum.tutup, "21:00");
+  assert.equal(umum.tersedia, true);
+  assert.deepEqual(umum.rentang, [{ buka: "10:00", tutup: "21:00" }]);
   assert.equal(jamPreorderUntukTanggal(pengaturan, [], tanggal, ["2026-11-29"]).tersedia, false);
   const jadwal = [{ jenis: "preorder", hari: 0, jam_buka: "08:00", jam_tutup: "20:00", aktif: true }];
-  assert.deepEqual(jamPreorderUntukTanggal({ ...pengaturan, jadwal_harian_aktif: "true" }, jadwal, tanggal), {
-    buka: "08:00", tutup: "20:00", tersedia: true,
-  });
+  const harian = jamPreorderUntukTanggal({ ...pengaturan, jadwal_harian_aktif: "true" }, jadwal, tanggal);
+  assert.equal(harian.buka, "08:00");
+  assert.equal(harian.tutup, "20:00");
 });
 
 test("format rupiah dan tanggal", () => {

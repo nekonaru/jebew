@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
-import { jalankan, querySatu } from "@/lib/database.ts";
-import { nomorSama, nomorWhatsApp } from "@/lib/wa.ts";
+import { jalankan, query, querySatu } from "@/lib/database.ts";
+import { nomorSama, nomorWhatsApp, nomorValid} from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
 const skema = z.object({
   kode_lacak: z.string().trim().min(4).max(20),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
 }).strict();
 
 function kunci(req: Request, kode: string): string {
@@ -69,12 +69,24 @@ export async function DELETE(req: Request) {
     const pemilik = await verifikasi(badan.kode_lacak, badan.whatsapp);
     if (!pemilik) return NextResponse.json({ pesan: "Kode lacak dan WhatsApp tidak cocok" }, { status: 403 });
     const kode = badan.kode_lacak.trim().toUpperCase();
-    await jalankan("DELETE FROM ulasan WHERE kode_lacak = $1", [kode]);
-    await jalankan("DELETE FROM survei WHERE kode_lacak = $1", [kode]);
+    // Setelah kepemilikan terbukti, bersihkan seluruh data pribadi nomor itu, bukan satu pesanan saja.
+    const nomor = pemilik.whatsapp;
+    const semuaKode = (await query<{ kode_lacak: string }>(
+      "SELECT kode_lacak FROM preorder WHERE whatsapp = $1", [nomor],
+    )).map((b) => b.kode_lacak);
+    for (const k of new Set([kode, ...semuaKode])) {
+      await jalankan("DELETE FROM ulasan WHERE kode_lacak = $1", [k]);
+      await jalankan("DELETE FROM survei WHERE kode_lacak = $1", [k]);
+      await jalankan("UPDATE piutang SET nama = 'Pelanggan' WHERE kode_lacak = $1", [k]);
+    }
     await jalankan(
-      "UPDATE preorder SET nama_pelanggan = 'Pelanggan', catatan = '', whatsapp = 'ANON' || RIGHT(whatsapp, 4) WHERE kode_lacak = $1",
-      [kode],
+      "UPDATE preorder SET nama_pelanggan = 'Pelanggan', catatan = '', whatsapp = 'ANON' || RIGHT(whatsapp, 4) WHERE whatsapp = $1",
+      [nomor],
     );
-    return NextResponse.json({ berhasil: true, pesanan: 1 });
+    await jalankan("UPDATE notifikasi SET tujuan = 'ANON' WHERE tujuan = $1", [nomor]);
+    await jalankan("UPDATE langganan SET whatsapp = 'ANON' WHERE whatsapp = $1", [nomor]);
+    await jalankan("DELETE FROM poin_pelanggan WHERE whatsapp = $1", [nomor]);
+    await jalankan("DELETE FROM poin_mutasi WHERE whatsapp = $1", [nomor]);
+    return NextResponse.json({ berhasil: true, pesanan: semuaKode.length + 1 });
   } catch (e) { return galat(e) as NextResponse; }
 }

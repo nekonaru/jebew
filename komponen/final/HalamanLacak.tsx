@@ -7,7 +7,7 @@ import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, Kartu, Pesan, Tombol } from "./ui.tsx";
 
 type Hasil = {
-  kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp?: string; waktu_ambil: string;
+  kode: string; kode_lacak: string; nama_tersamar: string; whatsapp_tersamar: string; waktu_ambil: string;
   status: string; dibuat_pada: string; antrean?: number; estimasi_menit?: number;
   riwayat?: { status: string; dicatat_pada: string }[];
   items: { menu_id: number; varian_id: number | null; nama_menu: string; nama_varian: string; jumlah: number; subtotal: number }[];
@@ -29,6 +29,7 @@ export default function HalamanLacak({
   const [ulasanTerkirim, setUlasanTerkirim] = useState(false);
   const [fotoUlasan, setFotoUlasan] = useState("");
   const [konfirmasiPrivasi, setKonfirmasiPrivasi] = useState(false);
+  const [waPelanggan, setWaPelanggan] = useState("");
   const [member, setMember] = useState<{
     poin: number; total_belanja: number; tingkat: string; kode_undangan: string;
   } | null>(null);
@@ -53,7 +54,6 @@ export default function HalamanLacak({
         signal: kontrol.signal,
       }).then(ambilJson<Hasil>);
       setHasil(data);
-      muatMember(data.whatsapp ?? "", data.kode_lacak);
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setPesan(err instanceof Error ? err.message : "Pesanan tidak ditemukan");
@@ -70,7 +70,7 @@ export default function HalamanLacak({
       const respons = await fetch("/api/ulasan", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          kode_lacak: hasil.kode_lacak, whatsapp: hasil.whatsapp ?? "",
+          kode_lacak: hasil.kode_lacak, whatsapp: waPelanggan,
           rating, komentar, foto: fotoUlasan || undefined,
         }),
       });
@@ -100,6 +100,21 @@ export default function HalamanLacak({
   }, [kodeAwal]);
 
   useEffect(() => () => pengendali.current?.abort(), []);
+
+  useEffect(() => {
+    try {
+      const teks = localStorage.getItem("jebew_kontak");
+      if (!teks) return;
+      const kontak = JSON.parse(teks) as { whatsapp?: string };
+      if (typeof kontak.whatsapp === "string") setWaPelanggan(kontak.whatsapp.slice(0, 30));
+    } catch { /* abaikan data rusak */ }
+  }, []);
+
+  useEffect(() => {
+    if (!hasil || waPelanggan.replace(/\D/g, "").length < 8) { setMember(null); return; }
+    const t = setTimeout(() => muatMember(waPelanggan, hasil.kode_lacak), 300);
+    return () => clearTimeout(t);
+  }, [waPelanggan, hasil]);
 
   const indeks = hasil ? TAHAPAN.indexOf(hasil.status) : -1;
 
@@ -135,8 +150,17 @@ export default function HalamanLacak({
                 <Badge warna={warna[hasil.status as keyof typeof warna] ?? "netral"}>{hasil.status}</Badge>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div><p className="text-xs text-tinta-lemah">Pelanggan</p><p className="font-medium">{hasil.nama_pelanggan}</p></div>
+                <div><p className="text-xs text-tinta-lemah">Pelanggan</p><p className="font-medium">{hasil.nama_tersamar}</p></div>
                 <div><p className="text-xs text-tinta-lemah">Waktu ambil</p><p className="font-medium">{hasil.waktu_ambil}</p></div>
+              </div>
+              <div className="mt-4 border-t border-garis pt-4">
+                <label htmlFor="lacak-wa">Nomor WhatsApp pesanan ini</label>
+                <input id="lacak-wa" inputMode="tel" autoComplete="tel" value={waPelanggan}
+                  onChange={(e) => setWaPelanggan(e.target.value)}
+                  placeholder="08..." aria-describedby="lacak-wa-bantuan" />
+                <p id="lacak-wa-bantuan" className="mt-1 text-[11px] text-tinta-lemah">
+                  Dipakai untuk membuka kartu member, ulasan, dan data pribadi Anda. Nomor tidak ditampilkan di halaman ini.
+                </p>
               </div>
             </Kartu>
 
@@ -196,7 +220,7 @@ export default function HalamanLacak({
                 try {
                   localStorage.setItem("jebew_pesan_lagi", JSON.stringify({
                     items: hasil.items.map((it) => ({ menu_id: it.menu_id, varian_id: it.varian_id, jumlah: it.jumlah })),
-                    nama: hasil.nama_pelanggan,
+                    nama: "",
                   }));
                   window.location.href = "/";
                 } catch {
@@ -218,7 +242,7 @@ export default function HalamanLacak({
                   void fetch("/api/survei", {
                     method: "POST", headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                      kode_lacak: hasil.kode_lacak, whatsapp: hasil.whatsapp ?? "",
+                      kode_lacak: hasil.kode_lacak, whatsapp: waPelanggan,
                       nilai, komentar,
                     }),
                   }).then((r) => r.ok ? r.json() : Promise.reject(new Error("Gagal menyimpan penilaian")))
@@ -240,10 +264,10 @@ export default function HalamanLacak({
               </Kartu>
             )}
 
-            {hasil.whatsapp && (
+            {waPelanggan.replace(/\D/g, "").length >= 8 && (
               <div className="flex flex-wrap gap-2 rounded-xl border border-garis p-3">
                 <button type="button" onClick={() => {
-                  void fetch(`/api/privasi?kode_lacak=${encodeURIComponent(hasil.kode_lacak)}&whatsapp=${encodeURIComponent(hasil.whatsapp ?? "")}`)
+                  void fetch(`/api/privasi?kode_lacak=${encodeURIComponent(hasil.kode_lacak)}&whatsapp=${encodeURIComponent(waPelanggan)}`)
                     .then((r) => r.ok ? r.blob() : Promise.reject(new Error("Gagal mengunduh data")))
                     .then((blob) => {
                       const url = URL.createObjectURL(blob);
@@ -255,10 +279,10 @@ export default function HalamanLacak({
                 }} className="text-xs font-semibold text-utama hover:underline">Unduh data saya</button>
                 <button type="button" onClick={() => {
                   if (!konfirmasiPrivasi) { setKonfirmasiPrivasi(true); setPesan("Klik sekali lagi untuk menganonimisasi data pesanan ini."); return; }
-                  const alamat = `?konfirmasi=HAPUS&kode_lacak=${encodeURIComponent(hasil.kode_lacak)}&whatsapp=${encodeURIComponent(hasil.whatsapp ?? "")}`;
+                  const alamat = `?konfirmasi=HAPUS&kode_lacak=${encodeURIComponent(hasil.kode_lacak)}&whatsapp=${encodeURIComponent(waPelanggan)}`;
                   void fetch(`/api/privasi${alamat}`, {
                     method: "DELETE", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ kode_lacak: hasil.kode_lacak, whatsapp: hasil.whatsapp }),
+                    body: JSON.stringify({ kode_lacak: hasil.kode_lacak, whatsapp: waPelanggan }),
                   })
                     .then((r) => r.ok ? r.json() : Promise.reject(new Error("Gagal menghapus data")))
                     .then(() => { setPesan("Data pelanggan berhasil dianonimisasi."); setKonfirmasiPrivasi(false); })

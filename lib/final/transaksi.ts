@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { denganTransaksi, jalankan, query, querySatu } from "../database.ts";
 import { GalatBisnis } from "./galat.ts";
-import { batasiDiskon, cekStokCukup, hitungHpp, totalDenganDiskon } from "../inti-final.ts";
+import { batasiDiskon, hitungHpp, totalDenganDiskon } from "../inti-final.ts";
 import type { PenggunaSesi } from "../auth.ts";
 import { ambilBahanTransaksi, ambilMenu } from "./menu.ts";
 import { catatAudit } from "../audit.ts";
@@ -39,7 +39,9 @@ type ResepDipakai = {
 };
 
 /** Validasi stok dan susun barang. Semua menu, varian, dan resep dimuat sekali, lalu diindeks. */
-async function siapkanBarang(items: KasirInput["items"], untukPreorder = false): Promise<{ barang: Barang[]; resepDipakai: ResepDipakai[] }> {
+async function siapkanBarang(
+  items: KasirInput["items"], untukPreorder = false, izinkanVarianNonaktif = false,
+): Promise<{ barang: Barang[]; resepDipakai: ResepDipakai[] }> {
   // Di dalam transaksi semua kueri memakai satu koneksi, jadi dijalankan berurutan.
   const bahan = await ambilBahanTransaksi();
   const daftarMenu = await ambilMenu();
@@ -58,7 +60,7 @@ async function siapkanBarang(items: KasirInput["items"], untukPreorder = false):
     }));
 
     if (item.varian_id) {
-      const varian = menu.varian.find((v) => v.id === item.varian_id && v.aktif);
+      const varian = menu.varian.find((v) => v.id === item.varian_id && (v.aktif || izinkanVarianNonaktif));
       if (!varian) throw new GalatBisnis("Varian tidak tersedia");
       varianNama = varian.nama;
       harga += varian.harga_tambahan;
@@ -70,12 +72,6 @@ async function siapkanBarang(items: KasirInput["items"], untukPreorder = false):
     }
 
     if (resep.length === 0) throw new GalatBisnis(`Menu ${menu.nama} belum punya resep`);
-    const cek = cekStokCukup(resep, item.jumlah, bahan);
-    if (!cek.cukup) {
-      const rincian = cek.kekurangan
-        .map((k) => `${k.nama} kurang ${k.kurang} ${k.satuan}`).join(", ");
-      throw new GalatBisnis(`Stok tidak cukup untuk ${menu.nama}: ${rincian}`);
-    }
 
     barang.push({
       menu_id: menu.id,
@@ -92,57 +88,78 @@ async function siapkanBarang(items: KasirInput["items"], untukPreorder = false):
       kategori: menu.kategori, item: resep,
     });
   }
+
+  // Stok diperiksa setelah seluruh baris dijumlahkan, bukan per baris keranjang.
+  const totalKebutuhan = new Map<number, number>();
+  for (const entri of resepDipakai) {
+    for (const r of entri.item) {
+      totalKebutuhan.set(r.bahanId, (totalKebutuhan.get(r.bahanId) ?? 0) + r.jumlahPerPorsi * entri.jumlah);
+    }
+  }
+  const petaBahan = new Map(bahan.map((b) => [b.id, b]));
+  for (const [id, butuh] of totalKebutuhan) {
+    const info = petaBahan.get(id);
+    if (!info || butuh > Number(info.stok) + 1e-9) {
+      throw new GalatBisnis(
+        `Stok ${info?.nama ?? "bahan"} tidak cukup. Butuh ${Math.round(butuh * 100) / 100} ${info?.satuan ?? ""}, tersedia ${info?.stok ?? 0}.`,
+      );
+    }
+  }
   return { barang, resepDipakai };
 }
 
 async function potongStok(
   resepDipakai: ResepDipakai[], referensi: string, pengguna: PenggunaSesi | null,
 ): Promise<number[]> {
-  // Urutan kunci yang konsisten mencegah deadlock antar transaksi paralel.
-  const entriTerurut = resepDipakai.map((entri) => ({
-    ...entri, item: [...entri.item].sort((a, b) => a.bahanId - b.bahanId),
-  })).sort((a, b) => (a.item[0]?.bahanId ?? 0) - (b.item[0]?.bahanId ?? 0));
-  const hargaTerkunci = new Map<number, number>();
-  for (const entri of entriTerurut) {
+  // Semua kebutuhan digabung per bahan, lalu dikunci sekali dalam urutan id naik.
+  // Ini mencegah deadlock walau resep beberapa baris saling bersilang.
+  const totalPerBahan = new Map<number, number>();
+  for (const entri of resepDipakai) {
     for (const r of entri.item) {
-      const bahan = await querySatu<{ stok: number; nama: string; harga_rata_rata: number }>(
-        "SELECT stok, nama, harga_rata_rata FROM bahan WHERE id = $1 FOR UPDATE", [r.bahanId],
+      totalPerBahan.set(r.bahanId, (totalPerBahan.get(r.bahanId) ?? 0) + r.jumlahPerPorsi * entri.jumlah);
+    }
+  }
+  const urut = [...totalPerBahan.entries()].sort((a, b) => a[0] - b[0]);
+  const hargaTerkunci = new Map<number, number>();
+  for (const [bahanId, kebutuhan] of urut) {
+    const bahan = await querySatu<{ stok: number; nama: string; harga_rata_rata: number }>(
+      "SELECT stok, nama, harga_rata_rata FROM bahan WHERE id = $1 FOR UPDATE", [bahanId],
+    );
+    if (!bahan) throw new GalatBisnis("Bahan tidak ditemukan");
+    hargaTerkunci.set(bahanId, Number(bahan.harga_rata_rata));
+    const hasil = await jalankan(
+      "UPDATE bahan SET stok = stok - $1 WHERE id = $2 AND stok >= $1",
+      [kebutuhan, bahanId],
+    );
+    if (hasil === 0) throw new GalatBisnis(`Stok ${bahan.nama} berubah saat transaksi diproses. Coba lagi.`);
+    const batch = await query<{ id: number; sisa: number }>(
+      `SELECT id, sisa FROM batch_bahan
+       WHERE bahan_id = $1 AND sisa > 0
+       ORDER BY CASE WHEN tanggal_kedaluwarsa IS NULL THEN 1 ELSE 0 END,
+                tanggal_kedaluwarsa ASC, tanggal_masuk ASC, id ASC`,
+      [bahanId],
+    );
+    let sisaKebutuhan = kebutuhan;
+    let stokBerjalan = Number(bahan.stok);
+    for (const b of batch) {
+      if (sisaKebutuhan <= 0) break;
+      const potongan = Math.min(Number(b.sisa), sisaKebutuhan);
+      await jalankan("UPDATE batch_bahan SET sisa = sisa - $1 WHERE id = $2", [potongan, b.id]);
+      await jalankan(
+        `INSERT INTO pergerakan_stok (bahan_id, jenis, jumlah, stok_sebelum, stok_sesudah, referensi, catatan, pengguna_id, batch_id)
+         VALUES ($1,'keluar',$2,$3,$4,$5,'Penjualan',$6,$7)`,
+        [bahanId, potongan, stokBerjalan, stokBerjalan - potongan, referensi,
+          pengguna?.id ?? null, b.id],
       );
-      if (!bahan) throw new GalatBisnis("Bahan tidak ditemukan");
-      if (!hargaTerkunci.has(r.bahanId)) hargaTerkunci.set(r.bahanId, Number(bahan.harga_rata_rata));
-      const kebutuhan = r.jumlahPerPorsi * entri.jumlah;
-      const hasil = await jalankan(
-        "UPDATE bahan SET stok = stok - $1 WHERE id = $2 AND stok >= $1",
-        [kebutuhan, r.bahanId],
+      stokBerjalan -= potongan;
+      sisaKebutuhan -= potongan;
+    }
+    if (sisaKebutuhan > 0) {
+      await jalankan(
+        `INSERT INTO pergerakan_stok (bahan_id, jenis, jumlah, stok_sebelum, stok_sesudah, referensi, catatan, pengguna_id)
+         VALUES ($1,'keluar',$2,$3,$4,$5,'Penjualan',$6)`,
+        [bahanId, sisaKebutuhan, stokBerjalan, stokBerjalan - sisaKebutuhan, referensi, pengguna?.id ?? null],
       );
-      if (hasil === 0) throw new GalatBisnis(`Stok ${bahan.nama} berubah saat transaksi diproses. Coba lagi.`);
-      const batch = await query<{ id: number; sisa: number }>(
-        `SELECT id, sisa FROM batch_bahan
-         WHERE bahan_id = $1 AND sisa > 0
-         ORDER BY CASE WHEN tanggal_kedaluwarsa IS NULL THEN 1 ELSE 0 END,
-                  tanggal_kedaluwarsa ASC, tanggal_masuk ASC, id ASC`,
-        [r.bahanId],
-      );
-      let sisaKebutuhan = kebutuhan;
-      for (const b of batch) {
-        if (sisaKebutuhan <= 0) break;
-        const potongan = Math.min(Number(b.sisa), sisaKebutuhan);
-        await jalankan("UPDATE batch_bahan SET sisa = sisa - $1 WHERE id = $2", [potongan, b.id]);
-        await jalankan(
-          `INSERT INTO pergerakan_stok (bahan_id, jenis, jumlah, stok_sebelum, stok_sesudah, referensi, catatan, pengguna_id, batch_id)
-           VALUES ($1,'keluar',$2,$3,$4,$5,'Penjualan',$6,$7)`,
-          [r.bahanId, potongan, bahan.stok, bahan.stok - kebutuhan, referensi,
-            pengguna?.id ?? null, b.id],
-        );
-        sisaKebutuhan -= potongan;
-      }
-      if (sisaKebutuhan > 0) {
-        await jalankan(
-          `INSERT INTO pergerakan_stok (bahan_id, jenis, jumlah, stok_sebelum, stok_sesudah, referensi, catatan, pengguna_id)
-           VALUES ($1,'keluar',$2,$3,$4,$5,'Penjualan',$6)`,
-          [r.bahanId, sisaKebutuhan, bahan.stok, bahan.stok - kebutuhan, referensi, pengguna?.id ?? null],
-        );
-      }
     }
   }
   const infoBahan = [...hargaTerkunci].map(([id, harga]) => ({
@@ -258,8 +275,12 @@ export async function hitungRingkasan(input: RingkasanInput) {
   const persenTingkat = input.tingkat === "Platinum" ? 5 : input.tingkat === "Gold" ? 3
     : input.tingkat === "Silver" ? 2 : 0;
   const diskonTingkat = Math.floor(subtotal * persenTingkat / 100);
-  const diskon = Math.min(subtotal,
-    (promo?.diskon ?? 0) + diskonPoin + diskonBundling + diskonTingkat);
+  const gabunganDiskon = (promo?.diskon ?? 0) + diskonPoin + diskonBundling + diskonTingkat;
+  // Jangan sampai poin terpotong penuh padahal diskonnya sudah mentok di subtotal.
+  if (gabunganDiskon > subtotal) {
+    throw new GalatBisnis("Total diskon melebihi belanja. Kurangi poin atau hapus promo.");
+  }
+  const diskon = gabunganDiskon;
   const pajak = input.ppn?.aktif
     ? Math.floor((subtotal - diskon + ongkir) * Math.min(100, input.ppn.persen) / 100) : 0;
   const total = subtotal - diskon + ongkir + pajak;
@@ -431,8 +452,16 @@ export async function lacakPreorder(kode: string) {
   ]);
   const subtotal = items.reduce((n, i) => n + i.subtotal, 0);
   const total = subtotal - Number(hasil.diskon) + Number(hasil.ongkir) + Number(hasil.pajak);
+  // Nama dan nomor lengkap tidak dikirim. Kode lacak saja bukan bukti kepemilikan.
+  const { nama_pelanggan, whatsapp, ...sisa } = hasil;
+  const angka = String(whatsapp ?? "").replace(/\D/g, "");
   return {
-    ...hasil, items, subtotal, total,
+    ...sisa,
+    nama_tersamar: nama_pelanggan
+      ? `${nama_pelanggan.trim().split(/\s+/)[0].slice(0, 1).toUpperCase()}***`
+      : "-",
+    whatsapp_tersamar: angka.length >= 6 ? `${angka.slice(0, 4)}****${angka.slice(-3)}` : "-",
+    items, subtotal, total,
     antrean: Number(antrean?.jumlah ?? 0), riwayat, estimasi_menit: estimasi,
   };
 }
@@ -474,7 +503,7 @@ export async function selesaikanPreorder(
     const mangsa: KasirInput["items"] = snapshot.map((s) => ({
       menu_id: s.menu_id, varian_id: s.varian_id && varianIds.has(s.varian_id) ? s.varian_id : null, jumlah: s.jumlah,
     }));
-    const { resepDipakai } = await siapkanBarang(mangsa, true);
+    const { resepDipakai } = await siapkanBarang(mangsa, true, true);
     const subtotal = snapshot.reduce((n, b) => n + b.subtotal, 0);
     const diskon = Math.min(subtotal, Number(preorder.diskon ?? 0));
     const ongkir = Number(preorder.ongkir ?? 0);
@@ -525,6 +554,10 @@ export async function ubahStatusPreorder(
     if (ada.status === "batal" && status !== "batal") {
       throw new GalatBisnis("Preorder batal tidak bisa diaktifkan kembali");
     }
+    // Status yang sama tidak perlu diulang: tidak ada notifikasi atau riwayat ganda.
+    if (ada.status === status) {
+      return { pesan: "", whatsapp: "", notifikasiId: 0 };
+    }
     if (status === "batal" && ada.status !== "batal") {
       if (ada.slot_id) {
         await jalankan(
@@ -544,6 +577,7 @@ export async function ubahStatusPreorder(
     const notifikasiId = await catatNotifikasi(id, ada.whatsapp, pesan);
     return { pesan, whatsapp: ada.whatsapp, notifikasiId };
   });
+  if (!hasilKirim.pesan) return;
   const kirim = await kirimWhatsApp(hasilKirim.whatsapp, hasilKirim.pesan);
   if (hasilKirim.notifikasiId) {
     await tandaiNotifikasi(hasilKirim.notifikasiId, kirim.terkirim ? "terkirim" : "gagal");

@@ -15,9 +15,17 @@ export default async function HalamanPromoPublik() {
     kode: string; jenis: string; nilai: number; minimum_belanja: number; berlaku_sampai: string;
   }>(
     `SELECT kode, jenis, nilai, minimum_belanja, berlaku_sampai FROM promo
-     WHERE aktif = TRUE AND berlaku_dari <= CURRENT_DATE AND berlaku_sampai >= CURRENT_DATE
-       AND TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') >= jam_mulai
-       AND TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') < jam_selesai
+     WHERE aktif = TRUE AND terpakai < kuota
+       AND berlaku_dari <= (now() AT TIME ZONE 'Asia/Jakarta')::date
+       AND berlaku_sampai >= (now() AT TIME ZONE 'Asia/Jakarta')::date
+       AND CASE
+         WHEN jam_mulai < jam_selesai THEN
+           TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') >= jam_mulai
+           AND TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') < jam_selesai
+         WHEN jam_mulai > jam_selesai THEN
+           TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') >= jam_mulai
+           OR TO_CHAR((now() AT TIME ZONE 'Asia/Jakarta'), 'HH24:MI') < jam_selesai
+         ELSE TRUE END
      ORDER BY berlaku_sampai LIMIT 20`,
   );
   return (

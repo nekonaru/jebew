@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { nomorValid } from "@/lib/wa.ts";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { hitungRingkasan } from "@/lib/final/transaksi.ts";
@@ -15,7 +16,7 @@ const item = z.object({
 
 const skema = z.object({
   items: z.array(item).min(1).max(30),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   kode_promo: z.string().trim().max(20).optional(),
   poin_dipakai: z.number().int().min(0).max(100000).optional(),
   tipe_pesanan: z.enum(["ambil", "dine_in", "kirim"]).optional(),

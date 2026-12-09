@@ -81,13 +81,18 @@ export function nomorWhatsApp(nomor: string): string {
   return angka;
 }
 
-/** Bandingkan dua nomor tanpa peduli format 08, 62, spasi, atau tanda hubung. */
+/** Bandingkan dua nomor setelah keduanya dinormalisasi ke format 62. */
 export function nomorSama(a: string, b: string): boolean {
-  const x = a.replace(/\D/g, "");
-  const y = b.replace(/\D/g, "");
-  if (x.length < 8 || y.length < 8) return false;
-  const n = Math.min(x.length, y.length, 10);
-  return x.slice(-n) === y.slice(-n);
+  const x = nomorWhatsApp(a);
+  const y = nomorWhatsApp(b);
+  if (x.length < 9 || y.length < 9) return false;
+  return x === y;
+}
+
+/** Nomor WhatsApp harus memiliki 8 sampai 16 digit. */
+export function nomorValid(nomor: string): boolean {
+  const digit = nomor.replace(/\D/g, "");
+  return digit.length >= 8 && digit.length <= 16;
 }
 
 /** Membuat tautan wa.me dari nomor lokal maupun internasional. */

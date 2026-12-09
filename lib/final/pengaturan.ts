@@ -122,7 +122,10 @@ export async function hapusPengguna(id: number, actorId?: number): Promise<void>
             + (SELECT COUNT(*) FROM pengeluaran WHERE pengguna_id = $1)
             + (SELECT COUNT(*) FROM pergerakan_stok WHERE pengguna_id = $1)
             + (SELECT COUNT(*) FROM tutup_kasir WHERE kasir_id = $1)
-            + (SELECT COUNT(*) FROM stok_opname WHERE pengguna_id = $1) AS jumlah`,
+            + (SELECT COUNT(*) FROM stok_opname WHERE pengguna_id = $1)
+            + (SELECT COUNT(*) FROM shift WHERE pengguna_id = $1)
+            + (SELECT COUNT(*) FROM purchase_order WHERE pengguna_id = $1)
+            + (SELECT COUNT(*) FROM resep_log WHERE pengguna_id = $1) AS jumlah`,
       [id],
     );
     const pelaku = actorId ? { id: actorId } : null;
@@ -234,6 +237,8 @@ export async function hapusSlotWaktu(id: number, actorId?: number): Promise<bool
       [id],
     );
     if (Number(baris?.dipakai ?? 0) > 0) return false;
+    // Sisa rujukan hanya dari pesanan batal. Lepaskan agar slot bisa dihapus.
+    await jalankan("UPDATE preorder SET slot_id = NULL WHERE slot_id = $1", [id]);
     await jalankan("DELETE FROM slot_waktu WHERE id = $1", [id]);
     await catatAudit(actorId ? { id: actorId } : null, "hapus", "slot_waktu", `Slot ${id} dihapus`);
     return true;

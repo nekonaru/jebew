@@ -23,6 +23,19 @@ export const TABEL_TAMBAHAN = [
 
 export const TABEL_EKSPOR: readonly string[] = [...TABEL_WAJIB, ...TABEL_TAMBAHAN];
 
+/** Urutan sisip saat pemulihan: induk lebih dulu dari anaknya. */
+export const URUTAN_SISIP = [
+  "pengaturan", "supplier", "konversi_satuan", "bahan", "batch_bahan",
+  "pergerakan_stok", "pembelian", "item_pembelian", "stok_opname", "item_opname",
+  "menu", "resep", "varian", "item_varian", "slot_waktu", "lokasi", "zona_kirim",
+  "preorder", "item_preorder", "penjualan", "item_penjualan",
+  "kategori_pengeluaran", "pengeluaran", "tutup_kasir", "log_audit",
+  "promo", "promo_pemakaian", "poin_pelanggan", "poin_mutasi", "ulasan", "survei",
+  "riwayat_status_preorder", "notifikasi", "jadwal_harian", "hari_libur", "target_harian",
+  "supplier_harga", "purchase_order", "item_purchase_order",
+  "shift", "piutang", "anggaran", "langganan", "artikel", "resep_log",
+] as const;
+
 /** Urutan hapus mengikuti kunci asing: anak lebih dulu dari induknya. */
 export const URUTAN_HAPUS = [
   "item_penjualan", "item_preorder", "item_pembelian", "item_opname", "item_varian",

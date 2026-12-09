@@ -10,7 +10,7 @@ export async function arusKas(dari: string, sampai: string): Promise<Baris[]> {
   const baris = await query<{ tanggal: string; pemasukan: number; pengeluaran: number }>(
     `WITH harian AS (
        SELECT CAST(dibuat_pada AS DATE) AS tanggal,
-              SUM(total - diskon) AS pemasukan, 0 AS pengeluaran
+              SUM(total) AS pemasukan, 0 AS pengeluaran
        FROM penjualan
        WHERE CAST(dibuat_pada AS DATE) BETWEEN $1 AND $2
        GROUP BY 1
@@ -78,7 +78,7 @@ export async function rfmPelanggan(): Promise<Baris[]> {
     whatsapp: string; terakhir: string; frekuensi: number; omzet: number;
   }>(
     `SELECT p.whatsapp, MAX(p.dibuat_pada) AS terakhir,
-            COUNT(*)::int AS frekuensi, COALESCE(SUM(j.total - j.diskon), 0) AS omzet
+            COUNT(*)::int AS frekuensi, COALESCE(SUM(j.total), 0) AS omzet
      FROM preorder p JOIN penjualan j ON j.preorder_id = p.id
      WHERE p.status = 'selesai'
      GROUP BY p.whatsapp ORDER BY omzet DESC LIMIT 200`,

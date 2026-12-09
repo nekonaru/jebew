@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
-import { nomorSama } from "@/lib/wa.ts";
+import { nomorSama, nomorValid} from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
 const skema = z.object({
   kode_lacak: z.string().trim().min(4).max(20),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   data_url: z.string().startsWith("data:image/").max(400000),
 }).strict();
 
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     if (!(await izinLaju(`bukti:${alamat}`, 10, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak unggahan. Coba lagi sebentar." }, { status: 429 });
     }
-    const badan = skema.parse(await bacaJsonTerbatasi(req));
+    const badan = skema.parse(await bacaJsonTerbatasi(req, 512 * 1024));
     if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(badan.data_url)) {
       return NextResponse.json({ pesan: "Format gambar tidak didukung" }, { status: 400 });
     }

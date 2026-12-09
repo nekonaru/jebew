@@ -103,19 +103,57 @@ function jadwalHariIni(
   return jadwal.find((j) => j.jenis === jenis && j.hari === hari) ?? null;
 }
 
+/** Rentang jam yang berlaku pada satu tanggal, termasuk sisa shift kemarin yang melewati tengah malam. */
+export function rentangTanggal(
+  pengaturan: Record<string, unknown>, jadwal: JadwalHari[] | undefined,
+  jenis: "toko" | "preorder", tanggal: string, libur: string[] = [],
+): { buka: string; tutup: string }[] {
+  if (libur.includes(tanggal)) return [];
+  const hari = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
+  const pakai = jadwalDiaktifkan(pengaturan);
+  const hariIni = pakai ? jadwalHariIni(jadwal, jenis, hari) : null;
+  const kemarin = pakai ? jadwalHariIni(jadwal, jenis, (hari + 6) % 7) : null;
+  const umumBuka = jenis === "toko"
+    ? teks(pengaturan.jam_buka, "10:00")
+    : teks(pengaturan.preorder_jam_buka, teks(pengaturan.jam_buka, "10:00"));
+  const umumTutup = jenis === "toko"
+    ? teks(pengaturan.jam_tutup, "21:00")
+    : teks(pengaturan.preorder_jam_tutup, teks(pengaturan.jam_tutup, "21:00"));
+
+  const hasil: { buka: string; tutup: string }[] = [];
+  if (kemarin?.aktif && menitDariJam(kemarin.jam_buka) > menitDariJam(kemarin.jam_tutup)) {
+    hasil.push({ buka: "00:00", tutup: kemarin.jam_tutup });
+  }
+  if (hariIni && !hariIni.aktif) return hasil;
+  const buka = hariIni?.jam_buka ?? umumBuka;
+  const tutup = hariIni?.jam_tutup ?? umumTutup;
+  const awal = menitDariJam(buka);
+  const akhir = menitDariJam(tutup);
+  if (awal === akhir) hasil.push({ buka: "00:00", tutup: "23:59" });
+  else if (awal < akhir) hasil.push({ buka, tutup });
+  else hasil.push({ buka, tutup: "23:59" });
+  return hasil;
+}
+
+/** Apakah jam tertentu berada di salah satu rentang tanggal. */
+export function jamDiRentang(rentang: { buka: string; tutup: string }[], jam: string): boolean {
+  return rentang.some((r) => jamDalamRentang(jam, r.buka, r.tutup));
+}
+
 /** Jam pre-order untuk satu tanggal, memakai jadwal harian bila diaktifkan. */
 export function jamPreorderUntukTanggal(
   pengaturan: Record<string, unknown>, jadwal: JadwalHari[] | undefined, tanggal: string,
   libur: string[] = [],
-): { buka: string; tutup: string; tersedia: boolean } {
+): { buka: string; tutup: string; tersedia: boolean; rentang: { buka: string; tutup: string }[] } {
   const hari = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
   const aktif = jadwalDiaktifkan(pengaturan);
   const harian = aktif ? jadwalHariIni(jadwal, "preorder", hari) : null;
-  const tanggalLibur = libur.includes(tanggal);
+  const rentang = rentangTanggal(pengaturan, jadwal, "preorder", tanggal, libur);
   return {
     buka: harian?.jam_buka ?? teks(pengaturan.preorder_jam_buka, teks(pengaturan.jam_buka, "10:00")),
     tutup: harian?.jam_tutup ?? teks(pengaturan.preorder_jam_tutup, teks(pengaturan.jam_tutup, "21:00")),
-    tersedia: !tanggalLibur && (!harian || harian.aktif),
+    tersedia: rentang.length > 0,
+    rentang,
   };
 }
 
@@ -140,18 +178,19 @@ export function statusToko(
   }
   const pakaiHarian = jadwalDiaktifkan(pengaturan);
   const harian = pakaiHarian ? jadwalHariIni(jadwal, "toko", waktu.hari) : null;
-  if (harian && !harian.aktif) {
-    return { buka: false, label: "Toko tutup", keterangan: "Libur pada hari ini",
-      sumber: "jadwal_harian", ...dasar };
-  }
-  const jamBuka = harian?.jam_buka ?? teks(pengaturan.jam_buka, "10:00");
-  const jamTutup = harian?.jam_tutup ?? teks(pengaturan.jam_tutup, "21:00");
   const sumber = harian ? "jadwal_harian" : "pengaturan";
-  if (!harian && !hariTermasuk(teks(pengaturan.hari_buka, "Senin - Minggu"), sekarang)) {
+  if (!pakaiHarian && !hariTermasuk(teks(pengaturan.hari_buka, "Senin - Minggu"), sekarang)) {
     return { buka: false, label: "Toko tutup", keterangan: `Hari libur: ${teks(pengaturan.hari_buka, "Senin - Minggu")}`,
       sumber, ...dasar };
   }
-  if (!menitDalamRentang(waktu.menit, jamBuka, jamTutup)) {
+  const jamBuka = harian?.jam_buka ?? teks(pengaturan.jam_buka, "10:00");
+  const jamTutup = harian?.jam_tutup ?? teks(pengaturan.jam_tutup, "21:00");
+  const rentang = rentangTanggal(pengaturan, jadwal, "toko", waktu.tanggal, libur);
+  if (rentang.length === 0) {
+    return { buka: false, label: "Toko tutup", keterangan: "Libur pada hari ini",
+      sumber, ...dasar };
+  }
+  if (!rentang.some((r) => menitDalamRentang(waktu.menit, r.buka, r.tutup))) {
     return { buka: false, label: "Toko tutup", keterangan: `Buka ${jamBuka} - ${jamTutup} WIB`,
       sumber, ...dasar };
   }
@@ -173,14 +212,15 @@ export function statusPreorder(
   }
   const pakaiHarian = jadwalDiaktifkan(pengaturan);
   const harian = pakaiHarian ? jadwalHariIni(jadwal, "preorder", waktu.hari) : null;
-  if (harian && !harian.aktif) {
-    return { buka: false, label: "Pre-order ditutup", keterangan: "Libur pada hari ini",
-      sumber: "jadwal_harian", ...dasar };
-  }
   const jamBuka = harian?.jam_buka ?? teks(pengaturan.preorder_jam_buka, teks(pengaturan.jam_buka, "10:00"));
   const jamTutup = harian?.jam_tutup ?? teks(pengaturan.preorder_jam_tutup, teks(pengaturan.jam_tutup, "21:00"));
   const sumber = harian ? "jadwal_harian" : "pengaturan";
-  if (!menitDalamRentang(waktu.menit, jamBuka, jamTutup)) {
+  const rentang = rentangTanggal(pengaturan, jadwal, "preorder", waktu.tanggal, libur);
+  if (rentang.length === 0) {
+    return { buka: false, label: "Pre-order ditutup", keterangan: "Libur pada hari ini",
+      sumber, ...dasar };
+  }
+  if (!rentang.some((r) => menitDalamRentang(waktu.menit, r.buka, r.tutup))) {
     return { buka: false, label: "Pre-order ditutup", keterangan: `Pre-order dibuka ${jamBuka} - ${jamTutup} WIB`,
       sumber, ...dasar };
   }

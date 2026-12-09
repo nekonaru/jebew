@@ -1,5 +1,33 @@
 # Riwayat Perubahan
 
+## final-v8.6.0
+
+Perbaikan bug lanjutan dari audit menyeluruh.
+
+### Perbaikan
+
+- **Cadangan bisa dipulihkan lagi.** Batas baca berkas pemulihan kini 4 MB, sesuai batas di tampilan, dan urutan sisip mengikuti kunci asing sehingga batch bahan, lokasi, dan tabel turunan tidak gagal.
+- **Kolom array didukung.** Nilai seperti `langganan.hari` yang berupa daftar angka kini diterima saat pemulihan.
+- **Poin tidak hangus.** Pesanan ditolak dengan pesan jelas bila total diskon melebihi belanja, sehingga poin tidak terpotong tanpa manfaat.
+- **Migrasi aman di database baru.** Kolom dan indeks tambahan dipindah setelah semua tabel dibuat, dan duplikat survei dibersihkan sebelum indeks unik dipasang.
+- **Poin masuk di transaksi pesanan.** Tidak ada lagi transaksi bersarang atau poin yang tersimpan padahal pesanan gagal.
+- **Stok dijumlahkan seluruh keranjang.** Dua baris pesanan yang bersama-sama melebihi stok kini ditolak sebelum pesanan dibuat.
+- **Varian nonaktif tidak memblokir penyelesaian** pesanan yang sudah masuk.
+- **Menu pesanan siap tidak bisa dihapus** sebelum pesanannya diselesaikan.
+- **Cron berjalan dengan GET.** Tugas harian disatukan di `/api/cron/harian`: pengingat, peringatan kedaluwarsa, auto-batal, dan backup.
+- **Arus kas dan RFM tidak mengurangi diskon dua kali.**
+- **Tanggal promo dan cron memakai WIB**, bukan tanggal UTC.
+- **Foto ulasan dan bukti bayar** sampai sekitar 300 KB kini diterima.
+- **Nomor WhatsApp divalidasi digitnya**, bukan hanya karakternya.
+- **JSON rusak dibalas 400**, bukan 500.
+- **Slot dengan pesanan batal bisa dihapus** tanpa galat kunci asing.
+- **Jadwal lintas tengah malam** memakai baris hari yang benar.
+- **Limbah melebihi stok ditolak**, tidak lagi mencatat stok negatif.
+- **Stok per batch tercatat benar** dan kunci bahan memakai satu urutan global agar tidak deadlock.
+- **Survei tidak bisa dikirim ganda.**
+- **Pembatalan kedua tidak mengirim notifikasi lagi.**
+- **Status pesanan kasir dan varian lebih aman** setelah audit peran.
+
 ## final-v8.5.0
 
 Peningkatan native, ringan, dan integrasi pada fitur yang sudah ada.

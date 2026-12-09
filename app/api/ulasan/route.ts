@@ -3,7 +3,7 @@ import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { ambilUlasan, simpanUlasan, tinjauUlasan } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
-import { nomorSama } from "@/lib/wa.ts";
+import { nomorSama, nomorValid} from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 
 const skema = z.object({
   kode_lacak: z.string().trim().min(4).max(20),
-  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/).refine(nomorValid, "Nomor WhatsApp tidak valid"),
   rating: z.number().int().min(1).max(5),
   komentar: z.string().trim().max(500),
   foto: z.string().startsWith("data:image/").max(300000).optional(),
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     if (!(await izinLaju(`ulasan:${alamat}`, 10, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak pengiriman. Coba lagi sebentar." }, { status: 429 });
     }
-    const badan = skema.parse(await bacaJsonTerbatasi(req));
+    const badan = skema.parse(await bacaJsonTerbatasi(req, 512 * 1024));
     if (badan.foto && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(badan.foto)) {
       return NextResponse.json({ pesan: "Format foto tidak didukung" }, { status: 400 });
     }

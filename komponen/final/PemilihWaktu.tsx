@@ -16,6 +16,7 @@ type Props = {
   libur: string[];
   buka: string;
   tutup: string;
+  rentang?: { buka: string; tutup: string }[];
   tersedia: boolean;
   galat?: string;
 };
@@ -41,7 +42,7 @@ function formatTanggal(tanggal: string): string {
 
 /** Kalender WIB dengan pilihan jam yang hanya muncul saat pre-order buka. */
 export default function PemilihWaktu({
-  tanggal, onTanggal, jam, onJam, slotId, onSlot, slot, libur, buka, tutup, tersedia, galat,
+  tanggal, onTanggal, jam, onJam, slotId, onSlot, slot, libur, buka, tutup, rentang, tersedia, galat,
 }: Props) {
   const sekarang = wibSekarang();
   const [bulan, setBulan] = useState((tanggal || sekarang.tanggal).slice(0, 7));
@@ -57,7 +58,11 @@ export default function PemilihWaktu({
     return sel;
   }, [bulan]);
 
-  const jamOptions = useMemo(() => daftarJam(buka, tutup), [buka, tutup]);
+  const jamOptions = useMemo(() => {
+    const sumber = rentang && rentang.length > 0 ? rentang : [{ buka, tutup }];
+    const semua = sumber.flatMap((r) => daftarJam(r.buka, r.tutup));
+    return [...new Set(semua)].sort((a, b) => keMenit(a) - keMenit(b));
+  }, [buka, tutup, rentang]);
 
   function gesihBulan(selisih: number) {
     const [tahun, bulanAngka] = bulan.split("-").map(Number);

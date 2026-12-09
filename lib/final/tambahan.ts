@@ -220,15 +220,15 @@ export async function kembalikanPoinDanPromo(
   }
 }
 
-/** Tambah poin loyalitas. Seribu rupiah setara satu poin. */
+/** Tambah poin loyalitas. Seribu rupiah setara satu poin. Wajib dipanggil di dalam transaksi. */
 export async function tambahPoin(
   whatsapp: string, total: number, kodeUndangan?: string,
 ): Promise<void> {
   const nomor = nomorWhatsApp(whatsapp);
   if (!nomor) return;
   const poin = Math.floor(total / 1000);
-  if (poin <= 0) return;
-  await denganTransaksi(async () => {
+  {
+    // total_belanja tetap dihitung walau belanja kecil belum menghasilkan poin.
     await jalankan(
       `INSERT INTO poin_pelanggan (whatsapp, poin, total_belanja, diperbarui_pada)
        VALUES ($1,$2,$3,(now() AT TIME ZONE 'Asia/Jakarta'))
@@ -238,7 +238,7 @@ export async function tambahPoin(
          diperbarui_pada = EXCLUDED.diperbarui_pada`,
       [nomor, poin, total],
     );
-    await jalankan(
+    if (poin > 0) await jalankan(
       "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
       [nomor, poin, "Pesanan pre-order"],
     );
@@ -265,7 +265,7 @@ export async function tambahPoin(
         }
       }
     }
-  });
+  }
 }
 
 export async function ambilPoin(whatsapp: string, buatUndangan = false): Promise<{
@@ -459,7 +459,10 @@ export async function catatLimbah(
       "SELECT stok FROM bahan WHERE id = $1 FOR UPDATE", [bahanId],
     );
     if (!baris) throw new GalatBisnis("Bahan tidak ditemukan");
-    await jalankan("UPDATE bahan SET stok = stok - $1 WHERE id = $2 AND stok >= $1", [jumlah, bahanId]);
+    const hasil = await jalankan(
+      "UPDATE bahan SET stok = stok - $1 WHERE id = $2 AND stok >= $1", [jumlah, bahanId],
+    );
+    if (hasil === 0) throw new GalatBisnis("Stok tidak cukup untuk dicatat sebagai limbah");
     await jalankan(
       `INSERT INTO pergerakan_stok (bahan_id, jenis, jumlah, stok_sebelum, stok_sesudah, referensi, catatan, pengguna_id)
        VALUES ($1,'rusak',$2,$3,$4,'Limbah',$5,$6)`,

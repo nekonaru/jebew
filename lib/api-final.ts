@@ -31,7 +31,11 @@ export async function bacaJsonTerbatasi<T = unknown>(
   const gabungan = new Uint8Array(panjang);
   let offset = 0;
   for (const p of potongan) { gabungan.set(p, offset); offset += p.byteLength; }
-  return JSON.parse(new TextDecoder().decode(gabungan)) as T;
+  try {
+    return JSON.parse(new TextDecoder().decode(gabungan)) as T;
+  } catch {
+    throw new GalatBisnis("Isi permintaan bukan JSON yang valid");
+  }
 }
 
 export function galat(kesalahan: unknown): Response {
