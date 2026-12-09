@@ -55,7 +55,9 @@ if (hasilPo.kode_lacak) {
   catat("riwayat status tampil", Array.isArray(data.riwayat) && data.riwayat.length >= 2, String(data.riwayat?.length));
   catat("estimasi tersedia", typeof data.estimasi_menit === "number", String(data.estimasi_menit));
 
-  const ulasan = await api("/api/ulasan", json({ kode_lacak: hasilPo.kode_lacak, rating: 5, komentar: "Enak" }));
+  const ulasan = await api("/api/ulasan", json({
+    kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890", rating: 5, komentar: "Enak",
+  }));
   catat("ulasan dikirim", ulasan.status === 200, String(ulasan.status));
   const daftarUlasan = await api("/api/ulasan?status=menunggu", { headers: { Cookie: cp } });
   const idUlasan = JSON.parse(daftarUlasan.teks).ulasan?.[0]?.id;

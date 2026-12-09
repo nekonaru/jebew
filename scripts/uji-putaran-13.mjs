@@ -64,8 +64,13 @@ catat("promo jam aktif divalidasi", validasi.status === 200 && JSON.parse(valida
 
 const gambar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2n98AAAAASUVORK5CYII=";
 if (hasilPo.kode_lacak) {
+  const ulasanSalah = await api("/api/ulasan", json({
+    kode_lacak: hasilPo.kode_lacak, whatsapp: "081200000000", rating: 5, komentar: "Enak",
+  }));
+  catat("ulasan nomor salah ditolak", ulasanSalah.status === 403, String(ulasanSalah.status));
   const ulasan = await api("/api/ulasan", json({
-    kode_lacak: hasilPo.kode_lacak, rating: 5, komentar: "Enak", foto: gambar,
+    kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890",
+    rating: 5, komentar: "Enak", foto: gambar,
   }));
   catat("ulasan dengan foto diterima", ulasan.status === 200, String(ulasan.status));
   const survei = await api("/api/survei", json({

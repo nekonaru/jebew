@@ -1,5 +1,21 @@
 # Riwayat Perubahan
 
+## final-v8.2.0
+
+Ulasan pelanggan yang benar-benar bisa dipakai dan hero yang lebih bersih.
+
+### Fitur baru
+
+- **Formulir ulasan di beranda.** Pelanggan menulis ulasan langsung di bagian Kata pelanggan dengan bintang 1 sampai 5, komentar, dan foto opsional.
+- **Moderasi admin.** Ulasan tersimpan sebagai menunggu dan baru tampil publik setelah disetujui di Fitur lanjutan.
+- **Verifikasi pemilik pesanan.** Ulasan hanya diterima bila kode lacak dan nomor WhatsApp cocok dengan pesanan.
+
+### Perbaikan
+
+- **Ilustrasi mangkuk dihapus** dari hero agar tampilan lebih simpel dan fokus pada pesan.
+- **Bagian ulasan selalu tampil**, termasuk saat belum ada ulasan yang disetujui.
+- **Aset service worker diperbarui** agar tidak memuat ilustrasi yang sudah dihapus.
+
 ## final-v8.1.0
 
 Audit mendalam dan penguatan integrasi fitur yang sudah ada.

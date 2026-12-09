@@ -7,6 +7,7 @@ import { jamDalamRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, CentangSukses, Dialog, Pesan, Tombol } from "./ui.tsx";
 import PemilihWaktu from "./PemilihWaktu.tsx";
+import UlasanPelanggan from "./UlasanPelanggan.tsx";
 
 type Menu = {
   id: number; nama: string; harga: number; deskripsi: string; kategori: string; foto: string | null;
@@ -708,9 +709,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-aksen/5" aria-hidden="true" />
           <div className="relative grid gap-8 md:grid-cols-[1.5fr_0.7fr] md:items-end">
             <div className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/jebew-hero.svg" alt="" aria-hidden="true"
-                className="pointer-events-none absolute -right-6 top-1 hidden h-56 w-56 opacity-90 lg:block" />
               <div className="animasi-geser flex items-center gap-3">
                 <span className="h-px w-10 bg-utama" aria-hidden="true" />
                 <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-utama">Mie Jebew Chili Oil · Pre-order</p>
@@ -1294,27 +1292,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         </section>
       )}
 
-      {ulasanPublik.length > 0 && (
-        <section className="reveal border-t border-garis">
-          <div className="mx-auto max-w-6xl px-4 py-10">
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-utama">Kata pelanggan</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {ulasanPublik.slice(0, 6).map((u, i) => (
-                <figure key={i} className="rounded-kartu border border-garis bg-permukaan p-4">
-                  <div role="img" aria-label={`${u.rating} dari 5 bintang`} className="text-sm text-aksen">
-                    {"★".repeat(u.rating)}{"☆".repeat(5 - u.rating)}
-                  </div>
-                  <blockquote className="mt-2 text-sm text-tinta">{u.komentar || "Pelanggan memberikan rating tanpa komentar."}</blockquote>
-                  {u.foto && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={u.foto} alt="Foto dari pelanggan" className="mt-3 h-24 rounded-xl object-cover" />
-                  )}
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <UlasanPelanggan ulasan={ulasanPublik} />
 
       <section className="reveal border-t border-garis">
         <div className="mx-auto max-w-6xl px-4 py-12">

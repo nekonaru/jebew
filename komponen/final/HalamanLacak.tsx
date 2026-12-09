@@ -68,7 +68,10 @@ export default function HalamanLacak({ kodeAwal }: { kodeAwal: string }) {
     try {
       const respons = await fetch("/api/ulasan", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kode_lacak: hasil.kode_lacak, rating, komentar, foto: fotoUlasan || undefined }),
+        body: JSON.stringify({
+          kode_lacak: hasil.kode_lacak, whatsapp: hasil.whatsapp ?? "",
+          rating, komentar, foto: fotoUlasan || undefined,
+        }),
       });
       await ambilJson(respons);
       setUlasanTerkirim(true);

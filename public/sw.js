@@ -1,5 +1,5 @@
 const NAMA = "jebew-shell-v4";
-const BERKAS = ["/", "/manifest.webmanifest", "/assets/jebew-icon.svg", "/assets/jebew-hero.svg"];
+const BERKAS = ["/", "/manifest.webmanifest", "/assets/jebew-icon.svg"];
 
 self.addEventListener("install", (peristiwa) => {
   peristiwa.waitUntil(caches.open(NAMA).then((cache) => cache.addAll(BERKAS)).then(() => self.skipWaiting()));

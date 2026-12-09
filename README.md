@@ -195,7 +195,8 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Alur jelas** | Keranjang dikelompokkan menjadi menu utama wajib serta minuman dan topping opsional, kalender WIB, daftar jam yang bisa digulir, dan validasi jam pre-order |
 | **Privasi terverifikasi** | Data pelanggan hanya dibuka atau dianonimisasi bila kode lacak dan WhatsApp cocok |
 | **Ringan dan cepat** | Satu payload per halaman, polling berhenti saat tab tidak aktif, dan dialog dimuat saat dibuka |
-| **Identitas visual** | Ilustrasi SVG lokal dan foto menu opsional dengan rasio tetap |
+| **Identitas visual** | Foto menu opsional dengan rasio tetap dan aksen warna per kategori |
+| **Ulasan pelanggan** | Formulir ulasan di beranda dengan bintang, komentar, dan foto, ditampilkan setelah disetujui admin |
 | **Pembaruan berkala** | Status menyegarkan setiap 15 detik |
 
 ---
