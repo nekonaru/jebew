@@ -14,7 +14,7 @@ function mundur(hari: number): string {
 /** Riwayat penjualan dengan pencarian, rentang tanggal, dan rincian per transaksi. */
 export async function GET(req: Request) {
   try {
-    const { penolakan, pengguna } = await aman(req, "masuk");
+    const { penolakan, pengguna } = await aman(req, "kasir");
     if (penolakan) return penolakan;
     if (!(await izinLaju(`riwayat:${pengguna?.id ?? "masuk"}`, 120, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });

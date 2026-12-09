@@ -88,13 +88,16 @@ function jadwalHariIni(
 /** Jam pre-order untuk satu tanggal, memakai jadwal harian bila diaktifkan. */
 export function jamPreorderUntukTanggal(
   pengaturan: Record<string, unknown>, jadwal: JadwalHari[] | undefined, tanggal: string,
-): { buka: string; tutup: string } {
+  libur: string[] = [],
+): { buka: string; tutup: string; tersedia: boolean } {
   const hari = new Date(`${tanggal}T00:00:00Z`).getUTCDay();
   const aktif = jadwalDiaktifkan(pengaturan);
   const harian = aktif ? jadwalHariIni(jadwal, "preorder", hari) : null;
+  const tanggalLibur = libur.includes(tanggal);
   return {
     buka: harian?.jam_buka ?? teks(pengaturan.preorder_jam_buka, teks(pengaturan.jam_buka, "10:00")),
     tutup: harian?.jam_tutup ?? teks(pengaturan.preorder_jam_tutup, teks(pengaturan.jam_tutup, "21:00")),
+    tersedia: !tanggalLibur && (!harian || harian.aktif),
   };
 }
 

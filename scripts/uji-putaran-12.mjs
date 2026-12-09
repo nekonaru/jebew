@@ -54,7 +54,7 @@ catat("ongkir mengikuti zona", po.status === 201 && hasilPo.ongkir === 7500,
 
 if (hasilPo.kode_lacak) {
   const gambar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2n98AAAAASUVORK5CYII=";
-  const bukti = await api("/api/bukti-bayar", json({ kode_lacak: hasilPo.kode_lacak, data_url: gambar }));
+  const bukti = await api("/api/bukti-bayar", json({ kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890", data_url: gambar }));
   catat("bukti bayar tersimpan", bukti.status === 200, String(bukti.status));
 }
 

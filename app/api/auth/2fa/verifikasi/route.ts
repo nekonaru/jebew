@@ -4,7 +4,7 @@ import { z } from "zod";
 import {
   bacaTantangan2FA, buatToken, daftarkanSesi, pilihanCookie,
 } from "@/lib/auth.ts";
-import { asalValid, bacaJsonTerbatasi, galat } from "@/lib/api-final.ts";
+import { asalValid, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
 import { cocokTOTP } from "@/lib/totp.ts";
 
@@ -20,6 +20,10 @@ export async function POST(req: Request) {
   try {
     if (!asalValid(req)) {
       return NextResponse.json({ pesan: "Asal permintaan tidak valid" }, { status: 403 });
+    }
+    const alamat = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal";
+    if (!(await izinLaju(`2fa-masuk:${alamat}`, 5, 10 * 60 * 1000))) {
+      return NextResponse.json({ pesan: "Terlalu banyak percobaan kode. Coba lagi beberapa menit." }, { status: 429 });
     }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
     const id = bacaTantangan2FA(badan.tantangan);

@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const panggilanCron = rahasia !== "" && req.headers.get("authorization") === `Bearer ${rahasia}`;
     let pengguna = null;
     if (!panggilanCron) {
-      const hasil = await aman(req, "pemilik");
+      const hasil = await aman(req, "masuk");
       if (hasil.penolakan) return hasil.penolakan;
       pengguna = hasil.pengguna;
       if (!(await izinLaju(`batal-otomatis:${pengguna?.id ?? "pemilik"}`, 10, 60 * 1000))) {

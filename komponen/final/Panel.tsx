@@ -175,7 +175,7 @@ export default function Panel({
               <span className="hidden text-sm text-tinta-lemah sm:inline">{nama}</span>
             </div>
           </header>
-          <main id="konten-utama" className="mx-auto max-w-7xl px-4 py-7 sm:px-6">{children}</main>
+          <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-7 sm:px-6">{children}</main>
         </div>
       </div>
 

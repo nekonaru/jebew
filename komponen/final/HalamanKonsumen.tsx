@@ -27,9 +27,22 @@ type PengaturanTampil = {
   minimum_preorder?: string; biaya_kirim?: string; qris_gambar?: string; qris_teks?: string;
   ppn_aktif?: string; ppn_persen?: string; lokasi_aktif?: string;
 };
-type DataAwal = { menu: Menu[]; pengaturan: PengaturanTampil };
+type DataAwal = {
+  menu: Menu[];
+  pengaturan: PengaturanTampil;
+  slot?: Slot[];
+  jadwal?: JadwalHari[];
+  libur?: string[];
+  lokasi?: { id: number; nama: string; alamat: string }[];
+  zona?: { id: number; nama: string; tarif: number }[];
+  ulasan?: { rating: number; komentar: string; dibuat_pada: string; foto?: string }[];
+  diperbarui?: string;
+};
 type KeranjangItem = { menuId: number; varianId: number | null; jumlah: number };
-type Hasil = { kode: string; kode_lacak: string; total: number; pesan: string; tautan: string | null };
+type Hasil = {
+  kode: string; kode_lacak: string; total: number; pesan: string;
+  tautan: string | null; whatsapp?: string;
+};
 
 const KATEGORI_OPSIONAL = new Set(["Minuman", "Extra Topping"]);
 
@@ -58,7 +71,7 @@ const AKSESEN_KATEGORI: Record<string, { teks: string; garis: string; pinggir: s
 
 export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [data, setData] = useState<DataAwal>(awal);
-  const [slot, setSlot] = useState<Slot[]>([]);
+  const [slot, setSlot] = useState<Slot[]>(awal.slot ?? []);
   const [kategori, setKategori] = useState("Semua");
   const [cari, setCari] = useState("");
   const [keranjang, setKeranjang] = useState<KeranjangItem[]>([]);
@@ -91,20 +104,21 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [kodeUndangan, setKodeUndangan] = useState("");
   const [metodeBayar, setMetodeBayar] = useState<"tunai" | "qris" | "transfer">("tunai");
   const [buktiBayar, setBuktiBayar] = useState("");
-  const [zonaList, setZonaList] = useState<{ id: number; nama: string; tarif: number }[]>([]);
+  const [zonaList, setZonaList] = useState<{ id: number; nama: string; tarif: number }[]>(awal.zona ?? []);
   const [zonaId, setZonaId] = useState("");
-  const [lokasiList, setLokasiList] = useState<{ id: number; nama: string; alamat: string }[]>([]);
+  const [lokasiList, setLokasiList] = useState<{ id: number; nama: string; alamat: string }[]>(awal.lokasi ?? []);
   const [lokasiId, setLokasiId] = useState("");
-  const [jadwalPublik, setJadwalPublik] = useState<JadwalHari[]>([]);
-  const [liburPublik, setLiburPublik] = useState<string[]>([]);
+  const [jadwalPublik, setJadwalPublik] = useState<JadwalHari[]>(awal.jadwal ?? []);
+  const [liburPublik, setLiburPublik] = useState<string[]>(awal.libur ?? []);
   const [buktiGambar, setBuktiGambar] = useState("");
+  const [pesanBukti, setPesanBukti] = useState("");
   const gagalMuatRef = useRef(0);
   const [ringkasanServer, setRingkasanServer] = useState<{
     subtotal: number; diskon: number; ongkir: number; pajak: number; total: number;
   } | null>(null);
   const [ulasanPublik, setUlasanPublik] = useState<{
     rating: number; komentar: string; dibuat_pada: string; foto?: string;
-  }[]>([]);
+  }[]>(awal.ulasan ?? []);
   const [kesalahan, setKesalahan] = useState<{
     nama?: string; whatsapp?: string; waktu?: string; setuju?: string;
     meja?: string; alamat?: string;
@@ -116,46 +130,25 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [toast, setToast] = useState("");
   const [toastGalat, setToastGalat] = useState(false);
   const [toastUrut, setToastUrut] = useState(0);
-  const [diperbarui, setDiperbarui] = useState("");
+  const [diperbarui, setDiperbarui] = useState(awal.diperbarui ?? "");
 
   const muat = useCallback(async () => {
     try {
-      const [d, s] = await Promise.all([
-        fetch("/api/dashboard").then(ambilJson<DataAwal>),
-        fetch("/api/slot").then(ambilJson<{ slot: Slot[] }>),
-      ]);
-      setData(d); setSlot(s.slot ?? []);
-      setDiperbarui(new Intl.DateTimeFormat("id-ID", {
-        timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit",
-      }).format(new Date()));
+      const d = await fetch("/api/dashboard").then(ambilJson<DataAwal>);
+      setData((lama) => (JSON.stringify(lama) === JSON.stringify(d) ? lama : d));
+      setSlot(d.slot ?? []);
+      setJadwalPublik(d.jadwal ?? []);
+      setLiburPublik(d.libur ?? []);
+      setLokasiList(d.lokasi ?? []);
+      setZonaList(d.zona ?? []);
+      setUlasanPublik(d.ulasan ?? []);
+      if (d.diperbarui) setDiperbarui(d.diperbarui);
       gagalMuatRef.current = 0;
     } catch {
       gagalMuatRef.current = Math.min(3, gagalMuatRef.current + 1);
     }
   }, []);
   useEffect(() => {
-    void fetch("/api/slot").then(ambilJson<{ slot: Slot[] }>).then((s) => setSlot(s.slot ?? [])).catch(() => {});
-    void fetch("/api/jadwal-harian")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: { jadwal?: JadwalHari[]; libur?: { tanggal: string }[] } | null) => {
-        setJadwalPublik(d?.jadwal ?? []);
-        setLiburPublik((d?.libur ?? []).map((l) => String(l.tanggal).slice(0, 10)));
-      })
-      .catch(() => { setJadwalPublik([]); setLiburPublik([]); });
-    void fetch("/api/lokasi?publik=true")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: { lokasi?: { id: number; nama: string; alamat: string }[] } | null) => setLokasiList(d?.lokasi ?? []))
-      .catch(() => setLokasiList([]));
-    void fetch("/api/zona-kirim")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: { zona?: { id: number; nama: string; tarif: number }[] } | null) => setZonaList(d?.zona ?? []))
-      .catch(() => setZonaList([]));
-    void fetch("/api/ulasan/publik")
-      .then((r) => r.ok ? r.json() : null)
-      .then((d: { ulasan?: { rating: number; komentar: string; dibuat_pada: string; foto?: string }[] } | null) =>
-        setUlasanPublik(d?.ulasan ?? []))
-      .catch(() => setUlasanPublik([]));
-    void muat();
     let timer: ReturnType<typeof setTimeout>;
     let aktif = true;
     const jadwalkan = () => {
@@ -167,7 +160,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       }, jeda);
     };
     jadwalkan();
-    return () => { aktif = false; clearTimeout(timer); };
+    // Saat tab kembali terlihat, segarkan segera tanpa menunggu jadwal berikutnya.
+    const saatTerlihat = () => {
+      if (document.visibilityState !== "visible") return;
+      clearTimeout(timer);
+      void muat().then(jadwalkan);
+    };
+    document.addEventListener("visibilitychange", saatTerlihat);
+    return () => {
+      aktif = false;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", saatTerlihat);
+    };
   }, [muat]);
 
   useEffect(() => {
@@ -227,15 +231,15 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     } catch { /* abaikan data rusak */ }
   }, []);
 
+  const menuPertama = keranjang[0]?.menuId;
   useEffect(() => {
-    const id = keranjang[0]?.menuId;
-    if (!id) { setRekomendasi([]); return; }
-    void fetch(`/api/rekomendasi?menu=${id}`)
+    if (!menuPertama) { setRekomendasi([]); return; }
+    void fetch(`/api/rekomendasi?menu=${menuPertama}`)
       .then((r) => r.ok ? r.json() : null)
       .then((d: { rekomendasi?: { id: number; nama: string; jumlah: number }[] } | null) =>
         setRekomendasi(d?.rekomendasi ?? []))
       .catch(() => setRekomendasi([]));
-  }, [keranjang]);
+  }, [menuPertama]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -420,7 +424,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 </div>
                 <button type="button" aria-label={`Hapus ${item.menu?.nama ?? "menu"} dari pesanan`}
                   onClick={() => setKeranjang((l) => l.filter((_, j) => j !== item.indeks))}
-                  className="text-[11px] font-semibold text-bahaya hover:underline">Hapus</button>
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[11px] font-semibold text-bahaya hover:underline">Hapus</button>
               </div>
               <div className="mt-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -447,21 +451,24 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   function unggahBukti(berkas: File | undefined) {
     if (!berkas || !hasil) return;
     if (berkas.size > 300 * 1024) {
-      setToast("Bukti bayar maksimal 300 KB."); setToastGalat(true); setToastUrut((n) => n + 1);
+      setPesanBukti("Bukti bayar maksimal 300 KB.");
       return;
     }
     const pembaca = new FileReader();
     pembaca.onload = () => {
       void fetch("/api/bukti-bayar", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kode_lacak: hasil.kode_lacak, data_url: String(pembaca.result) }),
+        body: JSON.stringify({
+          kode_lacak: hasil.kode_lacak, whatsapp: hasil.whatsapp ?? "",
+          data_url: String(pembaca.result),
+        }),
       }).then((r) => r.ok ? r.json() : Promise.reject(new Error("Gagal mengunggah")))
         .then(() => {
           setBuktiGambar(String(pembaca.result));
-          setToast("Bukti bayar tersimpan."); setToastGalat(false); setToastUrut((n) => n + 1);
+          setPesanBukti("Bukti bayar tersimpan.");
         })
         .catch(() => {
-          setToast("Bukti bayar gagal disimpan."); setToastGalat(true); setToastUrut((n) => n + 1);
+          setPesanBukti("Bukti bayar gagal disimpan.");
         });
     };
     pembaca.readAsDataURL(berkas);
@@ -515,7 +522,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         .catch(() => setRingkasanServer(null));
     }, 250);
     return () => clearTimeout(t);
-  }, [dialogCheckout, keranjang, whatsapp, kodePromo, poinDipakai, tipePesanan, zonaId]);
+  }, [dialogCheckout, keranjang, kodePromo, poinDipakai, tipePesanan, zonaId]);
 
   async function kirim(e: FormEvent) {
     e.preventDefault();
@@ -599,7 +606,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         else localStorage.removeItem("jebew_kontak");
       } catch { /* penyimpanan lokal tidak tersedia */ }
       setKeranjang([]); setNama(""); setWhatsapp(""); setSlotId(""); setWaktu(""); setCatatan("");
-      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setPesananBesar(false); setSetuju(false); setKesalahan({}); setBuktiGambar("");
+      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setPesananBesar(false); setSetuju(false); setKesalahan({}); setBuktiGambar(""); setPesanBukti("");
       try { localStorage.removeItem("jebew_draf"); } catch { /* abaikan */ }
       void muat();
     } catch (err) { setPesan(err instanceof Error ? err.message : "Gagal mengirim pre-order"); }
@@ -693,7 +700,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         </div>
       </header>
 
-      <main id="konten-utama" className="mx-auto max-w-6xl px-4 pb-16">
+      <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16">
         <section className="animasi-muncul relative my-7 overflow-hidden rounded-kartu border border-garis bg-permukaan px-6 py-9 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
@@ -764,7 +771,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <InfoRingkas judul="Pesan cepat" isi="Klik menu, isi data di akhir"
             ikon="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
           {diperbarui && (
-            <p className="ml-auto text-[11px] text-tinta-lemah" role="status">Diperbarui pukul {diperbarui} WIB</p>
+            <p className="ml-auto text-[11px] text-tinta-lemah">Diperbarui pukul {diperbarui} WIB</p>
           )}
         </section>
 
@@ -890,7 +897,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                     Bagikan menu
                   </button>
                   {m.varian.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5" aria-label={`Varian ${m.nama}`}>
+                    <div role="group" className="mt-3 flex flex-wrap gap-1.5" aria-label={`Varian ${m.nama}`}>
                       {m.varian.map((v) => (
                         <span key={v.id} className="rounded-md border border-garis bg-latar px-2 py-1 text-[10px] font-semibold text-tinta-lemah">{v.nama}</span>
                       ))}
@@ -900,7 +907,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <div className="border-t border-garis bg-latar/60 px-4 py-3">
                   <button type="button" onClick={() => klikMenu(m)} disabled={!m.tersedia || !preorderBuka}
                     aria-label={`${!preorderBuka ? statusPreorderSaatIni.label : m.tersedia ? "Tambah ke pesanan" : "Sedang habis"}: ${m.nama}`}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-utama text-sm font-semibold text-white transition-[background-color,transform] duration-[var(--gerak-cepat)] hover:bg-utama-gelap active:scale-[0.98] disabled:bg-stone-300">
+                    className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-utama text-sm font-semibold text-white transition-[background-color,transform] duration-[var(--gerak-cepat)] hover:bg-utama-gelap active:scale-[0.98] disabled:bg-stone-200 disabled:text-stone-700">
                     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
                     {!preorderBuka ? statusPreorderSaatIni.label : m.tersedia ? "Tambah ke pesanan" : "Sedang habis"}
                   </button>
@@ -1008,7 +1015,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <div>
             <h3 className="font-judul text-lg font-semibold text-tinta">Data pemesan</h3>
             <p className="mt-1 text-xs leading-relaxed text-tinta-lemah">
-              Field bertanda wajib harus diisi. Yang bertanda opsional boleh dikosongkan. Setelah pesanan dibuat, tekan Kirim ke WhatsApp agar admin menerima pesanmu.
+              Kolom bertanda wajib harus diisi. Yang bertanda opsional boleh dikosongkan. Setelah pesanan dibuat, tekan Kirim ke WhatsApp agar admin menerima pesanmu.
             </p>
           </div>
           <div className="rounded-xl bg-latar px-4 py-3 text-sm lg:sticky lg:top-0 lg:z-10 lg:shadow-sm">
@@ -1027,7 +1034,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="p-nama">Nama kamu</label>
-              <input id="p-nama" required value={nama} aria-invalid={Boolean(kesalahan.nama)}
+              <input id="p-nama" required autoFocus value={nama} aria-invalid={Boolean(kesalahan.nama)}
                 aria-describedby={kesalahan.nama ? "p-nama-galat" : undefined}
                 onChange={(e) => setNama(e.target.value)} />
               {kesalahan.nama && <p id="p-nama-galat" className="mt-1 text-xs text-bahaya">{kesalahan.nama}</p>}
@@ -1065,18 +1072,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             {tipePesanan === "dine_in" && (
               <div className="mt-3">
                 <label htmlFor="p-meja">Nomor meja</label>
-                <input id="p-meja" maxLength={20} value={meja} aria-invalid={Boolean(kesalahan.meja)}
+                <input id="p-meja" maxLength={20} value={meja} aria-invalid={Boolean(kesalahan.meja)} aria-describedby={kesalahan.meja ? "p-meja-galat" : undefined}
                   onChange={(e) => setMeja(e.target.value)} placeholder="Contoh: A3" />
-                {kesalahan.meja && <p className="mt-1 text-xs text-bahaya">{kesalahan.meja}</p>}
+                {kesalahan.meja && <p id="p-meja-galat" role="alert" className="mt-1 text-xs text-bahaya">{kesalahan.meja}</p>}
               </div>
             )}
             {tipePesanan === "kirim" && (
               <div className="mt-3">
                 <label htmlFor="p-alamat-kirim">Alamat kirim</label>
                 <textarea id="p-alamat-kirim" maxLength={300} rows={2} value={alamatKirim}
-                  aria-invalid={Boolean(kesalahan.alamat)} onChange={(e) => setAlamatKirim(e.target.value)}
+                  aria-invalid={Boolean(kesalahan.alamat)} aria-describedby={kesalahan.alamat ? "p-alamat-galat" : undefined} onChange={(e) => setAlamatKirim(e.target.value)}
                   placeholder="Nama jalan, nomor rumah, patokan" />
-                {kesalahan.alamat && <p className="mt-1 text-xs text-bahaya">{kesalahan.alamat}</p>}
+                {kesalahan.alamat && <p id="p-alamat-galat" role="alert" className="mt-1 text-xs text-bahaya">{kesalahan.alamat}</p>}
                 {zonaList.length > 0 && (
                   <div className="mt-3">
                     <label htmlFor="p-zona">Zona kirim</label>
@@ -1155,7 +1162,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <div className="rounded-xl border border-garis bg-latar/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Waktu ambil</p>
-              <span className="rounded-full bg-utama/10 px-2 py-0.5 text-[9px] font-bold text-utama">Wajib</span>
+              <span className="rounded-full bg-utama/10 px-2 py-0.5 text-[10px] font-bold text-utama-gelap">Wajib</span>
             </div>
             <div className="mt-3">
               <PemilihWaktu
@@ -1171,7 +1178,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 tutup={jamWindow.tutup}
                 tersedia={preorderBuka}
               />
-              {kesalahan.waktu && <p id="p-waktu-galat" className="mt-2 text-xs text-bahaya">{kesalahan.waktu}</p>}
+              {kesalahan.waktu && <p id="p-waktu-galat" role="alert" className="mt-2 text-xs text-bahaya">{kesalahan.waktu}</p>}
             </div>
           </div>
           <div>
@@ -1247,6 +1254,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={buktiGambar} alt="Pratinjau bukti transfer" className="mt-3 h-28 rounded-xl object-contain" />
                 )}
+                {pesanBukti && <p role="status" className="mt-2 text-xs font-semibold text-utama">{pesanBukti}</p>}
               </div>
             )}
             <pre className="overflow-x-auto rounded-xl bg-latar p-4 text-xs leading-relaxed">{hasil.pesan}</pre>
@@ -1293,7 +1301,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               {ulasanPublik.slice(0, 6).map((u, i) => (
                 <figure key={i} className="rounded-kartu border border-garis bg-permukaan p-4">
-                  <div aria-label={`${u.rating} dari 5 bintang`} className="text-sm text-aksen">
+                  <div role="img" aria-label={`${u.rating} dari 5 bintang`} className="text-sm text-aksen">
                     {"★".repeat(u.rating)}{"☆".repeat(5 - u.rating)}
                   </div>
                   <blockquote className="mt-2 text-sm text-tinta">{u.komentar || "Pelanggan memberikan rating tanpa komentar."}</blockquote>

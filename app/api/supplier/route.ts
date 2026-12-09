@@ -14,7 +14,7 @@ const skema = z.object({
 
 export async function GET(req: Request) {
   try {
-    const { penolakan, pengguna } = await aman(req, "masuk");
+    const { penolakan, pengguna } = await aman(req, "kasir");
     if (penolakan) return penolakan;
     const supplier = await query("SELECT id, nama, kontak, aktif FROM supplier ORDER BY nama");
     if (pengguna?.peran !== "pemilik") return NextResponse.json({ supplier });

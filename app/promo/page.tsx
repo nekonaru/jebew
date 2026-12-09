@@ -21,7 +21,7 @@ export default async function HalamanPromoPublik() {
      ORDER BY berlaku_sampai LIMIT 20`,
   );
   return (
-    <main id="konten-utama" className="mx-auto min-h-screen max-w-3xl px-4 py-12">
+    <main id="konten-utama" tabIndex={-1} className="mx-auto min-h-screen max-w-3xl px-4 py-12">
       <Link href="/" className="text-sm font-semibold text-utama hover:underline">Kembali ke menu</Link>
       <h1 className="mt-5 font-judul text-3xl font-semibold">Promo aktif</h1>
       <p className="mt-2 text-sm text-tinta-lemah">Masukkan kode di halaman pemesanan untuk memakai promo.</p>

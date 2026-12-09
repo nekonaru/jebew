@@ -6,9 +6,9 @@ import { ambilMenuPublik } from "@/lib/final/menu.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { susunPesanWhatsApp, tautanWhatsApp } from "@/lib/wa.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
-import { dataPengunjungSegar } from "@/lib/publik.ts";
-import { jamDalamRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
-import { ambilJadwalHarian, ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
+import { konteksPublikSegar } from "@/lib/publik.ts";
+import { jamDalamRentang, jamPreorderUntukTanggal } from "@/lib/jadwal.ts";
+import { ambilPoin, pakaiPromo, tukarPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -103,7 +103,8 @@ export async function POST(req: Request) {
     if (!(await izinLaju(kunci, 5, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak pre-order. Coba lagi sebentar." }, { status: 429 });
     }
-    const pengaturan = await dataPengunjungSegar();
+    const konteks = await konteksPublikSegar();
+    const pengaturan = konteks.data;
     if (pengaturan.pemeliharaan === "true") {
       return NextResponse.json({ pesan: "Warung sedang dalam pemeliharaan. Coba lagi sebentar." }, { status: 503 });
     }
@@ -132,18 +133,18 @@ export async function POST(req: Request) {
     if (badan.tipe_pesanan === "kirim" && !badan.alamat_kirim?.trim()) {
       return NextResponse.json({ pesan: "Alamat kirim wajib diisi untuk pesanan dikirim" }, { status: 400 });
     }
-    const jadwalBaris = await ambilJadwalHarian();
-    const jadwalHari: JadwalHari[] = jadwalBaris.map((j) => ({
-      jenis: String(j.jenis), hari: Number(j.hari), jam_buka: String(j.jam_buka),
-      jam_tutup: String(j.jam_tutup), aktif: Boolean(j.aktif),
-    }));
     const slotCek = badan.slot_id
       ? await querySatu<{ tanggal: string; jam: string }>(
         "SELECT tanggal, jam FROM slot_waktu WHERE id = $1", [badan.slot_id],
       )
       : null;
     const waktuCek = slotCek ? `${slotCek.tanggal} ${slotCek.jam}` : badan.waktu_ambil;
-    const jw = jamPreorderUntukTanggal(pengaturan, jadwalHari, waktuCek.slice(0, 10));
+    const jw = jamPreorderUntukTanggal(pengaturan, konteks.jadwal, waktuCek.slice(0, 10), konteks.libur);
+    if (!jw.tersedia) {
+      return NextResponse.json({
+        pesan: "Tanggal itu hari libur atau pre-order tidak dibuka. Pilih tanggal lain.",
+      }, { status: 400 });
+    }
     if (!jamDalamRentang(waktuCek.slice(11, 16), jw.buka, jw.tutup)) {
       return NextResponse.json({
         pesan: `Waktu ambil hanya ${jw.buka} sampai ${jw.tutup} WIB`,
@@ -212,11 +213,13 @@ export async function POST(req: Request) {
       buktiBayar: badan.bukti_bayar,
       zona: hasil.zona_kirim || undefined,
       pajak: hasil.pajak,
+      diskon: hasil.ringkasan.diskon,
       lokasi: hasil.lokasi_nama || undefined,
     });
     return NextResponse.json({
       kode: hasil.kode, kode_lacak: hasil.kode_lacak, total: hasil.total, ongkir: hasil.ongkir,
       ringkasan: hasil.ringkasan,
+      whatsapp: badan.whatsapp,
       items: hasil.items.map(({ hpp: _hpp, ...i }) => i),
       pesan,
       tautan: tautanWhatsApp(nomorAdmin, pesan) || null,
@@ -233,6 +236,9 @@ export async function PUT(req: Request) {
       status: z.enum(["diproses", "siap", "selesai", "batal"]),
       metode: z.enum(["tunai", "qris", "transfer"]).optional(),
     }).strict().parse(await bacaJsonTerbatasi(req));
+    if (badan.status === "selesai" && pengguna?.peran === "dapur") {
+      return NextResponse.json({ pesan: "Staf dapur tidak bisa menyelesaikan pesanan" }, { status: 403 });
+    }
     if (badan.status === "selesai") await selesaikanPreorder(badan.id, pengguna, badan.metode ?? "tunai");
     else await ubahStatusPreorder(badan.id, badan.status, pengguna);
     return NextResponse.json({ berhasil: true });

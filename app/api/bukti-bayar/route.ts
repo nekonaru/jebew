@@ -2,11 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
+import { nomorSama } from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
 const skema = z.object({
   kode_lacak: z.string().trim().min(4).max(20),
+  whatsapp: z.string().trim().regex(/^[0-9+\-() ]{8,20}$/),
   data_url: z.string().startsWith("data:image/").max(400000),
 }).strict();
 
@@ -23,10 +25,13 @@ export async function POST(req: Request) {
     if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(badan.data_url)) {
       return NextResponse.json({ pesan: "Format gambar tidak didukung" }, { status: 400 });
     }
-    const ada = await querySatu<{ id: number }>(
-      "SELECT id FROM preorder WHERE kode_lacak = $1", [badan.kode_lacak.trim().toUpperCase()],
+    const ada = await querySatu<{ id: number; whatsapp: string }>(
+      "SELECT id, whatsapp FROM preorder WHERE kode_lacak = $1",
+      [badan.kode_lacak.trim().toUpperCase()],
     );
-    if (!ada) return NextResponse.json({ pesan: "Pesanan tidak ditemukan" }, { status: 404 });
+    if (!ada || !nomorSama(ada.whatsapp, badan.whatsapp)) {
+      return NextResponse.json({ pesan: "Kode lacak dan WhatsApp tidak cocok" }, { status: 403 });
+    }
     await jalankan("UPDATE preorder SET bukti_bayar = $1 WHERE id = $2",
       [badan.data_url, ada.id]);
     return NextResponse.json({ berhasil: true });

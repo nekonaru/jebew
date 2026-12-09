@@ -67,7 +67,11 @@ export function galat(kesalahan: unknown): Response {
   if (/timeout exceeded when trying to connect|Connection terminated due to connection timeout/i.test(teks)) {
     return Response.json({ pesan: "Server sedang sibuk. Coba lagi sebentar." }, { status: 503 });
   }
-  console.error("Galat server:", kesalahan);
+  const aman = teks
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+    .replace(/("(?:kata_sandi|password|token|rahasia|secret)"\s*:\s*")[^"]*"/gi, "$1[redacted]")
+    .slice(0, 500);
+  console.error("Galat server:", aman);
   return Response.json({ pesan: "Terjadi kesalahan pada server" }, { status: 500 });
 }
 
@@ -101,9 +105,11 @@ export async function izinLaju(kunci: string, batas: number, jendelaMs: number):
   return Boolean(baris?.boleh);
 }
 
+type TingkatAkses = "publik" | "masuk" | "pemilik" | "kasir" | "dapur";
+
 export async function aman(
   permintaan: Request,
-  peran: "publik" | "masuk" | "pemilik" = "masuk",
+  peran: TingkatAkses = "masuk",
   batasUkuran = BATAS_UKURAN,
 ): Promise<{ penolakan: Response | null; pengguna: PenggunaSesi | null }> {
   const panjang = Number(permintaan.headers.get("content-length") ?? "0");
@@ -114,12 +120,18 @@ export async function aman(
     return { penolakan: Response.json({ pesan: "Asal permintaan tidak valid" }, { status: 403 }), pengguna: null };
   }
 
-  const pengguna = await penggunaSaatIni();
+  const pengguna = peran === "publik" ? null : await penggunaSaatIni();
   if (peran !== "publik" && !pengguna) {
     return { penolakan: Response.json({ pesan: "Silakan masuk" }, { status: 401 }), pengguna: null };
   }
   if (peran === "pemilik" && pengguna?.peran !== "pemilik") {
     return { penolakan: Response.json({ pesan: "Hanya pemilik yang bisa melakukan ini" }, { status: 403 }), pengguna };
+  }
+  if (peran === "kasir" && !["pemilik", "kasir"].includes(pengguna?.peran ?? "")) {
+    return { penolakan: Response.json({ pesan: "Hanya pemilik atau kasir yang bisa melakukan ini" }, { status: 403 }), pengguna };
+  }
+  if (peran === "dapur" && !["pemilik", "dapur"].includes(pengguna?.peran ?? "")) {
+    return { penolakan: Response.json({ pesan: "Hanya pemilik atau staf dapur yang bisa melakukan ini" }, { status: 403 }), pengguna };
   }
   return { penolakan: null, pengguna };
 }

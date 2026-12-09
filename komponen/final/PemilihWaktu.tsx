@@ -31,12 +31,22 @@ function keJam(menit: number): string {
   return `${String(Math.floor(menit / 60) % 24).padStart(2, "0")}:${String(menit % 60).padStart(2, "0")}`;
 }
 
+function formatTanggal(tanggal: string): string {
+  const t = new Date(`${tanggal}T00:00:00Z`);
+  if (Number.isNaN(t.getTime())) return tanggal;
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: "UTC", day: "numeric", month: "long", year: "numeric",
+  }).format(t);
+}
+
 /** Kalender WIB dengan pilihan jam yang hanya muncul saat pre-order buka. */
 export default function PemilihWaktu({
   tanggal, onTanggal, jam, onJam, slotId, onSlot, slot, libur, buka, tutup, tersedia, galat,
 }: Props) {
   const sekarang = wibSekarang();
   const [bulan, setBulan] = useState((tanggal || sekarang.tanggal).slice(0, 7));
+
+  const setLibur = useMemo(() => new Set(libur.map((t) => String(t).slice(0, 10))), [libur]);
 
   const grid = useMemo(() => {
     const [tahun, bulanAngka] = bulan.split("-").map(Number);
@@ -107,14 +117,14 @@ export default function PemilihWaktu({
           {grid.map((tanggalItem, i) => {
             if (!tanggalItem) return <span key={i} />;
             const lampau = tanggalItem < sekarang.tanggal;
-            const tanggalLibur = liburList(libur).includes(tanggalItem);
+            const tanggalLibur = setLibur.has(tanggalItem);
             const dipilih = tanggalItem === tanggal;
             const adaSlot = slot.some((s) => s.tanggal === tanggalItem && s.kuota > s.dipakai);
             return (
               <button key={tanggalItem} type="button"
                 disabled={lampau || tanggalLibur}
                 aria-pressed={dipilih}
-                aria-label={`Tanggal ${tanggalItem}${tanggalLibur ? ", hari libur" : ""}`}
+                aria-label={`Tanggal ${formatTanggal(tanggalItem)}${tanggalLibur ? ", hari libur" : lampau ? ", sudah lewat" : ""}`}
                 onClick={() => { onTanggal(tanggalItem); onJam(""); onSlot(""); }}
                 className={`relative flex h-9 items-center justify-center rounded-lg text-xs font-semibold transition ${
                   dipilih ? "bg-utama text-white" : "text-tinta hover:bg-latar disabled:text-stone-400"
@@ -133,14 +143,14 @@ export default function PemilihWaktu({
         <div>
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-tinta-lemah">
-              Jam ambil, {tanggal}
+              Jam ambil, {formatTanggal(tanggal)}
             </p>
             <span className="rounded-full bg-latar px-2 py-0.5 text-[10px] font-semibold text-tinta-lemah">
               {jam || "Belum dipilih"}
             </span>
           </div>
           <p className="mt-1 text-[10px] text-tinta-lemah">Gulir daftar untuk memilih jam.</p>
-          <div id="p-jam-scroll" role="group" aria-label="Pilih jam ambil"
+          <div id="p-jam-scroll" role="group" aria-label="Pilih jam ambil" tabIndex={-1}
             className="mt-2 max-h-44 overflow-y-auto rounded-xl border border-garis bg-permukaan p-1 snap-y">
             {jamOptions.map((opsi) => {
               const lewat = tanggal === sekarang.tanggal && opsi <= sekarang.jam;
@@ -174,8 +184,4 @@ export default function PemilihWaktu({
       )}
     </div>
   );
-}
-
-function liburList(daftar: string[]): string[] {
-  return daftar.map((t) => String(t).slice(0, 10));
 }

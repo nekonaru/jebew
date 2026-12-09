@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { unstable_cache } from "next/cache";
 import { galat } from "@/lib/api-final.ts";
-import { ambilMenuPublik } from "@/lib/final/menu.ts";
-import { dataPengunjungSegar } from "@/lib/publik.ts";
+import { dataBerandaLengkap } from "@/lib/publik.ts";
 
 export const runtime = "nodejs";
 
-/** Coba ulang sekali bila koneksi database sempat terputus. */
 async function denganCobaUlang<T>(kerja: () => Promise<T>, sisa = 1): Promise<T> {
   try {
     return await kerja();
@@ -19,19 +16,11 @@ async function denganCobaUlang<T>(kerja: () => Promise<T>, sisa = 1): Promise<T>
   }
 }
 
-/** Menu statis boleh di-cache. Pengaturan dan status selalu diambil segar. */
-const menuPublik = unstable_cache(
-  () => denganCobaUlang(() => ambilMenuPublik()),
-  ["menu-final"],
-  { revalidate: 30, tags: ["status-final"] },
-);
-
+/** Satu respons untuk seluruh data publik yang dipakai konsumen. */
 export async function GET() {
   try {
-    const [menu, pengaturan] = await Promise.all([menuPublik(), dataPengunjungSegar()]);
-    return NextResponse.json({ menu, pengaturan }, {
-      headers: { "Cache-Control": "no-store" },
-    });
+    const data = await denganCobaUlang(() => dataBerandaLengkap());
+    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (kesalahan) {
     return galat(kesalahan) as NextResponse;
   }

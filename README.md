@@ -193,6 +193,8 @@ Keduanya memakai repo yang sama tetapi Vercel project berbeda. Jangan menggabung
 | **Rekomendasi** | Lihat menu yang sering dipesan bersamaan dengan pilihan pertama |
 | **Pesanan besar** | Opsi pesanan minimal sepuluh porsi untuk kebutuhan katering |
 | **Alur jelas** | Keranjang dikelompokkan menjadi menu utama wajib serta minuman dan topping opsional, kalender WIB, daftar jam yang bisa digulir, dan validasi jam pre-order |
+| **Privasi terverifikasi** | Data pelanggan hanya dibuka atau dianonimisasi bila kode lacak dan WhatsApp cocok |
+| **Ringan dan cepat** | Satu payload per halaman, polling berhenti saat tab tidak aktif, dan dialog dimuat saat dibuka |
 | **Identitas visual** | Ilustrasi SVG lokal dan foto menu opsional dengan rasio tetap |
 | **Pembaruan berkala** | Status menyegarkan setiap 15 detik |
 
@@ -235,7 +237,7 @@ Buka `http://localhost:3000` untuk website konsumen dan `http://localhost:3000/l
 
 ### Deploy ke Vercel
 
-Buat project Vercel baru yang menarik repo ini dengan branch produksi `final`. Isi environment variables `DATABASE_URL`, `RAHASIA_SESI`, dan `WHATSAPP_ADMIN`. Notifikasi WhatsApp otomatis opsional. Isi `WHATSAPP_API_TOKEN` dan `WHATSAPP_PHONE_ID` bila WhatsApp Business API tersedia. Tanpa keduanya, sistem tetap membuat tautan `wa.me` pada halaman Papan dapur. Nama usaha diatur lewat halaman Pengaturan. Project lama tetap memantau `main` untuk prototipe.
+Buat project Vercel baru yang menarik repo ini dengan branch produksi `final`. Isi environment variables `DATABASE_URL`, `RAHASIA_SESI`, dan `WHATSAPP_ADMIN`. Notifikasi WhatsApp otomatis opsional. Isi `WHATSAPP_API_TOKEN` dan `WHATSAPP_PHONE_ID` bila WhatsApp Business API tersedia. Tanpa keduanya, sistem tetap membuat tautan `wa.me` pada halaman Papan dapur. Isi `CRON_SECRET` untuk endpoint pengingat, backup, kedaluwarsa, dan auto-batal. Isi `WHATSAPP_WEBHOOK_SECRET` bila webhook WhatsApp dipakai, karena tanpa rahasia itu webhook menolak semua permintaan. Nama usaha diatur lewat halaman Pengaturan. Project lama tetap memantau `main` untuk prototipe.
 
 ---
 

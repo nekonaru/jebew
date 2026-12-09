@@ -239,11 +239,12 @@ test("jam pre-order mengikuti tanggal dan jadwal harian", () => {
   };
   const tanggal = "2026-11-29";
   assert.deepEqual(jamPreorderUntukTanggal(pengaturan, [], tanggal), {
-    buka: "10:00", tutup: "21:00",
+    buka: "10:00", tutup: "21:00", tersedia: true,
   });
+  assert.equal(jamPreorderUntukTanggal(pengaturan, [], tanggal, ["2026-11-29"]).tersedia, false);
   const jadwal = [{ jenis: "preorder", hari: 0, jam_buka: "08:00", jam_tutup: "20:00", aktif: true }];
   assert.deepEqual(jamPreorderUntukTanggal({ ...pengaturan, jadwal_harian_aktif: "true" }, jadwal, tanggal), {
-    buka: "08:00", tutup: "20:00",
+    buka: "08:00", tutup: "20:00", tersedia: true,
   });
 });
 

@@ -19,7 +19,7 @@ const skema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const { penolakan, pengguna } = await aman(req, "masuk");
+    const { penolakan, pengguna } = await aman(req, "kasir");
     if (penolakan) return penolakan;
     const hasil = await catatPenjualan(skema.parse(await bacaJsonTerbatasi(req)), pengguna);
     return NextResponse.json({

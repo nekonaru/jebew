@@ -57,11 +57,12 @@ export async function estimasiSiapMenit(): Promise<number> {
 /** Simpan notifikasi yang masih menunggu pengiriman. */
 export async function catatNotifikasi(
   preorderId: number | null, tujuan: string, pesan: string,
-): Promise<void> {
-  await jalankan(
-    `INSERT INTO notifikasi (preorder_id, tujuan, pesan) VALUES ($1,$2,$3)`,
+): Promise<number> {
+  const baris = await querySatu<{ id: number }>(
+    `INSERT INTO notifikasi (preorder_id, tujuan, pesan) VALUES ($1,$2,$3) RETURNING id`,
     [preorderId, tujuan, pesan],
   );
+  return Number(baris?.id ?? 0);
 }
 
 export async function ambilNotifikasi(batas = 100): Promise<Baris[]> {
@@ -138,7 +139,9 @@ export async function validasiPromo(kode: string, subtotal: number): Promise<{
     throw new GalatBisnis(`Minimum belanja promo ${promo.minimum_belanja}`);
   }
   if (angka(promo.terpakai) >= angka(promo.kuota)) throw new GalatBisnis("Kuota promo habis");
-  const hari = new Date().toISOString().slice(0, 10);
+  const hari = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
   if (hari < String(promo.berlaku_dari).slice(0, 10) || hari > String(promo.berlaku_sampai).slice(0, 10)) {
     throw new GalatBisnis("Promo di luar masa berlaku");
   }
@@ -200,19 +203,22 @@ export async function tambahPoin(
         "SELECT whatsapp FROM poin_pelanggan WHERE kode_undangan = $1", [kodeUndangan.trim().toUpperCase()],
       );
       if (pengaju && pengaju.whatsapp !== nomor) {
-        await jalankan(
-          `UPDATE poin_pelanggan SET diundang_oleh = COALESCE(diundang_oleh, $1)
+        // Bonus hanya sekali, saat hubungan undangan pertama kali tercatat.
+        const baruTercatat = await jalankan(
+          `UPDATE poin_pelanggan SET diundang_oleh = $1
            WHERE whatsapp = $2 AND diundang_oleh IS NULL`,
           [pengaju.whatsapp, nomor],
         );
-        await jalankan(
-          "UPDATE poin_pelanggan SET poin = poin + 50, diperbarui_pada = (now() AT TIME ZONE 'Asia/Jakarta') WHERE whatsapp = $1",
-          [pengaju.whatsapp],
-        );
-        await jalankan(
-          "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
-          [pengaju.whatsapp, 50, "Undangan pelanggan baru"],
-        );
+        if (baruTercatat > 0) {
+          await jalankan(
+            "UPDATE poin_pelanggan SET poin = poin + 50, diperbarui_pada = (now() AT TIME ZONE 'Asia/Jakarta') WHERE whatsapp = $1",
+            [pengaju.whatsapp],
+          );
+          await jalankan(
+            "INSERT INTO poin_mutasi (whatsapp, poin, keterangan) VALUES ($1,$2,$3)",
+            [pengaju.whatsapp, 50, "Undangan pelanggan baru"],
+          );
+        }
       }
     }
   });

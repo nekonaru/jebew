@@ -1,17 +1,13 @@
 import HalamanKonsumen from "@/komponen/final/HalamanKonsumen.tsx";
-import { ambilMenuPublik } from "@/lib/final/menu.ts";
-import { ambilPengaturan } from "@/lib/final/pengaturan.ts";
-import { dataPengunjungSegar } from "@/lib/publik.ts";
+import { dataBerandaLengkap } from "@/lib/publik.ts";
 
 export const dynamic = "force-dynamic";
 
 export default async function HalamanAwal() {
-  const [menu, pengaturan, data] = await Promise.all([
-    ambilMenuPublik(), ambilPengaturan(), dataPengunjungSegar(),
-  ]);
-  if (pengaturan.pemeliharaan === "true") {
+  const data = await dataBerandaLengkap();
+  if (data.pengaturan.pemeliharaan === "true") {
     return (
-      <main id="konten-utama" className="flex min-h-screen items-center justify-center bg-latar px-4">
+      <main id="konten-utama" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-latar px-4">
         <div className="w-full max-w-lg rounded-kartu border border-garis bg-permukaan p-8 text-center shadow-kartu">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/jebew-icon.svg" alt="" width={56} height={56} className="mx-auto" />
@@ -23,5 +19,5 @@ export default async function HalamanAwal() {
       </main>
     );
   }
-  return <HalamanKonsumen awal={{ menu, pengaturan: data }} />;
+  return <HalamanKonsumen awal={data} />;
 }

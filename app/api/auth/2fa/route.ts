@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, bacaJsonTerbatasi, galat } from "@/lib/api-final.ts";
+import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
 import { buatRahasia, cocokTOTP, tautanAuthenticator } from "@/lib/totp.ts";
 
@@ -43,6 +43,9 @@ export async function PUT(req: Request) {
   try {
     const { penolakan, pengguna } = await aman(req, "masuk");
     if (penolakan) return penolakan;
+    if (!(await izinLaju(`2fa-ubah:${pengguna!.id}`, 5, 10 * 60 * 1000))) {
+      return NextResponse.json({ pesan: "Terlalu banyak percobaan kode. Coba lagi beberapa menit." }, { status: 429 });
+    }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
     const baris = await querySatu<{ rahasia: string }>(
       "SELECT rahasia FROM totp_secret WHERE pengguna_id = $1 AND aktif = FALSE", [pengguna!.id],
@@ -60,6 +63,9 @@ export async function DELETE(req: Request) {
   try {
     const { penolakan, pengguna } = await aman(req, "masuk");
     if (penolakan) return penolakan;
+    if (!(await izinLaju(`2fa-ubah:${pengguna!.id}`, 5, 10 * 60 * 1000))) {
+      return NextResponse.json({ pesan: "Terlalu banyak percobaan kode. Coba lagi beberapa menit." }, { status: 429 });
+    }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
     const baris = await querySatu<{ rahasia: string }>(
       "SELECT rahasia FROM totp_secret WHERE pengguna_id = $1 AND aktif = TRUE", [pengguna!.id],

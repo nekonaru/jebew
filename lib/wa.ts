@@ -23,6 +23,7 @@ export type RincianPreorder = {
   buktiBayar?: string;
   zona?: string;
   pajak?: number;
+  diskon?: number;
   lokasi?: string;
 };
 
@@ -53,6 +54,7 @@ export function susunPesanWhatsApp(rincian: RincianPreorder): string {
     ...barisItems,
     "",
     `Subtotal: ${formatRupiah(total)}`,
+    ...(rincian.diskon ? [`Diskon: - ${formatRupiah(rincian.diskon)}`] : []),
     ...(rincian.zona ? [`Zona kirim: ${rincian.zona}`] : []),
     ...(rincian.ongkir ? [`Ongkir: ${formatRupiah(rincian.ongkir)}`] : []),
     ...(rincian.pajak ? [`PPN: ${formatRupiah(rincian.pajak)}`] : []),
@@ -77,6 +79,15 @@ export function nomorWhatsApp(nomor: string): string {
   if (angka.startsWith("0")) return `62${angka.slice(1)}`;
   if (angka.startsWith("8")) return `62${angka}`;
   return angka;
+}
+
+/** Bandingkan dua nomor tanpa peduli format 08, 62, spasi, atau tanda hubung. */
+export function nomorSama(a: string, b: string): boolean {
+  const x = a.replace(/\D/g, "");
+  const y = b.replace(/\D/g, "");
+  if (x.length < 8 || y.length < 8) return false;
+  const n = Math.min(x.length, y.length, 10);
+  return x.slice(-n) === y.slice(-n);
 }
 
 /** Membuat tautan wa.me dari nomor lokal maupun internasional. */

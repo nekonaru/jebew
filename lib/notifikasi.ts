@@ -35,11 +35,11 @@ export async function kirimWhatsApp(tujuan: string, pesan: string): Promise<Hasi
 
 /** Pesan status pesanan untuk pelanggan. */
 export function pesanStatus(kode: string, kodeLacak: string, status: string, waktuAmbil: string): string {
-  const teks = status === "siap"
-    ? "sudah siap diambil"
-    : status === "diproses"
-      ? "sedang kami siapkan"
-      : "sedang kami terima";
+  const teks = status === "siap" ? "sudah siap diambil"
+    : status === "diproses" ? "sedang kami siapkan"
+      : status === "selesai" ? "sudah selesai"
+        : status === "batal" ? "dibatalkan"
+          : "sedang kami terima";
   return `Halo, pesanan ${kode} ${teks}. Waktu ambil ${waktuAmbil} WIB. Kode lacak ${kodeLacak}. Terima kasih.`;
 }
 

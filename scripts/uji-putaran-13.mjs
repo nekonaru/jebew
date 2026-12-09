@@ -69,7 +69,7 @@ if (hasilPo.kode_lacak) {
   }));
   catat("ulasan dengan foto diterima", ulasan.status === 200, String(ulasan.status));
   const survei = await api("/api/survei", json({
-    kode_lacak: hasilPo.kode_lacak, nilai: 5, komentar: "Mudah",
+    kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890", nilai: 5, komentar: "Mudah",
   }));
   catat("survei diterima", survei.status === 200, String(survei.status));
 }

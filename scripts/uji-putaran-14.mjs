@@ -18,13 +18,23 @@ const masuk = await api("/api/auth", json({ email: "pemilik@jebew.test", kata_sa
 const cp = masuk.cookie?.split(";")[0] ?? "";
 const H = { Cookie: cp };
 
-const privasi = await api("/api/privasi?whatsapp=081234567890");
-catat("ekspor data pelanggan", privasi.status === 200 && Array.isArray(JSON.parse(privasi.teks).preorder), String(privasi.status));
-const hapus = await api("/api/privasi?konfirmasi=HAPUS", {
-  method: "DELETE", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ whatsapp: "081299999999" }),
-});
-catat("anonimisasi data", hapus.status === 200, String(hapus.status));
+// Privasi hanya membuka data bila kode lacak dan WhatsApp cocok.
+const preorderAdmin = JSON.parse((await api("/api/preorder?status=semua", { headers: H })).teks).preorder ?? [];
+const contohPo = preorderAdmin[0];
+if (contohPo) {
+  const salah = await api(`/api/privasi?kode_lacak=${contohPo.kode_lacak}&whatsapp=081200000000`);
+  catat("privasi menolak nomor salah", salah.status === 403, String(salah.status));
+  const privasi = await api(`/api/privasi?kode_lacak=${contohPo.kode_lacak}&whatsapp=${encodeURIComponent(contohPo.whatsapp)}`);
+  catat("ekspor data pelanggan", privasi.status === 200
+    && Array.isArray(JSON.parse(privasi.teks).preorder), String(privasi.status));
+  const hapus = await api(`/api/privasi?konfirmasi=HAPUS&kode_lacak=${contohPo.kode_lacak}&whatsapp=${encodeURIComponent(contohPo.whatsapp)}`, {
+    method: "DELETE", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kode_lacak: contohPo.kode_lacak, whatsapp: contohPo.whatsapp }),
+  });
+  catat("anonimisasi data", hapus.status === 200, String(hapus.status));
+} else {
+  catat("privasi butuh preorder contoh", false, "tidak ada preorder");
+}
 
 const bahan = JSON.parse((await api("/api/bahan", { headers: H })).teks).bahan?.[0];
 if (bahan) {
@@ -64,7 +74,9 @@ catat("cron kedaluwarsa terlindungi", kedaluwarsa.status === 403, String(kedaluw
 const webhook = await api("/api/webhook/whatsapp", json({
   entry: [{ changes: [{ value: { messages: [{ text: { body: "A1B2C3D4" }, from: "081234567890" }] } }] }],
 }));
-catat("webhook membalas kode", webhook.status === 200 && JSON.parse(webhook.teks).dijawab === true, String(webhook.status));
+// Tanpa rahasia webhook, server harus gagal tertutup (503). Bila rahasia diatur, tanda tangan salah ditolak 403.
+catat("webhook gagal tertutup tanpa tanda tangan",
+  webhook.status === 503 || webhook.status === 403, String(webhook.status));
 
 console.log(hasil.join("\n"));
 console.log(`\nTOTAL: ${hasil.length}, GAGAL: ${hasil.filter((x) => x.startsWith("??")).length}`);

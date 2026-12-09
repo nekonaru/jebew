@@ -22,7 +22,7 @@ function galatSimpan(kesalahan: unknown): NextResponse {
 
 export async function GET(req: Request) {
   try {
-    const { penolakan } = await aman(req, "masuk");
+    const { penolakan } = await aman(req, "kasir");
     if (penolakan) return penolakan;
     return NextResponse.json({
       kategori: await query("SELECT id, nama FROM kategori_pengeluaran ORDER BY nama"),

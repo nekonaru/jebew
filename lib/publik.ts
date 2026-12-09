@@ -1,6 +1,8 @@
 import { statusPreorder, statusToko, type JadwalHari } from "./jadwal.ts";
-import { ambilPengaturan } from "./final/pengaturan.ts";
+import { ambilPengaturan, ambilSlotWaktu } from "./final/pengaturan.ts";
+import { ambilMenuPublik } from "./final/menu.ts";
 import { ambilHariLibur, ambilJadwalHarian } from "./final/tambahan.ts";
+import { query } from "./database.ts";
 
 /** Ubah baris database menjadi jadwal yang dipakai mesin status. */
 export function jadwalDariBaris(baris: Record<string, unknown>[]): JadwalHari[] {
@@ -13,16 +15,50 @@ export function jadwalDariBaris(baris: Record<string, unknown>[]): JadwalHari[] 
   }));
 }
 
-/** Ambil data publik lengkap langsung dari database, tanpa cache pengaturan. */
-export async function dataPengunjungSegar() {
-  const [pengaturan, jadwal, libur] = await Promise.all([
+/** Satu konteks pengaturan, jadwal, dan libur untuk semua permintaan publik. */
+export async function konteksPublikSegar() {
+  const [pengaturan, jadwalBaris, liburBaris] = await Promise.all([
     ambilPengaturan(), ambilJadwalHarian(), ambilHariLibur(),
   ]);
-  return dataPengunjung(
-    pengaturan,
-    jadwalDariBaris(jadwal as Record<string, unknown>[]),
-    libur.map((l) => String(l.tanggal).slice(0, 10)),
-  );
+  const jadwal = jadwalDariBaris(jadwalBaris as Record<string, unknown>[]);
+  const libur = liburBaris.map((l) => String(l.tanggal).slice(0, 10));
+  return { pengaturan, jadwal, libur, data: dataPengunjung(pengaturan, jadwal, libur) };
+}
+
+/** Kompatibilitas untuk pemanggil lama yang hanya butuh data pengunjung. */
+export async function dataPengunjungSegar() {
+  return (await konteksPublikSegar()).data;
+}
+
+/** Semua data yang dibutuhkan beranda dalam satu pengambilan. */
+export async function dataBerandaLengkap() {
+  const [konteks, menu, slot, lokasi, zona, ulasan] = await Promise.all([
+    konteksPublikSegar(),
+    ambilMenuPublik(),
+    ambilSlotWaktu(),
+    query<{ id: number; nama: string; alamat: string }>(
+      "SELECT id, nama, alamat FROM lokasi WHERE aktif = TRUE ORDER BY nama",
+    ),
+    query<{ id: number; nama: string; tarif: number }>(
+      "SELECT id, nama, tarif FROM zona_kirim WHERE aktif = TRUE ORDER BY tarif, nama",
+    ),
+    query<{ rating: number; komentar: string; foto: string; dibuat_pada: string }>(
+      "SELECT rating, komentar, foto, dibuat_pada FROM ulasan WHERE status = 'diterima' ORDER BY dibuat_pada DESC LIMIT 6",
+    ),
+  ]);
+  return {
+    menu,
+    pengaturan: konteks.data,
+    slot,
+    jadwal: konteks.jadwal,
+    libur: konteks.libur,
+    lokasi,
+    zona,
+    ulasan,
+    diperbarui: new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false,
+    }).format(new Date()),
+  };
 }
 
 /** Daftar putih pengaturan yang boleh dikirim ke pengunjung website. */

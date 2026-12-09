@@ -13,7 +13,7 @@ export default async function HalamanArtikel() {
     "SELECT id, judul, dibuat_pada FROM artikel WHERE aktif = TRUE ORDER BY dibuat_pada DESC LIMIT 20",
   );
   return (
-    <main id="konten-utama" className="mx-auto max-w-3xl px-4 py-12">
+    <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-3xl px-4 py-12">
       <Link href="/" className="text-sm font-semibold text-utama hover:underline">Kembali ke menu</Link>
       <h1 className="mt-5 font-judul text-3xl font-semibold">Artikel dan resep</h1>
       <ul className="mt-6 space-y-3">

@@ -106,7 +106,7 @@ export function Dialog({
         <h2 id={`dlg-${judul.replace(/\s+/g, "-").toLowerCase()}`} className="text-lg font-semibold">{judul}</h2>
         <Tombol jenis="kosong" onClick={padaTutup} kelas="px-2">Tutup</Tombol>
       </div>
-      <div className="max-h-[75vh] overflow-y-auto px-5 py-5">{children}</div>
+      <div className="max-h-[75vh] overflow-y-auto px-5 py-5">{terbuka ? children : null}</div>
     </dialog>
   );
 }

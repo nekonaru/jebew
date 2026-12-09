@@ -5,6 +5,7 @@ import { formatRupiah } from "@/lib/format.ts";
 import { nomorWhatsApp } from "@/lib/wa.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
+import { usePeran } from "./Panel.tsx";
 
 type Preorder = {
   id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
@@ -16,6 +17,7 @@ type Preorder = {
 const STATUS = ["semua", "baru", "diproses", "siap", "selesai", "batal"] as const;
 
 export default function HalamanPreorder() {
+  const peran = usePeran();
   const [daftar, setDaftar] = useState<Preorder[]>([]);
   const [filter, setFilter] = useState<string>("semua");
   const [cari, setCari] = useState("");
@@ -172,7 +174,9 @@ export default function HalamanPreorder() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {p.status === "baru" && <Tombol onClick={() => void ubah(p.id, "diproses")} jenis="sekunder" kelas="min-h-[38px] px-3 text-xs">Proses</Tombol>}
                   {p.status === "diproses" && <Tombol onClick={() => void ubah(p.id, "siap")} jenis="sukses" kelas="min-h-[38px] px-3 text-xs">Tandai siap</Tombol>}
-                  <Tombol onClick={() => void ubah(p.id, "selesai")} jenis="sukses" kelas="min-h-[38px] px-3 text-xs">Selesaikan</Tombol>
+                  {peran !== "dapur" && (
+                    <Tombol onClick={() => void ubah(p.id, "selesai")} jenis="sukses" kelas="min-h-[38px] px-3 text-xs">Selesaikan</Tombol>
+                  )}
                   {p.status !== "siap" && (
                     <Tombol onClick={() => void ubah(p.id, "batal")} jenis="hapus" kelas="min-h-[38px] px-3 text-xs">Batalkan</Tombol>
                   )}

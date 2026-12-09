@@ -10,7 +10,7 @@ export default async function HalamanMeja({ params }: { params: Promise<{ nomor:
   const { nomor } = await params;
   const meja = decodeURIComponent(nomor).slice(0, 20);
   return (
-    <main id="konten-utama" className="mx-auto max-w-md px-4 py-16 text-center">
+    <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-md px-4 py-16 text-center">
       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-utama">Warung Kak Ikaa</p>
       <h1 className="mt-3 font-judul text-3xl font-semibold">Meja {meja}</h1>
       <p className="mt-2 text-sm text-tinta-lemah">Pilih menu, lalu nomor meja akan terisi otomatis saat pengisian data.</p>

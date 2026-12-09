@@ -34,7 +34,9 @@ export default function LayarDapur() {
   }, []);
   useEffect(() => {
     void muat();
-    const t = setInterval(() => void muat(), 10000);
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") void muat();
+    }, 10000);
     const j = setInterval(() => setSekarang(Date.now()), 15000);
     return () => { clearInterval(t); clearInterval(j); };
   }, [muat]);

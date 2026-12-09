@@ -1,5 +1,40 @@
 # Riwayat Perubahan
 
+## final-v8.1.0
+
+Audit mendalam dan penguatan integrasi fitur yang sudah ada.
+
+### Perbaikan keamanan
+
+- **Data pelanggan terlindungi.** Ekspor dan anonimisasi data hanya berjalan bila kode lacak dan nomor WhatsApp cocok.
+- **Bukti bayar dan survei terikat pemilik.** Keduanya kini memerlukan kode lacak dan nomor WhatsApp yang sama.
+- **2FA dibatasi laju.** Verifikasi kode saat masuk, pengaktifan, dan penonaktifan punya batas percobaan.
+- **Webhook gagal tertutup.** Tanpa `WHATSAPP_WEBHOOK_SECRET`, webhook menolak semua permintaan. Ada batas ukuran body dan pembatasan laju.
+- **Peran dapur dibatasi.** Dapur tidak bisa lagi membuat penjualan kasir, membaca riwayat keuangan, menyelesaikan pesanan, atau memakai endpoint pemilik. Dapur tetap bisa melihat preorder, notifikasi, dan membatalkan pesanan lewat waktu.
+- **Log dibersihkan.** Pesan galat yang dicatat kini menyamarkan email dan kunci sensitif.
+
+### Perbaikan logika
+
+- **Total pesanan konsisten.** Saat preorder diselesaikan, total penjualan memperhitungkan diskon, ongkir, dan pajak yang tersimpan. Daftar dan halaman lacak menampilkan total yang sama.
+- **Pesan WhatsApp lebih lengkap.** Diskon tampil sebagai baris terpisah, dan status batal atau selesai memakai teks yang benar.
+- **Notifikasi berstatus benar.** Notifikasi ditandai terkirim atau gagal setelah pengiriman, tidak menggantung selamanya.
+- **Promo mengikuti WIB.** Tanggal promo tidak lagi memakai tanggal UTC.
+- **Bonus undangan sekali.** Poin undangan hanya diberikan saat hubungan undangan pertama kali tercatat.
+- **Tanggal libur ditolak.** Preorder ke tanggal libur atau hari preorder nonaktif sekarang ditolak server.
+
+### Performa dan integrasi
+
+- **Satu payload beranda.** Beranda, dashboard, dan checkout memakai satu konteks data. Beranda tidak lagi mengunduh ulang data yang sudah dikirim server.
+- **Tanpa fetch berulang saat mount.** Slot, jadwal, lokasi, zona, dan ulasan didapat dari data awal, bukan enam permintaan terpisah.
+- **Dialog lebih ringan.** Isi dialog hanya dirender saat dibuka.
+- **Polling hemat.** Penyegaran berhenti saat tab tidak terlihat dan langsung diperbarui saat tab kembali.
+- **Indeks database ditambahkan** untuk preorder, notifikasi, audit, dan pengeluaran.
+- **Endpoint publik tidak memuat sesi** yang tidak dibutuhkan.
+
+### Aksesibilitas
+
+- Fokus validasi, pesan galat berperan alert, tautan lompat ke konten, ukuran sentuh tombol hapus, kontras tombol nonaktif, dan label tanggal kalender dalam Bahasa Indonesia.
+
 ## final-v8.0.0
 
 Alur pemesanan lebih jelas tanpa stepper, dengan waktu yang hanya tersedia saat pre-order buka.

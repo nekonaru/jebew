@@ -22,14 +22,14 @@ export default async function HalamanArtikelDetail({ params }: Props) {
   );
   if (!artikel) {
     return (
-      <main id="konten-utama" className="mx-auto max-w-2xl px-4 py-16 text-center">
+      <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="font-judul text-2xl font-semibold">Artikel tidak ditemukan</h1>
         <Link href="/artikel" className="mt-4 inline-block font-semibold text-utama hover:underline">Kembali ke artikel</Link>
       </main>
     );
   }
   return (
-    <main id="konten-utama" className="mx-auto max-w-2xl px-4 py-12">
+    <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12">
       <Link href="/artikel" className="text-sm font-semibold text-utama hover:underline">Kembali ke artikel</Link>
       <p className="mt-6 text-xs text-tinta-lemah">{String(artikel.dibuat_pada).slice(0, 10)}</p>
       <h1 className="mt-2 font-judul text-3xl font-semibold">{artikel.judul}</h1>

@@ -23,14 +23,14 @@ export default async function HalamanMenuDetail({ params }: Props) {
   const menu = (await ambilMenuPublik()).find((m) => m.id === Number(id));
   if (!menu) {
     return (
-      <main id="konten-utama" className="mx-auto max-w-2xl px-4 py-16 text-center">
+      <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h1 className="font-judul text-2xl font-semibold">Menu tidak ditemukan</h1>
         <Link href="/" className="mt-4 inline-block font-semibold text-utama hover:underline">Kembali ke menu</Link>
       </main>
     );
   }
   return (
-    <main id="konten-utama" className="mx-auto max-w-2xl px-4 py-12">
+    <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12">
       <Link href="/" className="text-sm font-semibold text-utama hover:underline">Kembali ke menu</Link>
       <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.2em] text-utama">{menu.kategori}</p>
       <h1 className="mt-2 font-judul text-3xl font-semibold">{menu.nama}</h1>

@@ -9,7 +9,7 @@ import { ambilBahanTransaksi, ambilMenu } from "./menu.ts";
 import { catatAudit } from "../audit.ts";
 import { escapeLike, jamMenitWIB, tanggalHariIni } from "../format.ts";
 import {
-  catatRiwayatStatus, catatNotifikasi, tambahPoin, validasiPromo,
+  catatRiwayatStatus, catatNotifikasi, tandaiNotifikasi, tambahPoin, validasiPromo,
   ambilPoin, ambilRiwayatStatus, estimasiSiapMenit,
 } from "./tambahan.ts";
 import { kirimWhatsApp, pesanStatus } from "../notifikasi.ts";
@@ -352,8 +352,10 @@ export async function ambilPreorder(filter: FilterPreorder = {}) {
   const where = syarat.length > 0 ? `WHERE ${syarat.join(" AND ")}` : "";
   const daftar = await query<{
     id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
-    waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null; dibuat_pada: string;
-  }>(`SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, catatan, status, penjualan_id, dibuat_pada
+    waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null;
+    dibuat_pada: string; diskon: number; ongkir: number; pajak: number;
+  }>(`SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, catatan, status,
+        penjualan_id, dibuat_pada, diskon, ongkir, pajak
       FROM preorder ${where} ORDER BY id DESC LIMIT $${nilai.length + 1}`,
       [...nilai, Math.min(Math.max(1, filter.batas ?? 500), 501)]);
   const ids = daftar.map((p) => p.id);
@@ -373,16 +375,22 @@ export async function ambilPreorder(filter: FilterPreorder = {}) {
   }
   return daftar.map((p) => {
     const items = peta.get(p.id) ?? [];
-    return { ...p, items, total: items.reduce((n, i) => n + i.subtotal, 0) };
+    const subtotal = items.reduce((n, i) => n + i.subtotal, 0);
+    return {
+      ...p, items, subtotal,
+      total: subtotal - Number(p.diskon) + Number(p.ongkir) + Number(p.pajak),
+    };
   });
 }
 
 export async function lacakPreorder(kode: string) {
   const hasil = await querySatu<{
-    kode: string; kode_lacak: string; nama_pelanggan: string; waktu_ambil: string;
-    status: string; dibuat_pada: string;
+    id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
+    waktu_ambil: string; status: string; dibuat_pada: string;
+    diskon: number; ongkir: number; pajak: number;
   }>(
-    `SELECT kode, kode_lacak, nama_pelanggan, waktu_ambil, status, dibuat_pada
+    `SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, status, dibuat_pada,
+            diskon, ongkir, pajak
      FROM preorder WHERE kode_lacak = $1`,
     [kode.trim().toUpperCase()],
   );
@@ -390,20 +398,23 @@ export async function lacakPreorder(kode: string) {
   const kunci = kode.trim().toUpperCase();
   const [items, antrean, riwayat, estimasi] = await Promise.all([
     query<{ menu_id: number; varian_id: number | null; nama_menu: string; nama_varian: string; jumlah: number; subtotal: number }>(
-      "SELECT menu_id, varian_id, nama_menu, nama_varian, jumlah, subtotal FROM item_preorder WHERE preorder_id = (SELECT id FROM preorder WHERE kode_lacak = $1)",
-      [kunci],
+      "SELECT menu_id, varian_id, nama_menu, nama_varian, jumlah, subtotal FROM item_preorder WHERE preorder_id = $1",
+      [hasil.id],
     ),
     querySatu<{ jumlah: number }>(
-      `SELECT COUNT(*)::int AS jumlah FROM preorder
-       WHERE status IN ('baru', 'diproses', 'siap')
-         AND id < (SELECT id FROM preorder WHERE kode_lacak = $1)`,
-      [kunci],
+      `SELECT COUNT(*)::int AS jumlah
+       FROM preorder p, preorder ini
+       WHERE ini.id = $1 AND p.status IN ('baru', 'diproses', 'siap')
+         AND p.id < ini.id AND LEFT(p.waktu_ambil, 10) = LEFT(ini.waktu_ambil, 10)`,
+      [hasil.id],
     ),
     ambilRiwayatStatus(kunci),
     estimasiSiapMenit(),
   ]);
+  const subtotal = items.reduce((n, i) => n + i.subtotal, 0);
+  const total = subtotal - Number(hasil.diskon) + Number(hasil.ongkir) + Number(hasil.pajak);
   return {
-    ...hasil, items, total: items.reduce((n, i) => n + i.subtotal, 0),
+    ...hasil, items, subtotal, total,
     antrean: Number(antrean?.jumlah ?? 0), riwayat, estimasi_menit: estimasi,
   };
 }
@@ -415,8 +426,10 @@ export async function selesaikanPreorder(
     const preorder = await querySatu<{
       id: number; status: string; catatan: string; penjualan_id: number | null;
       kode: string; kode_lacak: string; whatsapp: string; waktu_ambil: string; kode_undangan: string;
+      diskon: number; ongkir: number; pajak: number;
     }>(
-      `SELECT id, status, catatan, penjualan_id, kode, kode_lacak, whatsapp, waktu_ambil, kode_undangan
+      `SELECT id, status, catatan, penjualan_id, kode, kode_lacak, whatsapp, waktu_ambil,
+              kode_undangan, diskon, ongkir, pajak
        FROM preorder WHERE id = $1 FOR UPDATE`, [id],
     );
     if (!preorder) throw new GalatBisnis("Preorder tidak ditemukan");
@@ -444,15 +457,19 @@ export async function selesaikanPreorder(
       menu_id: s.menu_id, varian_id: s.varian_id && varianIds.has(s.varian_id) ? s.varian_id : null, jumlah: s.jumlah,
     }));
     const { resepDipakai } = await siapkanBarang(mangsa, true);
-    const total = snapshot.reduce((n, b) => n + b.subtotal, 0);
+    const subtotal = snapshot.reduce((n, b) => n + b.subtotal, 0);
+    const diskon = Math.min(subtotal, Number(preorder.diskon ?? 0));
+    const ongkir = Number(preorder.ongkir ?? 0);
+    const pajak = Number(preorder.pajak ?? 0);
+    const total = subtotal - diskon + ongkir + pajak;
     const nomor = await nomorPenjualan();
     const hppTerkunci = await potongStok(resepDipakai, nomor, pengguna);
     snapshot.forEach((b, i) => { b.hpp = hppTerkunci[i] ?? b.hpp; });
 
     const baris = await querySatu<{ id: number }>(
       `INSERT INTO penjualan (nomor, total, diskon, metode, catatan, sumber, kasir_id, preorder_id)
-       VALUES ($1,$2,0,$3,$4,'preorder',$5,$6) RETURNING id`,
-      [nomor, total, metode, preorder.catatan, pengguna?.id ?? null, id],
+       VALUES ($1,$2,$3,$4,$5,'preorder',$6,$7) RETURNING id`,
+      [nomor, total, diskon, metode, preorder.catatan, pengguna?.id ?? null, id],
     );
     for (const item of snapshot) {
       await jalankan(
@@ -499,8 +516,11 @@ export async function ubahStatusPreorder(
     await catatAudit(pengguna, "ubah", "preorder", `${id} menjadi ${status}`);
 
     const pesan = pesanStatus(ada.kode, ada.kode_lacak, status, ada.waktu_ambil);
-    await catatNotifikasi(id, ada.whatsapp, pesan);
-    return { pesan, whatsapp: ada.whatsapp };
+    const notifikasiId = await catatNotifikasi(id, ada.whatsapp, pesan);
+    return { pesan, whatsapp: ada.whatsapp, notifikasiId };
   });
-  if (status === "siap") await kirimWhatsApp(hasilKirim.whatsapp, hasilKirim.pesan);
+  const kirim = await kirimWhatsApp(hasilKirim.whatsapp, hasilKirim.pesan);
+  if (hasilKirim.notifikasiId) {
+    await tandaiNotifikasi(hasilKirim.notifikasiId, kirim.terkirim ? "terkirim" : "gagal");
+  }
 }

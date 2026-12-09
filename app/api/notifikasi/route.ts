@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   try {
-    const { penolakan } = await aman(req, "pemilik");
+    const { penolakan } = await aman(req, "masuk");
     if (penolakan) return penolakan;
     const batas = Number(new URL(req.url).searchParams.get("batas") ?? 100);
     return NextResponse.json({ notifikasi: await ambilNotifikasi(batas) });
