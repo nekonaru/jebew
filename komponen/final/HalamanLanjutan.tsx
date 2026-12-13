@@ -361,7 +361,7 @@ export default function HalamanLanjutan() {
                       <td className="px-2 py-2"><input type="time" value={String(toko?.jam_tutup ?? "21:00")} onChange={(e) => ubah("toko", "jam_tutup", e.target.value)} /></td>
                       <td className="px-2 py-2"><input type="time" value={String(po?.jam_buka ?? "10:00")} onChange={(e) => ubah("preorder", "jam_buka", e.target.value)} /></td>
                       <td className="px-2 py-2"><input type="time" value={String(po?.jam_tutup ?? "21:00")} onChange={(e) => ubah("preorder", "jam_tutup", e.target.value)} /></td>
-                      <td className="px-2 py-2"><input type="checkbox" checked={Boolean(toko?.aktif ?? true)} onChange={(e) => { ubah("toko", "aktif", e.target.checked); ubah("preorder", "aktif", e.target.checked); }} /></td>
+                      <td className="px-2 py-2"><input type="checkbox" className="centang-kecil" checked={Boolean(toko?.aktif ?? true)} onChange={(e) => { ubah("toko", "aktif", e.target.checked); ubah("preorder", "aktif", e.target.checked); }} /></td>
                     </tr>
                   );
                 })}
@@ -977,7 +977,7 @@ export default function HalamanLanjutan() {
             <div><label htmlFor="pr-jam-mulai">Jam mulai</label><input id="pr-jam-mulai" type="time" value={formPromo.jam_mulai} onChange={(e) => setFormPromo({ ...formPromo, jam_mulai: e.target.value })} /></div>
             <div><label htmlFor="pr-jam-selesai">Jam selesai</label><input id="pr-jam-selesai" type="time" value={formPromo.jam_selesai} onChange={(e) => setFormPromo({ ...formPromo, jam_selesai: e.target.value })} /></div>
           </div>
-          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={formPromo.aktif} onChange={(e) => setFormPromo({ ...formPromo, aktif: e.target.checked })} /> Aktif</label>
+          <label className="flex items-center gap-2 text-xs"><input type="checkbox" className="centang-kecil" checked={formPromo.aktif} onChange={(e) => setFormPromo({ ...formPromo, aktif: e.target.checked })} /> Aktif</label>
           <Tombol tipe="submit" kelas="w-full">Simpan promo</Tombol>
         </form>
       </Dialog>

@@ -174,6 +174,12 @@ export default function HalamanRingkasan() {
             </div>
             <Badge>{langkahPanduan.length} dari 4</Badge>
           </div>
+          <div role="progressbar" aria-valuenow={langkahPanduan.length} aria-valuemin={0} aria-valuemax={4}
+            aria-label="Progres panduan awal"
+            className="mt-3 h-1.5 overflow-hidden rounded-full bg-latar">
+            <div className="h-full rounded-full bg-utama transition-all duration-300"
+              style={{ width: `${(langkahPanduan.length / 4) * 100}%` }} />
+          </div>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">
             {[
               { teks: "Isi identitas dan jam usaha", href: "/admin/pengaturan" },
@@ -181,11 +187,17 @@ export default function HalamanRingkasan() {
               { teks: "Coba satu transaksi kasir", href: "/admin/kasir" },
               { teks: "Buka papan dapur dan cek pre-order", href: "/admin/dapur" },
             ].map((langkah, i) => (
-              <li key={langkah.teks} className="flex items-center gap-2 rounded-xl border border-garis px-3 py-2.5 text-sm">
-                <input type="checkbox" id={`panduan-${i}`} checked={langkahPanduan.includes(i)}
-                  onChange={() => centangPanduan(i)} />
-                <label htmlFor={`panduan-${i}`} className="mb-0 flex-1 normal-case tracking-normal text-tinta">{langkah.teks}</label>
-                <Link href={langkah.href} className="text-xs font-semibold text-utama hover:underline">Buka</Link>
+              <li key={langkah.teks} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                langkahPanduan.includes(i) ? "border-sukses/30 bg-sukses-terang/40" : "border-garis"
+              }`}>
+                <input type="checkbox" id={`panduan-${i}`} className="centang-kecil"
+                  checked={langkahPanduan.includes(i)} onChange={() => centangPanduan(i)} />
+                <label htmlFor={`panduan-${i}`}
+                  className={`mb-0 flex-1 normal-case tracking-normal text-sm ${
+                    langkahPanduan.includes(i) ? "text-tinta-lemah line-through" : "text-tinta"
+                  }`}>{langkah.teks}</label>
+                <Link href={langkah.href}
+                  className="shrink-0 rounded-lg border border-garis bg-white px-2.5 py-1 text-[11px] font-semibold text-utama transition hover:bg-latar">Buka</Link>
               </li>
             ))}
           </ul>
@@ -220,10 +232,15 @@ export default function HalamanRingkasan() {
               "Hitung kas fisik saat tutup",
               "Simpan laporan harian",
             ].map((tugas, i) => (
-              <li key={tugas} className="flex items-center gap-2 rounded-xl border border-garis px-3 py-2 text-sm">
-                <input type="checkbox" id={`checklist-${i}`} checked={checklist.includes(i)}
-                  onChange={() => centangChecklist(i)} />
-                <label htmlFor={`checklist-${i}`} className="mb-0 normal-case tracking-normal text-tinta">{tugas}</label>
+              <li key={tugas} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-sm ${
+                checklist.includes(i) ? "border-sukses/30 bg-sukses-terang/40" : "border-garis"
+              }`}>
+                <input type="checkbox" id={`checklist-${i}`} className="centang-kecil"
+                  checked={checklist.includes(i)} onChange={() => centangChecklist(i)} />
+                <label htmlFor={`checklist-${i}`}
+                  className={`mb-0 flex-1 normal-case tracking-normal ${
+                    checklist.includes(i) ? "text-tinta-lemah line-through" : "text-tinta"
+                  }`}>{tugas}</label>
               </li>
             ))}
           </ul>

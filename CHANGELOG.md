@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.7.0
+
+Perapian tampilan panel setelah masukan pengguna.
+
+### Perbaikan
+
+- **Kotak centang kembali normal.** Centang di Mulai dengan Jebew, checklist harian, Pengaturan, dan Fitur lanjutan kini 18 px, tidak lagi melebar penuh karena aturan input global.
+- **Panduan awal lebih rapi.** Langkah yang selesai diberi latar hijau muda dan teks dicoret, tombol Buka menjadi chip kecil, dan ada bilah progres.
+- **Checklist harian lebih jelas.** Tugas selesai ditandai dan dicoret, dengan tata letak yang tidak berantakan di layar kecil.
+
 ## final-v8.6.0
 
 Perbaikan bug lanjutan dari audit menyeluruh.

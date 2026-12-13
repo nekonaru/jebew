@@ -289,25 +289,25 @@ export default function HalamanPengaturan() {
                 <div><label htmlFor="s-bundling-min">Minimum porsi bundling</label><input id="s-bundling-min" type="number" min={2} value={pengaturan.bundling_min ?? "3"} onChange={(e) => setPengaturan({ ...pengaturan, bundling_min: e.target.value })} /></div>
                 <div><label htmlFor="s-bundling-diskon">Diskon bundling persen</label><input id="s-bundling-diskon" type="number" min={0} max={100} value={pengaturan.bundling_diskon ?? "5"} onChange={(e) => setPengaturan({ ...pengaturan, bundling_diskon: e.target.value })} /></div>
                 <div><label className="flex items-center gap-2 text-xs text-tinta-lemah">
-                  <input type="checkbox" checked={pengaturan.jadwal_harian_aktif === "true"}
+                  <input type="checkbox" className="centang-kecil" checked={pengaturan.jadwal_harian_aktif === "true"}
                     onChange={(e) => setPengaturan({ ...pengaturan, jadwal_harian_aktif: e.target.checked ? "true" : "false" })} />
                   Gunakan jadwal per hari di Fitur lanjutan
                 </label></div>
                 <div><label className="flex items-center gap-2 text-xs text-tinta-lemah">
-                  <input type="checkbox" checked={pengaturan.lokasi_aktif === "true"}
+                  <input type="checkbox" className="centang-kecil" checked={pengaturan.lokasi_aktif === "true"}
                     onChange={(e) => setPengaturan({ ...pengaturan, lokasi_aktif: e.target.checked ? "true" : "false" })} />
                   Wajib pilih lokasi ambil
                 </label></div>
                 <div><label htmlFor="s-ppn-persen">PPN persen</label><input id="s-ppn-persen" type="number" min={0} max={100} value={pengaturan.ppn_persen ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, ppn_persen: e.target.value })} /></div>
                 <div><label className="flex items-center gap-2 text-xs text-tinta-lemah">
-                  <input type="checkbox" checked={pengaturan.ppn_aktif === "true"}
+                  <input type="checkbox" className="centang-kecil" checked={pengaturan.ppn_aktif === "true"}
                     onChange={(e) => setPengaturan({ ...pengaturan, ppn_aktif: e.target.checked ? "true" : "false" })} />
                   Aktifkan PPN pada pesanan
                 </label></div>
                 <div className="sm:col-span-2"><label htmlFor="s-qris-teks">Informasi QRIS atau rekening</label><input id="s-qris-teks" maxLength={300} value={pengaturan.qris_teks ?? ""} onChange={(e) => setPengaturan({ ...pengaturan, qris_teks: e.target.value })} /></div>
                 <div className="sm:col-span-2"><label htmlFor="s-qris-gambar">URL gambar QRIS</label><input id="s-qris-gambar" maxLength={500} value={pengaturan.qris_gambar ?? ""} onChange={(e) => setPengaturan({ ...pengaturan, qris_gambar: e.target.value })} placeholder="https://... atau /assets/qris.png" /></div>
                 <div className="sm:col-span-2"><label className="flex items-center gap-2 text-xs text-tinta-lemah">
-                  <input type="checkbox" checked={pengaturan.bundling_aktif === "true"}
+                  <input type="checkbox" className="centang-kecil" checked={pengaturan.bundling_aktif === "true"}
                     onChange={(e) => setPengaturan({ ...pengaturan, bundling_aktif: e.target.checked ? "true" : "false" })} />
                   Aktifkan diskon bundling otomatis
                 </label></div>
@@ -317,7 +317,7 @@ export default function HalamanPengaturan() {
                 <div className="sm:col-span-2"><label htmlFor="s-banner-isi">Isi banner</label><input id="s-banner-isi" maxLength={300} value={pengaturan.banner_isi ?? ""} onChange={(e) => setPengaturan({ ...pengaturan, banner_isi: e.target.value })} /></div>
               </div>
               <label className="mt-3 flex items-center gap-2 text-xs text-tinta-lemah">
-                <input type="checkbox" checked={pengaturan.pemeliharaan === "true"}
+                <input type="checkbox" className="centang-kecil" checked={pengaturan.pemeliharaan === "true"}
                   onChange={(e) => setPengaturan({ ...pengaturan, pemeliharaan: e.target.checked ? "true" : "false" })} />
                 Mode pemeliharaan, sembunyikan website konsumen sementara
               </label>
@@ -463,7 +463,7 @@ export default function HalamanPengaturan() {
             <div className="flex flex-wrap gap-2">
               {HARI.map((nama, indeks) => (
                 <label key={nama} className="flex items-center gap-1.5 rounded-lg border border-garis px-2 py-1.5 text-xs">
-                  <input type="checkbox" checked={hariM.includes(indeks)}
+                  <input type="checkbox" className="centang-kecil" checked={hariM.includes(indeks)}
                     aria-label={`Hari ${nama}`}
                     onChange={() => setHariM((d) => d.includes(indeks) ? d.filter((h) => h !== indeks) : [...d, indeks])} />
                   {nama}
