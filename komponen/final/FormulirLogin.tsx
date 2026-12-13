@@ -59,12 +59,24 @@ export default function FormulirLogin() {
   }
 
   return (
-    <main id="konten-utama" tabIndex={-1} className="flex min-h-screen items-center justify-center bg-latar px-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/jebew-icon.svg" alt="" width={64} height={64} className="mx-auto" />
-          <h1 className="mt-4 text-2xl font-semibold">Selamat datang kembali</h1>
+    <main id="konten-utama" tabIndex={-1}
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-latar px-4 py-12">
+      <div aria-hidden="true"
+        className="pointer-events-none absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-aksen/10 blur-2xl" />
+      <div className="relative w-full max-w-md">
+        <div className="mb-7 text-center">
+          <span className="inline-flex rounded-full border border-garis bg-permukaan px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">
+            Panel Warung
+          </span>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/jebew-icon.svg" alt="" width={46} height={46} />
+            <div className="text-left">
+              <p className="font-judul text-lg font-bold uppercase leading-none tracking-[0.12em] text-tinta">Mie Jebew</p>
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-utama-gelap">Chili Oil & Wonton</p>
+            </div>
+          </div>
+          <h1 className="mt-5 font-judul text-2xl font-semibold">Selamat datang kembali</h1>
           <p className="mt-1 text-sm text-tinta-lemah">Masuk untuk mengelola Warung Kak Ikaa.</p>
         </div>
         {tantangan ? (
@@ -129,9 +141,11 @@ export default function FormulirLogin() {
           )}
         </form>
         )}
-        <p className="mt-6 text-center text-sm">
-          <a href="/" className="font-semibold text-utama hover:underline">Lihat website konsumen</a>
-        </p>
+        <nav aria-label="Tautan lain" className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+          <a href="/" className="font-semibold text-utama hover:underline">Website konsumen</a>
+          <a href="/lacak" className="text-tinta-lemah hover:text-utama hover:underline">Lacak pesanan</a>
+          <a href="/promo" className="text-tinta-lemah hover:text-utama hover:underline">Promo</a>
+        </nav>
       </div>
     </main>
   );

@@ -273,10 +273,11 @@ export default function HalamanLanjutan() {
     <div>
       <Judul anak="Fitur lanjutan" sub="Promo, ulasan, jadwal per hari, dan target usaha." />
       <Pesan teks={pesan} jenis={jenis} />
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Bagian fitur lanjutan"
+        className="mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
         {TAB.map((nama) => (
           <Tombol key={nama} onClick={() => setTab(nama)} jenis={tab === nama ? "utama" : "sekunder"}
-            kelas="min-h-[38px] px-3 text-xs">{nama}</Tombol>
+            ditekan={tab === nama} kelas="min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
         ))}
       </div>
 

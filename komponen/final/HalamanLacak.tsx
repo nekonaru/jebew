@@ -133,7 +133,7 @@ export default function HalamanLacak({
 
         <form onSubmit={(e) => void cari(e)} className="mt-6 flex gap-2">
           <label htmlFor="kode" className="visually-hidden">Kode lacak</label>
-          <input id="kode" value={kode} onChange={(e) => setKode(e.target.value)} placeholder="Contoh: A1B2C3D4" className="flex-1" />
+          <input id="kode" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={kode} onChange={(e) => setKode(e.target.value)} placeholder="Contoh: A1B2C3D4" className="flex-1" />
           <Tombol tipe="submit" nonaktif={loading || !kode.trim()}>{loading ? "Mencari..." : "Cari"}</Tombol>
         </form>
 

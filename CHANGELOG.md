@@ -1,5 +1,18 @@
 # Riwayat Perubahan
 
+## final-v8.11.0
+
+Penyempurnaan keadaan kosong dan navigasi konsumen.
+
+### Perbaikan
+
+- **Aksi kedua di hero.** Tombol Lacak pesanan tampil di samping Mulai pesan.
+- **Keadaan kosong pencarian menu.** Bila tidak ada menu yang cocok, muncul penjelasan dan tombol Tampilkan semua menu.
+- **Keranjang kosong memberi aksi.** Tombol Lihat menu menutup dialog dan menggulir ke daftar menu.
+- **Halaman masuk panel dirapikan** dengan badge, blok merek, latar dekoratif, dan tautan cepat. Kontras tagline diperbaiki.
+- **Tab Fitur lanjutan** menjadi satu baris yang bisa digeser.
+- **Input native di ponsel.** WhatsApp memakai keyboard telepon dan isi otomatis, kode promo dan kode lacak memakai huruf besar tanpa koreksi otomatis.
+
 ## final-v8.10.0
 
 Penyempurnaan menyeluruh tampilan konsumen dan panel.

@@ -98,12 +98,12 @@ export default function UlasanPelanggan({ ulasan }: { ulasan: Ulasan[] }) {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="ul-kode">Kode lacak</label>
-                <input id="ul-kode" required minLength={4} maxLength={20} value={kode}
+                <input id="ul-kode" autoCapitalize="characters" autoCorrect="off" spellCheck={false} required minLength={4} maxLength={20} value={kode}
                   onChange={(e) => setKode(e.target.value.toUpperCase())} placeholder="A1B2C3D4" />
               </div>
               <div>
                 <label htmlFor="ul-wa">Nomor WhatsApp</label>
-                <input id="ul-wa" inputMode="tel" required value={whatsapp}
+                <input id="ul-wa" inputMode="tel" autoComplete="tel" required value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)} placeholder="08..." />
               </div>
             </div>

@@ -744,11 +744,15 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               <p className="animasi-muncul mt-4 max-w-lg text-sm leading-relaxed text-tinta-lemah" style={{ animationDelay: "120ms" }}>
                 Klik menu yang kamu mau, lalu isi data di akhir. Status menu mengikuti sisa bahan di dapur.
               </p>
-              <div className="animasi-muncul mt-6" style={{ animationDelay: "180ms" }}>
+              <div className="animasi-muncul mt-6 flex flex-wrap gap-3" style={{ animationDelay: "180ms" }}>
                 <Tombol onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" })} kelas="gap-3 px-5">
                   Mulai pesan
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </Tombol>
+                <Link href="/lacak"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-garis bg-permukaan px-4 text-sm font-semibold text-tinta transition hover:bg-latar">
+                  Lacak pesanan
+                </Link>
               </div>
             </div>
             <div className="relative hidden overflow-hidden rounded-kartu bg-utama p-6 text-white md:block">
@@ -852,6 +856,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </div>
           </div>
 
+          {tersaring.length === 0 && (
+            <div className="mt-6 rounded-kartu border border-dashed border-garis bg-permukaan px-6 py-10 text-center">
+              <p className="font-judul text-base font-semibold">Tidak ada menu yang cocok</p>
+              <p className="mt-1 text-xs text-tinta-lemah">
+                Coba kata kunci lain atau tampilkan semua menu.
+              </p>
+              <Tombol jenis="sekunder" kelas="mt-4"
+                onClick={() => { setCari(""); setKategori("Semua"); }}>
+                Tampilkan semua menu
+              </Tombol>
+            </div>
+          )}
           <div className="daftar-panjang mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tersaring.map((m, indeks) => (
               <article key={m.id} className={`animasi-muncul group flex flex-col overflow-hidden rounded-kartu border border-t-2 border-garis bg-permukaan shadow-kartu transition-[transform,box-shadow] duration-[var(--gerak-standar)] ease-[var(--ease-halus)] hover:-translate-y-1 hover:shadow-angkat ${AKSESEN_KATEGORI[m.kategori]?.pinggir ?? "border-t-tinta-lemah"}`}
@@ -996,7 +1012,16 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
 
       <Dialog terbuka={dialogKeranjang} judul="Keranjang pesanan" padaTutup={() => setDialogKeranjang(false)}>
         {detailKeranjang.length === 0 ? (
-          <p className="py-8 text-center text-sm text-tinta-lemah">Keranjang masih kosong. Klik menu untuk menambah.</p>
+          <div className="py-8 text-center">
+            <p className="text-sm text-tinta-lemah">Keranjang masih kosong. Klik menu untuk menambah.</p>
+            <Tombol jenis="sekunder" kelas="mt-4"
+              onClick={() => {
+                setDialogKeranjang(false);
+                document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+              }}>
+              Lihat menu
+            </Tombol>
+          </div>
         ) : (
           <div className="space-y-4">
             <div className="space-y-3">
@@ -1057,14 +1082,14 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="p-nama">Nama kamu</label>
-              <input id="p-nama" required autoFocus value={nama} aria-invalid={Boolean(kesalahan.nama)}
+              <input id="p-nama" required autoFocus autoComplete="name" value={nama} aria-invalid={Boolean(kesalahan.nama)}
                 aria-describedby={kesalahan.nama ? "p-nama-galat" : undefined}
                 onChange={(e) => setNama(e.target.value)} />
               {kesalahan.nama && <p id="p-nama-galat" className="mt-1 text-xs text-bahaya">{kesalahan.nama}</p>}
             </div>
             <div>
               <label htmlFor="p-wa">Nomor WhatsApp</label>
-              <input id="p-wa" inputMode="tel" required value={whatsapp} aria-invalid={Boolean(kesalahan.whatsapp)}
+              <input id="p-wa" inputMode="tel" autoComplete="tel" required value={whatsapp} aria-invalid={Boolean(kesalahan.whatsapp)}
                 aria-describedby={kesalahan.whatsapp ? "p-wa-galat" : undefined}
                 onChange={(e) => setWhatsapp(e.target.value)} placeholder="08..." />
               {kesalahan.whatsapp && <p id="p-wa-galat" className="mt-1 text-xs text-bahaya">{kesalahan.whatsapp}</p>}
@@ -1171,7 +1196,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <fieldset className="rounded-xl border border-garis p-4">
             <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Promo dan poin, opsional</legend>
             <div className="flex gap-2">
-              <input id="p-promo" value={kodePromo} onChange={(e) => setKodePromo(e.target.value)} placeholder="Kode promo" aria-label="Kode promo" />
+              <input id="p-promo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={kodePromo} onChange={(e) => setKodePromo(e.target.value)} placeholder="Kode promo" aria-label="Kode promo" />
               <Tombol jenis="sekunder" kelas="min-h-[46px] px-3 text-xs" onClick={() => void cekPromo()}>Cek</Tombol>
             </div>
             <div className="mt-3">
@@ -1374,7 +1399,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
               <div className="min-w-[220px] flex-1">
                 <label htmlFor="lacak">Kode lacak</label>
-                <input id="lacak" value={kodeLacak} onChange={(e) => setKodeLacak(e.target.value)} placeholder="Contoh: A1B2C3D4" />
+                <input id="lacak" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={kodeLacak} onChange={(e) => setKodeLacak(e.target.value)} placeholder="Contoh: A1B2C3D4" />
               </div>
               <Link href={kodeLacak.trim() ? `/lacak?kode=${encodeURIComponent(kodeLacak.trim())}` : "#"}
                 aria-disabled={!kodeLacak.trim()}
