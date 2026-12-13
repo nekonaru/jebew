@@ -23,7 +23,9 @@ type Ringkasan = {
   bahanMenipis: { id: number; nama: string; satuan: string; stok: number; stok_minimum: number }[];
   terlaris: { nama: string; varian: string; jumlah: number; omzet: number }[];
 };
-type InfoStatus = { buka: boolean; label: string; keterangan: string };
+type InfoStatus = {
+  buka: boolean; label: string; keterangan: string; sumber?: string; dihitung_pada?: string;
+};
 type Publik = {
   pengaturan: {
     nama_usaha?: string;
@@ -139,7 +141,14 @@ export default function HalamanRingkasan() {
               <h2 className="text-lg font-semibold">Status operasional</h2>
               <p className="mt-1 text-xs text-tinta-lemah">Toko dan pre-order memakai jam yang berbeda. Perubahan langsung terlihat di website.</p>
             </div>
-            <Link href="/admin/pengaturan" className="text-xs font-semibold text-utama hover:underline">Atur jadwal</Link>
+            <div className="flex items-center gap-3">
+              {publik?.pengaturan.status_toko?.dihitung_pada && (
+                <span className="rounded-full bg-latar px-2.5 py-1 text-[11px] font-semibold text-tinta-lemah">
+                  Sekarang {String(publik.pengaturan.status_toko.dihitung_pada).slice(11, 16)} WIB
+                </span>
+              )}
+              <Link href="/admin/pengaturan" className="text-xs font-semibold text-utama hover:underline">Atur jadwal</Link>
+            </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {([["toko_aktif", "Toko", publik?.pengaturan.toko_aktif, publik?.pengaturan.status_toko, publik?.pengaturan.jam_buka, publik?.pengaturan.jam_tutup],

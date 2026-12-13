@@ -1,5 +1,17 @@
 # Riwayat Perubahan
 
+## final-v8.9.0
+
+Penyempurnaan navigasi dan tipografi.
+
+### Perbaikan
+
+- **Sidebar tidak ikut tergulir.** Di layar lebar, menu kiri tetap diam dan isi panel yang bergulir.
+- **Jam WIB saat ini** tampil di kartu status operasional, diambil dari waktu perhitungan server.
+- **Tipografi lebih rapi.** Judul memakai `text-wrap: balance` dan paragraf `pretty`, angka harga serta statistik memakai angka sejajar lebar.
+- **Ketukan lebih responsif di ponsel** dengan `touch-action: manipulation`.
+- **Tautan jangkar tidak tertutup header** berkat `scroll-padding-top`.
+
 ## final-v8.8.0
 
 Penyempurnaan tampilan ringkasan panel.

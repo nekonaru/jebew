@@ -95,7 +95,7 @@ export default function Panel({
   return (
     <KonteksPeran.Provider value={peran}>
       <div className="min-h-screen pb-16 lg:grid lg:grid-cols-[250px_1fr] lg:pb-0">
-        <aside className="border-b border-garis bg-permukaan lg:min-h-screen lg:border-b-0 lg:border-r">
+        <aside className="border-b border-garis bg-permukaan lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <div className="flex items-center gap-3 px-5 py-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/jebew-icon.svg" alt="" width={42} height={42} />

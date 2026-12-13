@@ -45,7 +45,12 @@
   --ruang-8: 32px;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Judul lengket tidak menutupi target tautan jangkar. */
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   @apply font-isi text-tinta antialiased;
@@ -61,7 +66,14 @@ body {
   color: var(--warna-tinta);
 }
 
-h1, h2, h3, h4 { @apply font-judul; }
+h1, h2, h3, h4 { @apply font-judul; text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
+
+/* Angka sejajar lebar untuk harga, statistik, dan tabel. */
+.angka, td, th, .font-judul { font-variant-numeric: tabular-nums; }
+
+/* Hapus jeda ketuk 300 ms di ponsel. */
+button, a, summary, label { touch-action: manipulation; }
 
 /* Fokus: satu cincin konsisten di semua kontrol interaktif. */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
