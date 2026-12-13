@@ -147,17 +147,28 @@ export default function HalamanRingkasan() {
             ).map(([kunci, label, aktif, status, mulai, selesai]) => {
               const diaktifkan = aktif !== "false";
               return (
-                <div key={kunci} className="rounded-xl border border-garis p-4">
+                <div key={kunci} className={`rounded-xl border p-4 ${diaktifkan ? "border-garis" : "border-bahaya/30 bg-red-50/40"}`}>
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold">{label}</p>
-                    <Badge warna={status?.buka ? "sukses" : "bahaya"}>{status?.label ?? "Memuat..."}</Badge>
+                    <Badge warna={status?.buka ? "sukses" : "bahaya"}>
+                      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${status?.buka ? "bg-sukses" : "bg-bahaya"}`} />
+                      {status?.label ?? "Memuat..."}
+                    </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-tinta-lemah">{mulai ?? "-"} - {selesai ?? "-"} WIB</p>
-                  <p className="mt-1 text-[11px] text-tinta-lemah">{status?.keterangan ?? ""}</p>
-                  <Tombol kelas="mt-3 min-h-[38px] w-full text-xs" nonaktif={statusSibuk}
-                    onClick={() => void ubahStatus(kunci, !diaktifkan)}>
-                    {diaktifkan ? `Tutup ${label.toLowerCase()}` : `Buka ${label.toLowerCase()}`}
-                  </Tombol>
+                  <p className="mt-2 text-xs text-tinta-lemah">
+                    Jam {mulai ?? "-"} sampai {selesai ?? "-"} WIB
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-tinta-lemah">{status?.keterangan ?? ""}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <Tombol jenis={diaktifkan ? "sekunder" : "utama"} kelas="min-h-[38px] px-3 text-xs"
+                      nonaktif={statusSibuk}
+                      onClick={() => void ubahStatus(kunci, !diaktifkan)}>
+                      {diaktifkan ? "Hentikan sementara" : "Aktifkan lagi"}
+                    </Tombol>
+                    <span className="text-[10px] text-tinta-lemah">
+                      {diaktifkan ? "Status tetap mengikuti jam." : "Sedang dihentikan paksa."}
+                    </span>
+                  </div>
                 </div>
               );
             })}

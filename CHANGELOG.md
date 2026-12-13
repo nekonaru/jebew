@@ -1,5 +1,16 @@
 # Riwayat Perubahan
 
+## final-v8.8.0
+
+Penyempurnaan tampilan ringkasan panel.
+
+### Perbaikan
+
+- **Tombol status operasional lebih jelas.** Label "Hentikan sementara" dan "Aktifkan lagi" membedakan penghentian paksa dari jadwal, dengan keterangan singkat dan gaya tombol sesuai kondisi.
+- **Kartu status menandai kondisi mati** dengan latar merah muda lembut.
+- **Panduan awal punya bilah progres** dan langkah selesai berwarna hijau dengan teks dicoret.
+- **Checklist harian** menandai tugas selesai dengan latar dan coretan.
+
 ## final-v8.7.0
 
 Perapian tampilan panel setelah masukan pengguna.
