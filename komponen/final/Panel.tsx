@@ -150,7 +150,7 @@ export default function Panel({
         </aside>
 
         <div className="min-w-0">
-          <header className="flex items-center justify-between gap-4 border-b border-garis bg-permukaan px-5 py-3">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-garis bg-permukaan/95 px-5 py-3 backdrop-blur">
             <div className="lg:hidden">
               <p className="font-judul text-sm font-bold uppercase tracking-[0.14em]">Mie Jebew</p>
             </div>

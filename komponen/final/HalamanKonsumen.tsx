@@ -1394,7 +1394,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 <p className="text-[10px] text-tinta-lemah">{data.pengaturan.nama_usaha ?? "Warung Kak Ikaa"}</p>
               </div>
             </div>
+            <nav aria-label="Tautan footer" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+              <Link href="/promo" className="text-tinta-lemah hover:text-utama">Promo</Link>
+              <Link href="/artikel" className="text-tinta-lemah hover:text-utama">Artikel</Link>
+              <Link href="/lacak" className="text-tinta-lemah hover:text-utama">Lacak pesanan</Link>
+              <Link href="/login" className="text-tinta-lemah hover:text-utama">Masuk admin</Link>
+            </nav>
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-tinta-lemah">Chili Oil & Wonton Ayam</p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-tinta-lemah">
+            <span>Buka {data.pengaturan.hari_buka ?? "Senin - Minggu"}, {data.pengaturan.jam_buka ?? "10:00"} - {data.pengaturan.jam_tutup ?? "21:00"} WIB</span>
+            {data.pengaturan.alamat_usaha && <span>{data.pengaturan.alamat_usaha}</span>}
+            {data.pengaturan.whatsapp_admin && <span>WhatsApp {data.pengaturan.whatsapp_admin}</span>}
           </div>
         </div>
       </div>

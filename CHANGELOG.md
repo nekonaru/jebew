@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.10.0
+
+Penyempurnaan menyeluruh tampilan konsumen dan panel.
+
+### Perbaikan
+
+- **Footer konsumen lengkap.** Tautan Promo, Artikel, Lacak pesanan, dan Masuk admin, plus jam buka, alamat, dan WhatsApp dari pengaturan.
+- **Header panel tetap terlihat** saat isi digulir, dengan latar semi transparan dan blur.
+- **Jam WIB saat ini** tampil di kartu status operasional panel.
+
 ## final-v8.9.0
 
 Penyempurnaan navigasi dan tipografi.
