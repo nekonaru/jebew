@@ -35,7 +35,8 @@ const URUTAN_HAPUS = [
   "penjualan", "preorder", "pembelian", "stok_opname", "resep", "varian",
   "langganan", "menu", "bahan", "slot_waktu", "supplier", "konversi_satuan",
   "jadwal_harian", "hari_libur", "target_harian", "totp_secret", "push_subscription", "sesi_aktif", "piutang", "shift", "zona_kirim", "anggaran", "survei", "resep_log", "artikel", "lokasi", "backup_terjadwal",
-  "promo", "poin_pelanggan", "kategori_pengeluaran", "pengguna", "pengaturan", "pembatasan_laju",
+  "promo", "poin_pelanggan", "kategori_pengeluaran", "pengaturan", "pembatasan_laju",
+  // Akun pengguna sengaja tidak dihapus agar kata sandi yang sudah diganti tidak kembali ke nilai demo.
 ];
 
 try {

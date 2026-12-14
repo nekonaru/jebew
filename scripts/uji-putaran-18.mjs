@@ -20,8 +20,8 @@ const awal = JSON.parse((await api("/api/pengaturan", { headers: H })).teks);
 await api("/api/pengaturan", {
   method: "PUT", headers: { "Content-Type": "application/json", Cookie: cp },
   body: JSON.stringify({
-    ...awal, jam_buka: "00:00", jam_tutup: "23:00",
-    preorder_jam_buka: "00:00", preorder_jam_tutup: "23:00",
+    ...awal, jam_buka: "00:00", jam_tutup: "23:59",
+    preorder_jam_buka: "00:00", preorder_jam_tutup: "23:59",
     jadwal_harian_aktif: "false",
   }),
 });
@@ -51,8 +51,23 @@ if (utama) {
   }));
   catat("minuman dan topping boleh kosong", tanpaOpsional.status === 201, String(tanpaOpsional.status));
 
+  // Jendela disusun mengelilingi jam sekarang agar penolakan deterministik.
+  const sekarangWIB = new Date(Date.now() + 7 * 3600000);
+  const menitNow = sekarangWIB.getUTCHours() * 60 + sekarangWIB.getUTCMinutes();
+  const fmt = (m) => {
+    const x = ((m % 1440) + 1440) % 1440;
+    return `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+  };
+  await api("/api/pengaturan", {
+    method: "PUT", headers: { "Content-Type": "application/json", Cookie: cp },
+    body: JSON.stringify({
+      ...awal, jam_buka: "00:00", jam_tutup: "23:59",
+      preorder_jam_buka: fmt(menitNow - 60), preorder_jam_tutup: fmt(menitNow + 60),
+      jadwal_harian_aktif: "false",
+    }),
+  });
   const diLuarJam = await api("/api/preorder", json({
-    ...dasarPesanan, waktu_ambil: `${besok} 23:30`,
+    ...dasarPesanan, waktu_ambil: `${besok} ${fmt(menitNow + 180)}`,
     items: [{ menu_id: utama.id, varian_id: null, jumlah: 1 }],
   }));
   catat("jam di luar pre-order ditolak", diLuarJam.status === 400, String(diLuarJam.status));

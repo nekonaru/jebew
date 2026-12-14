@@ -98,7 +98,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [saldoPoin, setSaldoPoin] = useState(0);
   const [tingkatPoin, setTingkatPoin] = useState("Reguler");
   const [infoDiskon, setInfoDiskon] = useState("");
-  const [pesananBesar, setPesananBesar] = useState(false);
   const [setuju, setSetuju] = useState(false);
   const [tipePesanan, setTipePesanan] = useState<"ambil" | "dine_in" | "kirim">("ambil");
   const [meja, setMeja] = useState("");
@@ -209,7 +208,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       if (draf) {
         const isi = JSON.parse(draf) as {
           nama?: string; whatsapp?: string; catatan?: string; kodePromo?: string;
-          poinDipakai?: string; waktu?: string; pesananBesar?: boolean;
+          poinDipakai?: string; waktu?: string;
           tipePesanan?: string; meja?: string; alamatKirim?: string;
           metodeBayar?: string; buktiBayar?: string;
         };
@@ -219,7 +218,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         if (typeof isi.kodePromo === "string") setKodePromo(isi.kodePromo.slice(0, 20));
         if (typeof isi.poinDipakai === "string") setPoinDipakai(isi.poinDipakai.slice(0, 10));
         if (typeof isi.waktu === "string") setWaktu(isi.waktu.slice(0, 30));
-        if (typeof isi.pesananBesar === "boolean") setPesananBesar(isi.pesananBesar);
         if (isi.tipePesanan === "ambil" || isi.tipePesanan === "dine_in" || isi.tipePesanan === "kirim") {
           setTipePesanan(isi.tipePesanan);
         }
@@ -255,13 +253,13 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
     const t = setTimeout(() => {
       try {
         localStorage.setItem("jebew_draf", JSON.stringify({
-          nama, whatsapp, catatan, kodePromo, poinDipakai, waktu, pesananBesar,
+          nama, whatsapp, catatan, kodePromo, poinDipakai, waktu,
           tipePesanan, meja, alamatKirim, metodeBayar, buktiBayar,
         }));
       } catch { /* penyimpanan lokal tidak tersedia */ }
     }, 300);
     return () => clearTimeout(t);
-  }, [nama, whatsapp, catatan, kodePromo, poinDipakai, waktu, pesananBesar,
+  }, [nama, whatsapp, catatan, kodePromo, poinDipakai, waktu,
     tipePesanan, meja, alamatKirim, metodeBayar, buktiBayar]);
 
   useEffect(() => {
@@ -586,11 +584,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       if (pertama) document.getElementById(pertama[1])?.focus();
       return;
     }
-    if (pesananBesar && jumlahItem < 10) {
-      setJenis("galat");
-      setPesan("Pesanan besar minimal 10 porsi. Tambahkan menu atau matikan pilihan pesanan besar.");
-      return;
-    }
     let slotDipilih = slot.find((s) => s.id === Number(slotId));
     if (slotId && !slotDipilih) {
       setSlotId("");
@@ -612,7 +605,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           nama_pelanggan: nama, whatsapp,
           waktu_ambil: slotDipilih ? `${String(slotDipilih.tanggal).slice(0, 10)} ${slotDipilih.jam}` : waktu,
           slot_id: slotId ? Number(slotId) : null,
-          catatan: pesananBesar ? `${catatan}${catatan ? " - " : ""}[PESANAN BESAR]` : catatan,
+          catatan: jumlahItem >= 10 ? `${catatan}${catatan ? " - " : ""}[PESANAN BESAR]` : catatan,
           kode_promo: kodePromo.trim() || undefined,
           poin_dipakai: Number(poinDipakai || 0) > 0 ? Number(poinDipakai) : undefined,
           tipe_pesanan: tipePesanan,
@@ -632,7 +625,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         else localStorage.removeItem("jebew_kontak");
       } catch { /* penyimpanan lokal tidak tersedia */ }
       setKeranjang([]); setNama(""); setWhatsapp(""); setSlotId(""); setWaktu(""); setCatatan("");
-      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setPesananBesar(false); setSetuju(false); setKesalahan({}); setBuktiGambar(""); setPesanBukti(""); setMetodeBayar("tunai");
+      setKodePromo(""); setDiskonPromo(0); setPoinDipakai(""); setInfoDiskon(""); setSetuju(false); setKesalahan({}); setBuktiGambar(""); setPesanBukti(""); setMetodeBayar("tunai");
       try { localStorage.removeItem("jebew_draf"); } catch { /* abaikan */ }
       void muat();
     } catch (err) { setPesan(err instanceof Error ? err.message : "Gagal mengirim pre-order"); }
@@ -1188,11 +1181,12 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               </div>
             )}
           </fieldset>
-          <label className="flex items-start gap-2 rounded-xl border border-garis p-3 text-xs text-tinta-lemah">
-            <input type="checkbox" className="centang-kecil" checked={pesananBesar}
-              onChange={(e) => setPesananBesar(e.target.checked)} />
-            <span><span className="mr-1 rounded-full bg-latar px-1.5 py-0.5 text-[9px] font-bold text-tinta-lemah">Opsional</span> Pesanan besar, minimal 10 porsi. Admin akan menghubungi untuk konfirmasi.</span>
-          </label>
+          {jumlahItem >= 10 && (
+            <p role="status"
+              className="animasi-muncul rounded-xl border border-aksen/40 bg-aksen/10 px-3 py-2 text-xs font-semibold text-utama">
+              Pesanan besar, {jumlahItem} porsi. Admin akan menghubungi untuk konfirmasi jumlah dan waktu.
+            </p>
+          )}
           <fieldset className="rounded-xl border border-garis p-4">
             <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Promo dan poin, opsional</legend>
             <div className="flex gap-2">

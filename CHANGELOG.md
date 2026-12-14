@@ -1,5 +1,16 @@
 # Riwayat Perubahan
 
+## final-v8.13.0
+
+Perbaikan alur pesanan kecil dan perlindungan akun.
+
+### Perbaikan
+
+- **Pesanan 1 porsi bisa dikirim lagi.** Centang "Pesanan besar" dihapus karena tersimpan diam-diam di draf dan memblokir pesanan di bawah 10 porsi. Penanda pesanan besar kini muncul otomatis hanya saat isi pesanan 10 porsi atau lebih.
+- **Keterangan pesanan besar otomatis** tampil di checkout tanpa perlu dicentang.
+- **Kata sandi tidak lagi kembali ke nilai demo** saat `npm run muat:contoh` dijalankan. Akun pengguna tidak ikut dihapus oleh pemuatan data contoh.
+- **Uji alur browser:** pesanan 1 porsi berhasil sampai dialog Pesanan tercatat, dan banner pesanan besar muncul pada 10 porsi.
+
 ## final-v8.12.0
 
 Pemeriksaan menyeluruh 17 halaman dan perbaikan metadata halaman privat.
