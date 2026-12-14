@@ -1,5 +1,14 @@
 # Riwayat Perubahan
 
+## final-v8.14.0
+
+Konsistensi metadata publik.
+
+### Perbaikan
+
+- Halaman masuk tidak lagi dimasukkan ke sitemap karena memang dilarang diindeks.
+- Layar dapur dilarang diindeks bersama halaman admin.
+
 ## final-v8.13.0
 
 Perbaikan alur pesanan kecil dan perlindungan akun.
