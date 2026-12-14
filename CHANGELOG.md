@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.12.0
+
+Pemeriksaan menyeluruh 17 halaman dan perbaikan metadata halaman privat.
+
+### Perbaikan
+
+- **Judul dan deskripsi khusus** untuk halaman masuk dan panel admin, bukan lagi judul umum website.
+- **Halaman privat tidak diindeks** mesin pencari dengan `robots: noindex`.
+- **Hasil pemeriksaan:** beranda, lacak, promo, artikel, dan seluruh halaman panel lainnya lolos Lighthouse tanpa temuan selain catatan SEO streaming di halaman privat, yang tidak berdampak karena halaman itu tidak untuk diindeks.
+
 ## final-v8.11.0
 
 Penyempurnaan keadaan kosong dan navigasi konsumen.
