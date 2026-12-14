@@ -3,7 +3,10 @@
 import { randomBytes } from "node:crypto";
 import { denganTransaksi, jalankan, query, querySatu } from "../database.ts";
 import { GalatBisnis } from "./galat.ts";
-import { batasiDiskon, hitungHpp, totalDenganDiskon } from "../inti-final.ts";
+import {
+  batasiDiskon, hitungHpp, hitungLayanan, hitungMarkup, totalDenganDiskon,
+  type OpsiLayanan, type OpsiMarkup,
+} from "../inti-final.ts";
 import type { PenggunaSesi } from "../auth.ts";
 import { ambilBahanTransaksi, ambilMenu } from "./menu.ts";
 import { catatAudit } from "../audit.ts";
@@ -236,6 +239,8 @@ export type PreorderInput = {
   ppn?: { aktif: boolean; persen: number };
   lokasi_id?: number | null;
   lokasi_nama?: string;
+  markup?: OpsiMarkup;
+  layanan?: OpsiLayanan;
 };
 
 function kodePendek(panjang: number): string {
@@ -245,7 +250,7 @@ function kodePendek(panjang: number): string {
 /** Satu-satunya tempat menghitung angka checkout. Dipakai simulasi dan penyimpanan. */
 export type RingkasanInput = Pick<PreorderInput,
   "items" | "whatsapp" | "kode_promo" | "poin_dipakai" | "tipe_pesanan"
-  | "minimum" | "ongkir" | "bundling" | "tingkat" | "ppn"
+  | "minimum" | "ongkir" | "bundling" | "tingkat" | "ppn" | "markup" | "layanan"
 >;
 
 export async function hitungRingkasan(input: RingkasanInput) {
@@ -281,15 +286,20 @@ export async function hitungRingkasan(input: RingkasanInput) {
     throw new GalatBisnis("Total diskon melebihi belanja. Kurangi poin atau hapus promo.");
   }
   const diskon = gabunganDiskon;
+  // Markup menambah harga pre-order, layanan dihitung dari nilai setelah diskon.
+  const markup = hitungMarkup(subtotal, input.markup ?? { persen: 0, min: 0, maks: 0 });
+  const dasarLayanan = Math.max(0, subtotal + markup - diskon);
+  const layanan = hitungLayanan(dasarLayanan,
+    input.layanan ?? { tetap: 0, persen: 0, min: 0, maks: 0 });
   const pajak = input.ppn?.aktif
-    ? Math.floor((subtotal - diskon + ongkir) * Math.min(100, input.ppn.persen) / 100) : 0;
-  const total = subtotal - diskon + ongkir + pajak;
+    ? Math.floor((subtotal + markup - diskon + layanan + ongkir) * Math.min(100, input.ppn.persen) / 100) : 0;
+  const total = subtotal + markup - diskon + layanan + ongkir + pajak;
   return {
     barang, subtotal, promo, poin, diskonPromo: promo?.diskon ?? 0,
-    diskonPoin, diskonBundling, diskonTingkat, diskon, ongkir, pajak, total, adaMenuUtama,
+    diskonPoin, diskonBundling, diskonTingkat, diskon, markup, layanan, ongkir, pajak, total, adaMenuUtama,
     ringkasan: {
       subtotal, diskonPromo: promo?.diskon ?? 0, diskonPoin, diskonBundling,
-      diskonTingkat, diskon, ongkir, pajak, total,
+      diskonTingkat, diskon, markup, layanan, ongkir, pajak, total,
     },
   };
 }
@@ -313,7 +323,7 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
       }
     }
     const hitungan = await hitungRingkasan(input);
-    const { barang, promo, poin, diskon, ongkir, pajak, total } = hitungan;
+    const { barang, promo, poin, diskon, markup, layanan, ongkir, pajak, total } = hitungan;
     if (!hitungan.adaMenuUtama) {
       throw new GalatBisnis("Tambahkan minimal satu menu utama untuk pre-order");
     }
@@ -335,13 +345,13 @@ export async function simpanPreorder(input: PreorderInput): Promise<{
     const baris = await querySatu<{ id: number }>(
       `INSERT INTO preorder (kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, slot_id, catatan, diskon,
         tipe_pesanan, meja, alamat_kirim, kode_undangan, metode_bayar, bukti_bayar, ongkir, zona_kirim, pajak,
-        lokasi_id, poin_dipakai, kode_promo)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20) RETURNING id`,
+        lokasi_id, poin_dipakai, kode_promo, markup, biaya_layanan)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) RETURNING id`,
       [kode, kodeLacak, input.nama_pelanggan, input.whatsapp, input.waktu_ambil,
         input.slot_id, input.catatan, diskon, input.tipe_pesanan ?? "ambil",
         input.meja ?? "", input.alamat_kirim ?? "", input.kode_undangan ?? "",
         input.metode_bayar ?? "tunai", input.bukti_bayar ?? "", ongkir, input.zona_kirim ?? "",
-        pajak, input.lokasi_id ?? null, poin, promo?.kode ?? ""],
+        pajak, input.lokasi_id ?? null, poin, promo?.kode ?? "", markup, layanan],
     );
     await catatRiwayatStatus(baris!.id, "baru");
     for (const item of barang) {
@@ -393,8 +403,9 @@ export async function ambilPreorder(filter: FilterPreorder = {}) {
     id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
     waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null;
     dibuat_pada: string; diskon: number; ongkir: number; pajak: number;
+    markup: number; biaya_layanan: number;
   }>(`SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, catatan, status,
-        penjualan_id, dibuat_pada, diskon, ongkir, pajak
+        penjualan_id, dibuat_pada, diskon, ongkir, pajak, markup, biaya_layanan
       FROM preorder ${where} ORDER BY id DESC LIMIT $${nilai.length + 1}`,
       [...nilai, Math.min(Math.max(1, filter.batas ?? 500), 501)]);
   const ids = daftar.map((p) => p.id);
@@ -417,7 +428,8 @@ export async function ambilPreorder(filter: FilterPreorder = {}) {
     const subtotal = items.reduce((n, i) => n + i.subtotal, 0);
     return {
       ...p, items, subtotal,
-      total: subtotal - Number(p.diskon) + Number(p.ongkir) + Number(p.pajak),
+      total: subtotal + Number(p.markup) - Number(p.diskon) + Number(p.biaya_layanan)
+        + Number(p.ongkir) + Number(p.pajak),
     };
   });
 }
@@ -426,10 +438,10 @@ export async function lacakPreorder(kode: string) {
   const hasil = await querySatu<{
     id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
     waktu_ambil: string; status: string; dibuat_pada: string;
-    diskon: number; ongkir: number; pajak: number;
+    diskon: number; ongkir: number; pajak: number; markup: number; biaya_layanan: number;
   }>(
     `SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, status, dibuat_pada,
-            diskon, ongkir, pajak
+            diskon, ongkir, pajak, markup, biaya_layanan
      FROM preorder WHERE kode_lacak = $1`,
     [kode.trim().toUpperCase()],
   );
@@ -451,7 +463,8 @@ export async function lacakPreorder(kode: string) {
     estimasiSiapMenit(),
   ]);
   const subtotal = items.reduce((n, i) => n + i.subtotal, 0);
-  const total = subtotal - Number(hasil.diskon) + Number(hasil.ongkir) + Number(hasil.pajak);
+  const total = subtotal + Number(hasil.markup) - Number(hasil.diskon)
+    + Number(hasil.biaya_layanan) + Number(hasil.ongkir) + Number(hasil.pajak);
   // Nama dan nomor lengkap tidak dikirim. Kode lacak saja bukan bukti kepemilikan.
   const { nama_pelanggan, whatsapp, ...sisa } = hasil;
   const angka = String(whatsapp ?? "").replace(/\D/g, "");
@@ -473,10 +486,10 @@ export async function selesaikanPreorder(
     const preorder = await querySatu<{
       id: number; status: string; catatan: string; penjualan_id: number | null;
       kode: string; kode_lacak: string; whatsapp: string; waktu_ambil: string; kode_undangan: string;
-      diskon: number; ongkir: number; pajak: number;
+      diskon: number; ongkir: number; pajak: number; markup: number; biaya_layanan: number;
     }>(
       `SELECT id, status, catatan, penjualan_id, kode, kode_lacak, whatsapp, waktu_ambil,
-              kode_undangan, diskon, ongkir, pajak
+              kode_undangan, diskon, ongkir, pajak, markup, biaya_layanan
        FROM preorder WHERE id = $1 FOR UPDATE`, [id],
     );
     if (!preorder) throw new GalatBisnis("Preorder tidak ditemukan");
@@ -506,9 +519,11 @@ export async function selesaikanPreorder(
     const { resepDipakai } = await siapkanBarang(mangsa, true, true);
     const subtotal = snapshot.reduce((n, b) => n + b.subtotal, 0);
     const diskon = Math.min(subtotal, Number(preorder.diskon ?? 0));
+    const markup = Number(preorder.markup ?? 0);
+    const layanan = Number(preorder.biaya_layanan ?? 0);
     const ongkir = Number(preorder.ongkir ?? 0);
     const pajak = Number(preorder.pajak ?? 0);
-    const total = subtotal - diskon + ongkir + pajak;
+    const total = subtotal + markup - diskon + layanan + ongkir + pajak;
     const nomor = await nomorPenjualan();
     const hppTerkunci = await potongStok(resepDipakai, nomor, pengguna);
     snapshot.forEach((b, i) => { b.hpp = hppTerkunci[i] ?? b.hpp; });

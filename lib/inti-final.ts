@@ -79,6 +79,27 @@ export function totalDenganDiskon(subtotal: number, diskon: number): number {
   return Math.max(0, subtotal - Math.max(0, diskon));
 }
 
+export type OpsiMarkup = { persen: number; min: number; maks: number };
+export type OpsiLayanan = { tetap: number; persen: number; min: number; maks: number };
+
+/** Markup pre-order dari persentase, dibatasi minimum dan maksimum. */
+export function hitungMarkup(subtotal: number, opsi: OpsiMarkup): number {
+  const persen = Math.min(100, Math.max(0, Number(opsi.persen) || 0));
+  const mentah = Math.round(Math.max(0, subtotal) * persen / 100);
+  const denganMin = Math.max(Math.max(0, opsi.min || 0), mentah);
+  return opsi.maks > 0 ? Math.min(opsi.maks, denganMin) : denganMin;
+}
+
+/** Biaya layanan: persen dari dasar bila diisi, jika tidak nilai tetap. */
+export function hitungLayanan(dasar: number, opsi: OpsiLayanan): number {
+  const persen = Math.min(100, Math.max(0, Number(opsi.persen) || 0));
+  const mentah = persen > 0
+    ? Math.round(Math.max(0, dasar) * persen / 100)
+    : Math.max(0, opsi.tetap || 0);
+  const denganMin = Math.max(Math.max(0, opsi.min || 0), mentah);
+  return opsi.maks > 0 ? Math.min(opsi.maks, denganMin) : denganMin;
+}
+
 /** HPP satu baris transaksi adalah HPP per porsi dikali jumlah porsi. */
 export function hppBaris(hppPerPorsi: number, jumlah: number): number {
   return Math.max(0, hppPerPorsi) * Math.max(0, jumlah);

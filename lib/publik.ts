@@ -94,6 +94,13 @@ export function pengaturanPublik(pengaturan: Record<string, string>) {
     qris_teks: pengaturan.qris_teks ?? "",
     ppn_aktif: pengaturan.ppn_aktif ?? "false",
     ppn_persen: pengaturan.ppn_persen ?? "0",
+    markup_persen: pengaturan.markup_persen ?? "0",
+    markup_min: pengaturan.markup_min ?? "0",
+    markup_maks: pengaturan.markup_maks ?? "0",
+    layanan_tetap: pengaturan.layanan_tetap ?? "0",
+    layanan_persen: pengaturan.layanan_persen ?? "0",
+    layanan_min: pengaturan.layanan_min ?? "0",
+    layanan_maks: pengaturan.layanan_maks ?? "0",
     lokasi_aktif: pengaturan.lokasi_aktif ?? "false",
     jadwal_harian_aktif: pengaturan.jadwal_harian_aktif ?? "false",
   };

@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  batasiDiskon, cekStokCukup, hargaRataRata, hitungHpp, hitungPorsi, hppBaris, hppPerTransaksi,
-  jumlahPerKategori, margin, ringkasKeuangan, totalDenganDiskon,
+  batasiDiskon, cekStokCukup, hargaRataRata, hitungHpp, hitungLayanan, hitungMarkup, hitungPorsi,
+  hppBaris, hppPerTransaksi, jumlahPerKategori, margin, ringkasKeuangan, totalDenganDiskon,
   type InfoBahan, type ItemResep,
 } from "../lib/inti-final.ts";
 import { formatRupiah, tanggalHariIni, tanggalParameter, tanggalValid } from "../lib/format.ts";
@@ -258,6 +258,17 @@ test("jam pre-order mengikuti tanggal dan jadwal harian", () => {
   const harian = jamPreorderUntukTanggal({ ...pengaturan, jadwal_harian_aktif: "true" }, jadwal, tanggal);
   assert.equal(harian.buka, "08:00");
   assert.equal(harian.tutup, "20:00");
+});
+
+test("markup dan layanan dibatasi minimum serta maksimum", () => {
+  assert.equal(hitungMarkup(10000, { persen: 5, min: 0, maks: 0 }), 500);
+  assert.equal(hitungMarkup(10000, { persen: 5, min: 1000, maks: 0 }), 1000);
+  assert.equal(hitungMarkup(1000000, { persen: 5, min: 0, maks: 10000 }), 10000);
+  assert.equal(hitungMarkup(10000, { persen: 0, min: 0, maks: 0 }), 0);
+  assert.equal(hitungLayanan(20000, { tetap: 1000, persen: 0, min: 0, maks: 0 }), 1000);
+  assert.equal(hitungLayanan(20000, { tetap: 1000, persen: 2, min: 0, maks: 0 }), 400);
+  assert.equal(hitungLayanan(100000, { tetap: 0, persen: 2, min: 2000, maks: 0 }), 2000);
+  assert.equal(hitungLayanan(1000000, { tetap: 0, persen: 2, min: 0, maks: 5000 }), 5000);
 });
 
 test("format rupiah dan tanggal", () => {

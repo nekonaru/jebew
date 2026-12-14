@@ -39,6 +39,18 @@ export async function simpanPengaturan(
   });
 }
 
+/** Opsi markup dan biaya layanan dari pengaturan tersimpan. */
+export function opsiBiaya(pengaturan: Record<string, string>) {
+  const n = (kunci: string) => Math.max(0, Number(pengaturan[kunci] ?? 0) || 0);
+  return {
+    markup: { persen: n("markup_persen"), min: n("markup_min"), maks: n("markup_maks") },
+    layanan: {
+      tetap: n("layanan_tetap"), persen: n("layanan_persen"),
+      min: n("layanan_min"), maks: n("layanan_maks"),
+    },
+  };
+}
+
 export async function ambilPengguna() {
   return query("SELECT id, email, nama, peran, aktif, dibuat_pada FROM pengguna ORDER BY id");
 }

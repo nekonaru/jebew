@@ -8,6 +8,7 @@ import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
 import { konteksPublikSegar } from "@/lib/publik.ts";
 import { jamDiRentang, jamPreorderUntukTanggal } from "@/lib/jadwal.ts";
 import { ambilPoin } from "@/lib/final/tambahan.ts";
+import { opsiBiaya } from "@/lib/final/pengaturan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -181,6 +182,7 @@ export async function POST(req: Request) {
         min: Number(pengaturan.bundling_min ?? 3),
         diskon: Number(pengaturan.bundling_diskon ?? 5),
       },
+      ...opsiBiaya(konteks.pengaturan),
     });
     const pesan = susunPesanWhatsApp({
       kode: `${hasil.kode} / ${hasil.kode_lacak}`,
@@ -202,6 +204,8 @@ export async function POST(req: Request) {
       zona: hasil.zona_kirim || undefined,
       pajak: hasil.pajak,
       diskon: hasil.ringkasan.diskon,
+      markup: hasil.ringkasan.markup,
+      layanan: hasil.ringkasan.layanan,
       lokasi: hasil.lokasi_nama || undefined,
     });
     return NextResponse.json({

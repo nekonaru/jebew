@@ -3,8 +3,9 @@ import { nomorValid } from "@/lib/wa.ts";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { hitungRingkasan } from "@/lib/final/transaksi.ts";
-import { dataPengunjungSegar } from "@/lib/publik.ts";
+import { konteksPublikSegar } from "@/lib/publik.ts";
 import { ambilPoin } from "@/lib/final/tambahan.ts";
+import { opsiBiaya } from "@/lib/final/pengaturan.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -33,7 +34,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });
     }
     const badan = skema.parse(await bacaJsonTerbatasi(req));
-    const pengaturan = await dataPengunjungSegar();
+    const konteks = await konteksPublikSegar();
+    const pengaturan = konteks.data;
     let tarifZona = 0;
     if (badan.zona_id) {
       const zona = await querySatu<{ tarif: number }>(
@@ -56,6 +58,7 @@ export async function POST(req: Request) {
         aktif: (pengaturan.ppn_aktif ?? "false") === "true",
         persen: Number(pengaturan.ppn_persen ?? 0),
       },
+      ...opsiBiaya(konteks.pengaturan),
     });
     return NextResponse.json({ ringkasan: hasil.ringkasan });
   } catch (e) { return galat(e) as NextResponse; }

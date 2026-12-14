@@ -51,6 +51,13 @@ const skema = z.object({
   ppn_persen: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
   lokasi_aktif: z.enum(["true", "false"]).optional(),
   jadwal_harian_aktif: z.enum(["true", "false"]).optional(),
+  markup_persen: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  markup_min: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  markup_maks: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  layanan_tetap: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  layanan_persen: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  layanan_min: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
+  layanan_maks: z.union([z.literal(""), z.string().regex(/^\d+$/)]).optional(),
 }).strict();
 
 export async function PUT(req: Request) {

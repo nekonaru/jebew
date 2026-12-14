@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { besokWIB, formatRupiah, jamMenitWIB, tanggalHariIni } from "@/lib/format.ts";
 import { jamDiRentang, jamPreorderUntukTanggal, type JadwalHari } from "@/lib/jadwal.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
+import { hitungLayanan, hitungMarkup } from "@/lib/inti-final.ts";
 import { Badge, CentangSukses, Dialog, Pesan, Tombol } from "./ui.tsx";
 import PemilihWaktu from "./PemilihWaktu.tsx";
 import UlasanPelanggan from "./UlasanPelanggan.tsx";
@@ -27,6 +28,8 @@ type PengaturanTampil = {
   banner_judul?: string; banner_isi?: string; banner_tautan?: string;
   minimum_preorder?: string; biaya_kirim?: string; qris_gambar?: string; qris_teks?: string;
   bundling_aktif?: string; bundling_min?: string; bundling_diskon?: string;
+  markup_persen?: string; markup_min?: string; markup_maks?: string;
+  layanan_tetap?: string; layanan_persen?: string; layanan_min?: string; layanan_maks?: string;
   ppn_aktif?: string; ppn_persen?: string; lokasi_aktif?: string;
 };
 type DataAwal = {
@@ -115,7 +118,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [pesanBukti, setPesanBukti] = useState("");
   const gagalMuatRef = useRef(0);
   const [ringkasanServer, setRingkasanServer] = useState<{
-    subtotal: number; diskon: number; ongkir: number; pajak: number; total: number;
+    subtotal: number; diskon: number; markup: number; layanan: number; ongkir: number; pajak: number; total: number;
   } | null>(null);
   const [ulasanPublik, setUlasanPublik] = useState<{
     rating: number; komentar: string; dibuat_pada: string; foto?: string;
@@ -512,7 +515,23 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const diskonPerkiraan = Math.min(
     totalCheckout, diskonPromo + diskonPoin + bundlingPerkiraan + tingkatPerkiraan,
   );
-  const dasarTotal = Math.max(0, totalCheckout - diskonPerkiraan + ongkirDiperkirakan);
+  const markupPerkiraan = hitungMarkup(totalCheckout, {
+    persen: Number(data.pengaturan.markup_persen ?? 0),
+    min: Number(data.pengaturan.markup_min ?? 0),
+    maks: Number(data.pengaturan.markup_maks ?? 0),
+  });
+  const layananPerkiraan = hitungLayanan(
+    Math.max(0, totalCheckout + markupPerkiraan - diskonPerkiraan),
+    {
+      tetap: Number(data.pengaturan.layanan_tetap ?? 0),
+      persen: Number(data.pengaturan.layanan_persen ?? 0),
+      min: Number(data.pengaturan.layanan_min ?? 0),
+      maks: Number(data.pengaturan.layanan_maks ?? 0),
+    },
+  );
+  const dasarTotal = Math.max(
+    0, totalCheckout + markupPerkiraan - diskonPerkiraan + layananPerkiraan + ongkirDiperkirakan,
+  );
   const pajakDiperkirakan = data.pengaturan.ppn_aktif === "true"
     ? Math.floor(dasarTotal * Math.min(100, Number(data.pengaturan.ppn_persen ?? 0)) / 100) : 0;
   const totalAkhir = ringkasanServer?.total ?? dasarTotal + pajakDiperkirakan;
@@ -537,7 +556,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           zona_id: tipePesanan === "kirim" && zonaId ? Number(zonaId) : undefined,
         }),
       }).then((r) => r.ok ? r.json() : null)
-        .then((d: { ringkasan?: { subtotal: number; diskon: number; ongkir: number; pajak: number; total: number } } | null) =>
+        .then((d: { ringkasan?: { subtotal: number; diskon: number; markup: number; layanan: number; ongkir: number; pajak: number; total: number } } | null) =>
           setRingkasanServer(d?.ringkasan ?? null))
         .catch(() => setRingkasanServer(null));
     }, 250);
@@ -1063,6 +1082,12 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             <div className="flex justify-between"><span>{jumlahItem} item pesanan</span><span className="font-semibold">{formatRupiah(ringkasanServer?.subtotal ?? totalCheckout)}</span></div>
             {((ringkasanServer?.diskon ?? diskonPromo + diskonPoin) > 0) && (
               <div className="flex justify-between text-sukses"><span>Diskon</span><span>- {formatRupiah(ringkasanServer?.diskon ?? diskonPromo + diskonPoin)}</span></div>
+            )}
+            {(ringkasanServer?.markup ?? markupPerkiraan) > 0 && (
+              <div className="flex justify-between"><span>Markup pre-order</span><span>{formatRupiah(ringkasanServer?.markup ?? markupPerkiraan)}</span></div>
+            )}
+            {(ringkasanServer?.layanan ?? layananPerkiraan) > 0 && (
+              <div className="flex justify-between"><span>Biaya layanan</span><span>{formatRupiah(ringkasanServer?.layanan ?? layananPerkiraan)}</span></div>
             )}
             {((ringkasanServer?.ongkir ?? ongkirDiperkirakan) > 0) && (
               <div className="flex justify-between"><span>Estimasi ongkir</span><span>{formatRupiah(ringkasanServer?.ongkir ?? ongkirDiperkirakan)}</span></div>

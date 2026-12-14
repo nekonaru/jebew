@@ -24,6 +24,8 @@ export type RincianPreorder = {
   zona?: string;
   pajak?: number;
   diskon?: number;
+  markup?: number;
+  layanan?: number;
   lokasi?: string;
 };
 
@@ -54,7 +56,9 @@ export function susunPesanWhatsApp(rincian: RincianPreorder): string {
     ...barisItems,
     "",
     `Subtotal: ${formatRupiah(total)}`,
+    ...(rincian.markup ? [`Markup pre-order: ${formatRupiah(rincian.markup)}`] : []),
     ...(rincian.diskon ? [`Diskon: - ${formatRupiah(rincian.diskon)}`] : []),
+    ...(rincian.layanan ? [`Biaya layanan: ${formatRupiah(rincian.layanan)}`] : []),
     ...(rincian.zona ? [`Zona kirim: ${rincian.zona}`] : []),
     ...(rincian.ongkir ? [`Ongkir: ${formatRupiah(rincian.ongkir)}`] : []),
     ...(rincian.pajak ? [`PPN: ${formatRupiah(rincian.pajak)}`] : []),

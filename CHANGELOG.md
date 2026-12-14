@@ -1,5 +1,22 @@
 # Riwayat Perubahan
 
+## final-v8.15.0
+
+Markup pre-order dan biaya layanan yang bisa diatur pemilik.
+
+### Fitur baru
+
+- **Markup pre-order.** Tambahan harga dari persentase, dengan batas minimum dan maksimum.
+- **Biaya layanan.** Nilai tetap atau persentase, lengkap dengan minimum dan maksimum.
+- **Satu perhitungan.** Pratinjau checkout, pesanan tersimpan, WhatsApp, halaman lacak, dan daftar pre-order memakai angka yang sama.
+- **Rincian transparan.** Markup dan biaya layanan tampil sebagai baris sendiri di checkout dan pesan WhatsApp.
+- **Default aman.** Semua nilai 0, sehingga harga tidak berubah sampai pemilik mengisinya di Pengaturan.
+
+### Perbaikan
+
+- **Laporan tetap akurat.** Markup dan layanan tersimpan per pesanan, jadi laporan historis tidak berubah saat tarif diubah kemudian.
+- **Total saat pesanan diselesaikan** ikut memperhitungkan markup, layanan, diskon, ongkir, dan PPN.
+
 ## final-v8.14.0
 
 Konsistensi metadata publik.

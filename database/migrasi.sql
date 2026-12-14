@@ -67,6 +67,15 @@ ALTER TABLE preorder
 
 ALTER TABLE preorder ADD COLUMN IF NOT EXISTS zona_kirim TEXT NOT NULL DEFAULT '';
 
+-- Markup pre-order dan biaya layanan, bisa diatur pemilik. Default 0 agar harga tidak berubah.
+ALTER TABLE preorder
+  ADD COLUMN IF NOT EXISTS markup INTEGER NOT NULL DEFAULT 0 CHECK (markup >= 0),
+  ADD COLUMN IF NOT EXISTS biaya_layanan INTEGER NOT NULL DEFAULT 0 CHECK (biaya_layanan >= 0);
+INSERT INTO pengaturan (kunci, nilai) VALUES
+  ('markup_persen', '0'), ('markup_min', '0'), ('markup_maks', '0'),
+  ('layanan_tetap', '0'), ('layanan_persen', '0'), ('layanan_min', '0'), ('layanan_maks', '0')
+ON CONFLICT (kunci) DO NOTHING;
+
 -- Poin dan promo yang dipakai per pesanan, agar bisa dikembalikan saat batal.
 ALTER TABLE preorder
   ADD COLUMN IF NOT EXISTS poin_dipakai INTEGER NOT NULL DEFAULT 0 CHECK (poin_dipakai >= 0),

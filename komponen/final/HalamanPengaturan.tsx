@@ -92,6 +92,13 @@ export default function HalamanPengaturan() {
           qris_teks: pengaturan.qris_teks ?? "",
           ppn_aktif: pengaturan.ppn_aktif ?? "false",
           ppn_persen: pengaturan.ppn_persen ?? "0",
+          markup_persen: pengaturan.markup_persen ?? "0",
+          markup_min: pengaturan.markup_min ?? "0",
+          markup_maks: pengaturan.markup_maks ?? "0",
+          layanan_tetap: pengaturan.layanan_tetap ?? "0",
+          layanan_persen: pengaturan.layanan_persen ?? "0",
+          layanan_min: pengaturan.layanan_min ?? "0",
+          layanan_maks: pengaturan.layanan_maks ?? "0",
           lokasi_aktif: pengaturan.lokasi_aktif ?? "false",
           jadwal_harian_aktif: pengaturan.jadwal_harian_aktif ?? "false",
         }),
@@ -299,6 +306,22 @@ export default function HalamanPengaturan() {
                   Wajib pilih lokasi ambil
                 </label></div>
                 <div><label htmlFor="s-ppn-persen">PPN persen</label><input id="s-ppn-persen" type="number" min={0} max={100} value={pengaturan.ppn_persen ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, ppn_persen: e.target.value })} /></div>
+                <fieldset className="rounded-xl border border-garis p-4 sm:col-span-2">
+                  <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-tinta-lemah">Markup dan biaya layanan</legend>
+                  <p className="mb-3 text-[11px] leading-relaxed text-tinta-lemah">
+                    Markup menambah harga pre-order. Biaya layanan memakai persen bila diisi, jika tidak memakai nilai tetap.
+                    Isi 0 untuk menonaktifkan. Semua hanya berlaku untuk pre-order, bukan transaksi kasir.
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div><label htmlFor="s-markup-persen">Markup persen</label><input id="s-markup-persen" type="number" min={0} max={100} value={pengaturan.markup_persen ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, markup_persen: e.target.value })} /></div>
+                    <div><label htmlFor="s-markup-min">Markup minimum</label><input id="s-markup-min" type="number" min={0} value={pengaturan.markup_min ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, markup_min: e.target.value })} /></div>
+                    <div><label htmlFor="s-markup-maks">Markup maksimum</label><input id="s-markup-maks" type="number" min={0} value={pengaturan.markup_maks ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, markup_maks: e.target.value })} /><p className="mt-1 text-[10px] text-tinta-lemah">0 berarti tanpa batas.</p></div>
+                    <div><label htmlFor="s-layanan-tetap">Layanan tetap</label><input id="s-layanan-tetap" type="number" min={0} value={pengaturan.layanan_tetap ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_tetap: e.target.value })} /></div>
+                    <div><label htmlFor="s-layanan-persen">Layanan persen</label><input id="s-layanan-persen" type="number" min={0} max={100} value={pengaturan.layanan_persen ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_persen: e.target.value })} /></div>
+                    <div><label htmlFor="s-layanan-min">Layanan minimum</label><input id="s-layanan-min" type="number" min={0} value={pengaturan.layanan_min ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_min: e.target.value })} /></div>
+                    <div><label htmlFor="s-layanan-maks">Layanan maksimum</label><input id="s-layanan-maks" type="number" min={0} value={pengaturan.layanan_maks ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_maks: e.target.value })} /><p className="mt-1 text-[10px] text-tinta-lemah">0 berarti tanpa batas.</p></div>
+                  </div>
+                </fieldset>
                 <div><label className="flex items-center gap-2 text-xs text-tinta-lemah">
                   <input type="checkbox" className="centang-kecil" checked={pengaturan.ppn_aktif === "true"}
                     onChange={(e) => setPengaturan({ ...pengaturan, ppn_aktif: e.target.checked ? "true" : "false" })} />
