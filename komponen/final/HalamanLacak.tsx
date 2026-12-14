@@ -49,6 +49,9 @@ export default function HalamanLacak({
     const kontrol = new AbortController();
     pengendali.current = kontrol;
     setLoading(true); setPesan(""); setHasil(null);
+    // Status formulir pelanggan direset untuk pesanan baru.
+    setUlasanTerkirim(false); setKonfirmasiPrivasi(false); setFotoUlasan("");
+    setKomentar(""); setRating(5); setMember(null);
     try {
       const data = await fetch(`/api/lacak?kode=${encodeURIComponent(kode.trim())}`, {
         signal: kontrol.signal,
@@ -88,6 +91,8 @@ export default function HalamanLacak({
     const kontrol = new AbortController();
     pengendali.current = kontrol;
     setKode(kodeAwal); setHasil(null); setPesan(""); setLoading(true);
+    setUlasanTerkirim(false); setKonfirmasiPrivasi(false); setFotoUlasan("");
+    setKomentar(""); setRating(5); setMember(null);
     void fetch(`/api/lacak?kode=${encodeURIComponent(kodeAwal)}`, { signal: kontrol.signal })
       .then(ambilJson<Hasil>)
       .then(setHasil)

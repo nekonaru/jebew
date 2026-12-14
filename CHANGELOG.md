@@ -1,5 +1,13 @@
 # Riwayat Perubahan
 
+## final-v8.17.0
+
+Perbaikan state halaman lacak.
+
+### Perbaikan
+
+- Saat mencari pesanan lain, status ulasan terkirim, konfirmasi privasi, foto, komentar, rating, dan kartu member direset. Sebelumnya hasil pesanan sebelumnya bisa terbawa.
+
 ## final-v8.16.0
 
 Rincian biaya yang lebih terlihat.
