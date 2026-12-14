@@ -1264,6 +1264,12 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               {kodePromo && <div className="flex justify-between gap-3"><dt>Promo</dt><dd className="font-semibold text-tinta">{kodePromo}</dd></div>}
               {diskonPoin > 0 && <div className="flex justify-between gap-3"><dt>Poin</dt><dd className="font-semibold text-tinta">{poinDipakai} poin</dd></div>}
               {kodeUndangan && <div className="flex justify-between gap-3"><dt>Undangan</dt><dd className="font-semibold text-tinta">{kodeUndangan}</dd></div>}
+              {(ringkasanServer?.markup ?? markupPerkiraan) > 0 && (
+                <div className="flex justify-between gap-3"><dt>Markup pre-order</dt><dd className="font-semibold text-tinta">{formatRupiah(ringkasanServer?.markup ?? markupPerkiraan)}</dd></div>
+              )}
+              {(ringkasanServer?.layanan ?? layananPerkiraan) > 0 && (
+                <div className="flex justify-between gap-3"><dt>Biaya layanan</dt><dd className="font-semibold text-tinta">{formatRupiah(ringkasanServer?.layanan ?? layananPerkiraan)}</dd></div>
+              )}
               <div className="flex justify-between gap-3"><dt>Bayar</dt><dd className="font-semibold text-tinta">{metodeBayar === "tunai" ? "Tunai" : metodeBayar === "qris" ? "QRIS" : `Transfer${buktiBayar ? `, ${buktiBayar}` : ""}`}</dd></div>
               <div className="flex justify-between gap-3 border-t border-garis pt-2 text-sm"><dt className="font-semibold text-tinta">Total bayar</dt><dd className="font-bold text-utama">{formatRupiah(totalAkhir)}</dd></div>
             </dl>

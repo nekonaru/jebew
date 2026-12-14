@@ -11,6 +11,7 @@ type Preorder = {
   id: number; kode: string; kode_lacak: string; nama_pelanggan: string; whatsapp: string;
   waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null;
   dibuat_pada: string; total: number;
+  diskon?: number; markup?: number; biaya_layanan?: number; ongkir?: number; pajak?: number;
   items: { menu_id: number; nama_menu: string; nama_varian: string; jumlah: number; subtotal: number }[];
 };
 
@@ -161,6 +162,17 @@ export default function HalamanPreorder() {
                   <li key={i} className="flex justify-between gap-2">
                     <span>{it.nama_menu}{it.nama_varian ? ` (${it.nama_varian})` : ""} x{it.jumlah}</span>
                     <span>{formatRupiah(it.subtotal)}</span>
+                  </li>
+                ))}
+                {[
+                  { label: "Markup", nilai: Number(p.markup ?? 0) },
+                  { label: "Diskon", nilai: -Number(p.diskon ?? 0) },
+                  { label: "Layanan", nilai: Number(p.biaya_layanan ?? 0) },
+                  { label: "Ongkir", nilai: Number(p.ongkir ?? 0) },
+                  { label: "PPN", nilai: Number(p.pajak ?? 0) },
+                ].filter((b) => b.nilai !== 0).map((b) => (
+                  <li key={b.label} className="flex justify-between text-xs text-tinta-lemah">
+                    <span>{b.label}</span><span>{formatRupiah(b.nilai)}</span>
                   </li>
                 ))}
                 <li className="flex justify-between border-t border-garis pt-2 font-semibold">

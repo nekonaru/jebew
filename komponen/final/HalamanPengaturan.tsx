@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ambilJson } from "@/komponen/api-klien.ts";
-import { tanggalHariIni } from "@/lib/format.ts";
+import { formatRupiah, tanggalHariIni } from "@/lib/format.ts";
+import { hitungLayanan, hitungMarkup } from "@/lib/inti-final.ts";
 import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
 
 type Pengaturan = Record<string, string>;
@@ -321,6 +322,26 @@ export default function HalamanPengaturan() {
                     <div><label htmlFor="s-layanan-min">Layanan minimum</label><input id="s-layanan-min" type="number" min={0} value={pengaturan.layanan_min ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_min: e.target.value })} /></div>
                     <div><label htmlFor="s-layanan-maks">Layanan maksimum</label><input id="s-layanan-maks" type="number" min={0} value={pengaturan.layanan_maks ?? "0"} onChange={(e) => setPengaturan({ ...pengaturan, layanan_maks: e.target.value })} /><p className="mt-1 text-[10px] text-tinta-lemah">0 berarti tanpa batas.</p></div>
                   </div>
+                  {(() => {
+                    const subtotal = 20000;
+                    const m = hitungMarkup(subtotal, {
+                      persen: Number(pengaturan.markup_persen ?? 0),
+                      min: Number(pengaturan.markup_min ?? 0),
+                      maks: Number(pengaturan.markup_maks ?? 0),
+                    });
+                    const l = hitungLayanan(subtotal + m, {
+                      tetap: Number(pengaturan.layanan_tetap ?? 0),
+                      persen: Number(pengaturan.layanan_persen ?? 0),
+                      min: Number(pengaturan.layanan_min ?? 0),
+                      maks: Number(pengaturan.layanan_maks ?? 0),
+                    });
+                    return (
+                      <p className="mt-3 rounded-lg bg-latar px-3 py-2 text-[11px] text-tinta-lemah">
+                        Contoh pesanan {formatRupiah(subtotal)}: markup {formatRupiah(m)},
+                        layanan {formatRupiah(l)}, total {formatRupiah(subtotal + m + l)}.
+                      </p>
+                    );
+                  })()}
                 </fieldset>
                 <div><label className="flex items-center gap-2 text-xs text-tinta-lemah">
                   <input type="checkbox" className="centang-kecil" checked={pengaturan.ppn_aktif === "true"}

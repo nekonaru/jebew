@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.16.0
+
+Rincian biaya yang lebih terlihat.
+
+### Perbaikan
+
+- Ringkasan "Periksa pesanan" menampilkan markup dan biaya layanan.
+- Kartu pre-order admin menampilkan rincian markup, diskon, layanan, ongkir, dan PPN.
+- Pengaturan markup menampilkan contoh langsung untuk pesanan Rp20.000.
+
 ## final-v8.15.0
 
 Markup pre-order dan biaya layanan yang bisa diatur pemilik.
