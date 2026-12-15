@@ -25,6 +25,7 @@ export default function LayarDapur() {
   const [daftar, setDaftar] = useState<Preorder[]>([]);
   const [sekarang, setSekarang] = useState(Date.now());
   const [dipanggil, setDipanggil] = useState<number | null>(null);
+  const [selesaiId, setSelesaiId] = useState<number | null>(null);
 
   const muat = useCallback(async () => {
     try {
@@ -41,12 +42,13 @@ export default function LayarDapur() {
     return () => { clearInterval(t); clearInterval(j); };
   }, [muat]);
 
-  async function lanjut(id: number, status: string) {
+  async function lanjut(id: number, status: string, metode?: "tunai" | "qris" | "transfer") {
     try {
       await fetch("/api/preorder", {
         method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(status === "selesai" ? { id, status, metode: "tunai" } : { id, status }),
+        body: JSON.stringify(status === "selesai" ? { id, status, metode: metode ?? "tunai" } : { id, status }),
       });
+      setSelesaiId(null);
       void muat();
     } catch { /* abaikan */ }
   }
@@ -97,8 +99,31 @@ export default function LayarDapur() {
                           {dipanggil === p.id ? "Sedang dipanggil" : "Panggil pelanggan"}
                         </Tombol>
                       )}
-                      <Tombol kelas={`mt-3 w-full ${dipanggil === p.id ? "ring-4 ring-aksen" : ""}`}
-                        onClick={() => void lanjut(p.id, k.berikut)}>{k.aksi}</Tombol>
+                      {k.status === "siap" ? (
+                        selesaiId === p.id ? (
+                          <div className="mt-3 rounded-xl border border-garis p-3">
+                            <p className="mb-2 text-xs font-semibold text-tinta-lemah">Pilih metode bayar</p>
+                            <div className="grid grid-cols-3 gap-2">
+                              {(["tunai", "qris", "transfer"] as const).map((m) => (
+                                <button key={m} type="button"
+                                  onClick={() => void lanjut(p.id, "selesai", m)}
+                                  className="rounded-lg bg-utama px-2 py-2 text-xs font-semibold text-white hover:bg-utama-gelap">
+                                  {m === "tunai" ? "Tunai" : m === "qris" ? "QRIS" : "Transfer"}
+                                </button>
+                              ))}
+                            </div>
+                            <button type="button" onClick={() => setSelesaiId(null)}
+                              className="mt-2 w-full text-center text-[11px] font-semibold text-tinta-lemah hover:underline">
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <Tombol kelas="mt-3 w-full" onClick={() => setSelesaiId(p.id)}>Selesai</Tombol>
+                        )
+                      ) : (
+                        <Tombol kelas={`mt-3 w-full ${dipanggil === p.id ? "ring-4 ring-aksen" : ""}`}
+                          onClick={() => void lanjut(p.id, k.berikut)}>{k.aksi}</Tombol>
+                      )}
                     </article>
                   );
                 })}

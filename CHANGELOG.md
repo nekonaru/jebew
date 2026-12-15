@@ -1,5 +1,13 @@
 # Riwayat Perubahan
 
+## final-v8.18.0
+
+Perbaikan pencatatan pembayaran di layar dapur.
+
+### Perbaikan
+
+- Di layar dapur penuh, menyelesaikan pesanan kini meminta metode bayar Tunai, QRIS, atau Transfer. Sebelumnya selalu tercatat tunai.
+
 ## final-v8.17.0
 
 Perbaikan state halaman lacak.
