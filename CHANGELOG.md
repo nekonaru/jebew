@@ -1,5 +1,14 @@
 # Riwayat Perubahan
 
+## final-v8.24.0
+
+Aksesibilitas pilihan bintang ulasan.
+
+### Perbaikan
+
+- Cincin fokus terlihat saat bintang dipilih dengan keyboard.
+- Ukuran sentuh tiap bintang menjadi 44 px.
+
 ## final-v8.23.0
 
 Kontrol keranjang yang lebih jelas.

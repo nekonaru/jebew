@@ -111,7 +111,8 @@ export default function UlasanPelanggan({ ulasan }: { ulasan: Ulasan[] }) {
               <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-tinta-lemah">Penilaian</legend>
               <div className="flex flex-row-reverse justify-end gap-1" aria-label="Pilih bintang">
                 {[5, 4, 3, 2, 1].map((n) => (
-                  <label key={n} className="cursor-pointer text-2xl leading-none text-aksen">
+                  <label key={n}
+                    className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-2xl leading-none text-aksen has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-aksen">
                     <input type="radio" name="rating-ulasan" value={n} className="visually-hidden"
                       checked={rating === n} onChange={() => setRating(n)} />
                     <span aria-hidden="true" className={n <= rating ? "" : "text-garis"}>★</span>
