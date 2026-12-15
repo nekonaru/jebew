@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.22.0
+
+Formulir checkout yang lebih ringkas.
+
+### Perbaikan
+
+- **Opsi tambahan dilipat.** Promo, poin, catatan, dan ingat kontak berada dalam satu bagian yang bisa dibuka, dengan penanda bila ada isian.
+- **Kolom wajib tampil lebih dulu:** jenis pesanan, metode bayar, dan waktu ambil.
+- **Tata letak checkout lebih pendek di ponsel**, sehingga pelanggan tidak perlu menggulir panjang sebelum menemukan tombol kirim.
+
 ## final-v8.21.0
 
 Pemolesan tampilan mobile untuk konsumen dan panel.

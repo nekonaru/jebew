@@ -1127,11 +1127,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               {kesalahan.whatsapp && <p id="p-wa-galat" className="mt-1 text-xs text-bahaya">{kesalahan.whatsapp}</p>}
             </div>
           </div>
-          <label className="flex items-start gap-2 text-xs text-tinta-lemah">
-            <input type="checkbox" className="centang-kecil" checked={ingatKontak}
-              onChange={(e) => setIngatKontak(e.target.checked)} />
-            <span><span className="mr-1 rounded-full bg-latar px-1.5 py-0.5 text-[9px] font-bold text-tinta-lemah">Opsional</span> Ingat nama dan WhatsApp di perangkat ini.</span>
-          </label>
           <fieldset className="rounded-xl border border-garis p-4">
             <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Jenis pesanan</legend>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -1226,20 +1221,6 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               Pesanan besar, {jumlahItem} porsi. Admin akan menghubungi untuk konfirmasi jumlah dan waktu.
             </p>
           )}
-          <fieldset className="rounded-xl border border-garis p-4">
-            <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Promo dan poin, opsional</legend>
-            <div className="flex gap-2">
-              <input id="p-promo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={kodePromo} onChange={(e) => setKodePromo(e.target.value)} placeholder="Kode promo" aria-label="Kode promo" />
-              <Tombol jenis="sekunder" kelas="min-h-[46px] px-3 text-xs" onClick={() => void cekPromo()}>Cek</Tombol>
-            </div>
-            <div className="mt-3">
-              <label htmlFor="p-poin">Pakai poin, saldo {saldoPoin} poin, tingkat {tingkatPoin}</label>
-              <input id="p-poin" type="number" min={0} step={100} max={saldoPoin} value={poinDipakai}
-                onChange={(e) => setPoinDipakai(e.target.value)} placeholder="Kelipatan 100 poin" />
-              <p className="mt-1 text-[11px] text-tinta-lemah">100 poin menjadi diskon 5.000 rupiah.</p>
-            </div>
-            {infoDiskon && <p className="mt-2 text-xs font-semibold text-utama">{infoDiskon}</p>}
-          </fieldset>
           <div className="rounded-xl border border-garis bg-latar/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Waktu ambil</p>
@@ -1263,10 +1244,39 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               {kesalahan.waktu && <p id="p-waktu-galat" role="alert" className="mt-2 text-xs text-bahaya">{kesalahan.waktu}</p>}
             </div>
           </div>
-          <div>
-            <label htmlFor="p-catatan">Catatan (opsional)</label>
-            <textarea id="p-catatan" maxLength={300} rows={2} value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Misalnya: level pedas 2, tanpa daun bawang" />
-          </div>
+          <details className="rounded-xl border border-garis px-4 py-3">
+            <summary className="cursor-pointer text-sm font-semibold text-utama">
+              Opsi tambahan: promo, poin, catatan
+              {(kodePromo || poinDipakai || catatan) && (
+                <span className="ml-2 rounded-full bg-latar px-2 py-0.5 text-[10px] font-bold text-tinta-lemah">ada isian</span>
+              )}
+            </summary>
+            <div className="mt-4 space-y-4">
+              <fieldset className="rounded-xl border border-garis p-4">
+                <legend className="px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-utama">Promo dan poin</legend>
+                <div className="flex gap-2">
+                  <input id="p-promo" autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={kodePromo} onChange={(e) => setKodePromo(e.target.value)} placeholder="Kode promo" aria-label="Kode promo" />
+                  <Tombol jenis="sekunder" kelas="min-h-[46px] px-3 text-xs" onClick={() => void cekPromo()}>Cek</Tombol>
+                </div>
+                <div className="mt-3">
+                  <label htmlFor="p-poin">Pakai poin, saldo {saldoPoin} poin, tingkat {tingkatPoin}</label>
+                  <input id="p-poin" type="number" min={0} step={100} max={saldoPoin} value={poinDipakai}
+                    onChange={(e) => setPoinDipakai(e.target.value)} placeholder="Kelipatan 100 poin" />
+                  <p className="mt-1 text-[11px] text-tinta-lemah">100 poin menjadi diskon 5.000 rupiah.</p>
+                </div>
+                {infoDiskon && <p className="mt-2 text-xs font-semibold text-utama">{infoDiskon}</p>}
+              </fieldset>
+              <div>
+                <label htmlFor="p-catatan">Catatan (opsional)</label>
+                <textarea id="p-catatan" maxLength={300} rows={2} value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Misalnya: level pedas 2, tanpa daun bawang" />
+              </div>
+              <label className="flex items-start gap-2 text-xs text-tinta-lemah">
+                <input type="checkbox" className="centang-kecil" checked={ingatKontak}
+                  onChange={(e) => setIngatKontak(e.target.checked)} />
+                <span>Ingat nama dan WhatsApp di perangkat ini untuk pesanan berikutnya.</span>
+              </label>
+            </div>
+          </details>
           <details className="rounded-xl border border-garis bg-latar/60 px-4 py-3">
             <summary className="cursor-pointer text-sm font-semibold text-utama">Periksa pesanan sebelum kirim</summary>
             <dl className="mt-3 space-y-1 text-xs text-tinta-lemah">
