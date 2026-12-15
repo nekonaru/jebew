@@ -399,7 +399,7 @@ export default function HalamanPengaturan() {
           <Kartu>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Pengguna</h2>
-              <Tombol onClick={() => bukaPengguna()} kelas="min-h-[38px] px-3 text-xs">Tambah</Tombol>
+              <Tombol onClick={() => bukaPengguna()} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Tambah</Tombol>
             </div>
             <ul className="mt-4 space-y-2">
               {pengguna.map((u) => (
@@ -417,8 +417,8 @@ export default function HalamanPengaturan() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Slot pre-order</h2>
               <div className="flex gap-2">
-                <Tombol onClick={() => setDialog("massal")} kelas="min-h-[38px] px-3 text-xs" jenis="sekunder">Buat massal</Tombol>
-                <Tombol onClick={() => setDialog("slot")} kelas="min-h-[38px] px-3 text-xs">Tambah slot</Tombol>
+                <Tombol onClick={() => setDialog("massal")} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" jenis="sekunder">Buat massal</Tombol>
+                <Tombol onClick={() => setDialog("slot")} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Tambah slot</Tombol>
               </div>
             </div>
             <ul className="mt-4 space-y-2">

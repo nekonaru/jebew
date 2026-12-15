@@ -33,6 +33,10 @@ const NAV: ItemNav[] = [
 
 const GRUP = ["Utama", "Operasional", "Keuangan", "Pengaturan"];
 const NAV_BAWAH = ["/admin", "/admin/kasir", "/admin/preorder", "/admin/dapur", "/admin/menu"];
+const LABEL_PENDEK: Record<string, string> = {
+  "/admin": "Ringkasan", "/admin/kasir": "Kasir", "/admin/preorder": "Pre-order",
+  "/admin/dapur": "Dapur", "/admin/menu": "Menu",
+};
 const HANYA_PEMILIK = [
   "/admin/master", "/admin/pengaturan", "/admin/laporan", "/admin/keuangan", "/admin/lanjutan",
 ];
@@ -150,11 +154,8 @@ export default function Panel({
         </aside>
 
         <div className="min-w-0">
-          <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-garis bg-permukaan/95 px-5 py-3 backdrop-blur">
-            <div className="lg:hidden">
-              <p className="font-judul text-sm font-bold uppercase tracking-[0.14em]">Mie Jebew</p>
-            </div>
-            <div className="ml-auto flex items-center gap-4">
+          <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-garis bg-permukaan/95 px-4 py-2.5 backdrop-blur sm:gap-4 sm:px-5 sm:py-3">
+            <div className="ml-auto flex items-center gap-2 sm:gap-4">
               <Link href="/admin/dapur" className="relative hidden text-sm font-semibold text-tinta-lemah hover:text-utama sm:inline-flex">
                 Notifikasi
                 {jumlahNotif > 0 && (
@@ -170,8 +171,9 @@ export default function Panel({
                 <span className="hidden sm:inline">Cari halaman</span>
                 <kbd className="hidden rounded-md bg-latar px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</kbd>
               </button>
-              <Link href="/" className="text-sm font-semibold text-utama hover:underline">Lihat website</Link>
-              <button onClick={() => void keluar()} className="text-sm text-tinta-lemah lg:hidden">Keluar</button>
+              <Link href="/" className="hidden text-sm font-semibold text-utama hover:underline sm:inline">Lihat website</Link>
+              <button onClick={() => void keluar()}
+                className="rounded-lg border border-garis px-2.5 py-1.5 text-xs font-semibold text-tinta-lemah lg:hidden">Keluar</button>
               <span className="hidden text-sm text-tinta-lemah sm:inline">{nama}</span>
             </div>
           </header>
@@ -193,7 +195,7 @@ export default function Panel({
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current stroke-2">
                 <path d={n.ikon} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="truncate px-1">{n.label}</span>
+              <span className="truncate px-1">{LABEL_PENDEK[n.href] ?? n.label}</span>
             </Link>
           );
         })}

@@ -115,7 +115,7 @@ export default function HalamanPreorder() {
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filter status">
         {STATUS.map((s) => (
           <Tombol key={s} onClick={() => setFilter(s)} ditekan={filter === s}
-            jenis={filter === s ? "utama" : "sekunder"} kelas="min-h-[38px] px-3 capitalize">{s}</Tombol>
+            jenis={filter === s ? "utama" : "sekunder"} kelas="min-h-[44px] sm:min-h-[38px] px-3 capitalize">{s}</Tombol>
         ))}
       </div>
 
@@ -184,13 +184,13 @@ export default function HalamanPreorder() {
 
               {(p.status === "baru" || p.status === "diproses" || p.status === "siap") && (
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {p.status === "baru" && <Tombol onClick={() => void ubah(p.id, "diproses")} jenis="sekunder" kelas="min-h-[38px] px-3 text-xs">Proses</Tombol>}
-                  {p.status === "diproses" && <Tombol onClick={() => void ubah(p.id, "siap")} jenis="sukses" kelas="min-h-[38px] px-3 text-xs">Tandai siap</Tombol>}
+                  {p.status === "baru" && <Tombol onClick={() => void ubah(p.id, "diproses")} jenis="sekunder" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Proses</Tombol>}
+                  {p.status === "diproses" && <Tombol onClick={() => void ubah(p.id, "siap")} jenis="sukses" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Tandai siap</Tombol>}
                   {peran !== "dapur" && (
-                    <Tombol onClick={() => void ubah(p.id, "selesai")} jenis="sukses" kelas="min-h-[38px] px-3 text-xs">Selesaikan</Tombol>
+                    <Tombol onClick={() => void ubah(p.id, "selesai")} jenis="sukses" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Selesaikan</Tombol>
                   )}
                   {p.status !== "siap" && (
-                    <Tombol onClick={() => void ubah(p.id, "batal")} jenis="hapus" kelas="min-h-[38px] px-3 text-xs">Batalkan</Tombol>
+                    <Tombol onClick={() => void ubah(p.id, "batal")} jenis="hapus" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Batalkan</Tombol>
                   )}
                 </div>
               )}

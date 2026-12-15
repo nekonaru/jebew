@@ -137,6 +137,18 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   const [diperbarui, setDiperbarui] = useState(awal.diperbarui ?? "");
 
   const etagRef = useRef("");
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // Tinggi header dipakai bilah filter lengket agar tidak menumpuk atau bercelah.
+    const el = headerRef.current;
+    if (!el) return;
+    const atur = () => document.documentElement.style.setProperty("--tinggi-header", `${el.offsetHeight}px`);
+    atur();
+    const pengamat = new ResizeObserver(atur);
+    pengamat.observe(el);
+    return () => pengamat.disconnect();
+  }, []);
   const muat = useCallback(async () => {
     try {
       const jawaban = await fetch("/api/dashboard", {
@@ -665,26 +677,27 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-garis bg-permukaan/95 backdrop-blur">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-garis bg-permukaan/95 backdrop-blur">
         <div className="h-0.5 bg-gradient-to-r from-utama via-aksen to-utama" aria-hidden="true" />
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/jebew-icon.svg" alt="" width={42} height={42} />
-            <div className="h-8 w-px bg-garis" aria-hidden="true" />
-            <div>
-              <p className="font-judul text-[17px] font-bold uppercase leading-none tracking-[0.12em] text-tinta">Mie Jebew</p>
-              <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.2em] text-utama">Chili Oil & Wonton</p>
-              <p className="mt-0.5 text-[10px] text-tinta-lemah">{data.pengaturan.nama_usaha ?? "Warung Kak Ikaa"}</p>
+            <img src="/assets/jebew-icon.svg" alt="" width={42} height={42}
+              className="h-9 w-9 sm:h-[42px] sm:w-[42px]" />
+            <div className="hidden h-8 w-px bg-garis sm:block" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="font-judul text-[15px] font-bold uppercase leading-none tracking-[0.12em] text-tinta sm:text-[17px]">Mie Jebew</p>
+              <p className="mt-1 hidden text-[9px] font-bold uppercase tracking-[0.2em] text-utama sm:block">Chili Oil & Wonton</p>
+              <p className="mt-0.5 truncate text-[10px] text-tinta-lemah">{data.pengaturan.nama_usaha ?? "Warung Kak Ikaa"}</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <div className="group relative flex items-center">
               <button type="button" aria-describedby="info-jam-buka"
                 className="flex items-center gap-1.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                 <span className={`h-2 w-2 rounded-full ${tokoBuka ? "bg-sukses" : "bg-bahaya"}`} aria-hidden="true" />
                 <span className="text-xs font-semibold text-tinta">{statusTokoSaatIni.label}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-tinta-lemah">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="hidden h-3.5 w-3.5 text-tinta-lemah sm:block">
                   <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
                   <path d="M12 11v5m0-8h.01" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -707,7 +720,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 className="flex items-center gap-1.5 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aksen">
                 <span className={`h-2 w-2 rounded-full ${preorderBuka ? "bg-aksen" : "bg-bahaya"}`} aria-hidden="true" />
                 <span className="text-[10px] font-semibold text-tinta sm:text-xs">{statusPreorderSaatIni.label}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 text-tinta-lemah">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="hidden h-3.5 w-3.5 text-tinta-lemah sm:block">
                   <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
                   <path d="M12 11v5m0-8h.01" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -728,7 +741,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </div>
             <button type="button" onClick={() => setDialogKeranjang(true)}
               aria-label={`Lihat keranjang, ${jumlahItem} item`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-garis bg-white text-tinta transition-colors duration-[var(--gerak-cepat)] hover:border-utama/40">
+              className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-garis bg-white text-tinta transition-colors duration-[var(--gerak-cepat)] hover:border-utama/40">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="10" cy="20" r="1" fill="currentColor" /><circle cx="18" cy="20" r="1" fill="currentColor" /></svg>
               {jumlahItem > 0 && (
                 <span key={jumlahItem} className="animasi-pop absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-utama px-1 text-[10px] font-bold text-white">{jumlahItem}</span>
@@ -738,7 +751,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
         </div>
       </header>
 
-      <main id="konten-utama" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-16">
+      <main id="konten-utama" tabIndex={-1} className={`mx-auto max-w-6xl px-4 ${jumlahItem > 0 ? "pb-28" : "pb-16"}`}>
         <section className="animasi-muncul relative my-7 overflow-hidden rounded-kartu border border-garis bg-permukaan px-6 py-9 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
@@ -845,7 +858,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             <span className="rounded-full border border-garis bg-permukaan px-3 py-1.5 text-xs font-semibold text-tinta-lemah">{tersaring.length} menu</span>
           </div>
 
-          <div className="sticky top-[86px] z-20 -mx-4 border-y border-garis bg-latar/95 px-4 py-3 shadow-[0_6px_16px_rgba(43,28,22,0.04)] backdrop-blur">
+          <div className="sticky top-[var(--tinggi-header)] z-20 -mx-4 border-y border-garis bg-latar/95 px-4 py-3 shadow-[0_6px_16px_rgba(43,28,22,0.04)] backdrop-blur">
             <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Filter kategori">
               {["Semua", ...daftarKategori].map((k) => (
                 <button key={k} type="button" aria-pressed={kategori === k} onClick={() => setKategori(k)}

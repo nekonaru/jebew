@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.21.0
+
+Pemolesan tampilan mobile untuk konsumen dan panel.
+
+### Perbaikan
+
+- **Header konsumen lebih ringkas** di ponsel: logo kecil, tagline disembunyikan, ikon info dipangkas, dan tombol keranjang 44 px.
+- **Bilah filter lengket memakai tinggi header sebenarnya** lewat variabel CSS, tidak lagi offset tetap.
+- **Konten tidak tertutup bilah keranjang.** Padding bawah bertambah saat keranjang berisi.
+- **Tanggal kalender dan panah bulan 44 px** di layar sentuh.
+- **Header panel disederhanakan**: merek ganda dihapus, tombol Keluar lebih kompak, "Lihat website" hanya di layar cukup lebar.
+- **Label navigasi bawah dipendekkan** agar tidak terpotong.
+- **Tabel lebar diberi petunjuk geser** di ponsel.
+- **Tombol aksi kecil** di pre-order, dapur, pengaturan, dan fitur lanjutan naik ke 44 px di ponsel.
+
 ## final-v8.20.0
 
 Pencarian panel di ponsel dan umpan balik keranjang.

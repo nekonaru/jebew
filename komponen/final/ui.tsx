@@ -127,8 +127,13 @@ export function Pesan({ teks, jenis = "info" }: { teks: string; jenis?: "info" |
 
 export function Tabel({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-kartu border border-garis bg-permukaan">
-      <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
+    <div className="overflow-hidden rounded-kartu border border-garis bg-permukaan">
+      <p className="border-b border-garis bg-latar px-4 py-1.5 text-[10px] text-tinta-lemah sm:hidden">
+        Geser tabel ke samping untuk melihat semua kolom.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
+      </div>
     </div>
   );
 }

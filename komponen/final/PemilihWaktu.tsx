@@ -87,7 +87,7 @@ export default function PemilihWaktu({
       <div className="rounded-xl border border-garis bg-permukaan p-3">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => gesihBulan(-1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-garis text-tinta transition hover:bg-latar"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-garis text-tinta transition hover:bg-latar sm:h-8 sm:w-8"
             aria-label="Bulan sebelumnya">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
               <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -95,7 +95,7 @@ export default function PemilihWaktu({
           </button>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-tinta">{bulan}</p>
           <button type="button" onClick={() => gesihBulan(1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-garis text-tinta transition hover:bg-latar"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-garis text-tinta transition hover:bg-latar sm:h-8 sm:w-8"
             aria-label="Bulan berikutnya">
             <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
               <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
@@ -118,7 +118,7 @@ export default function PemilihWaktu({
                 aria-pressed={dipilih}
                 aria-label={`Tanggal ${formatTanggal(tanggalItem)}${tanggalLibur ? ", hari libur" : lampau ? ", sudah lewat" : ""}`}
                 onClick={() => { onTanggal(tanggalItem); onJam(""); onSlot(""); }}
-                className={`relative flex h-9 items-center justify-center rounded-lg text-xs font-semibold transition ${
+                className={`relative flex h-11 items-center justify-center rounded-lg text-xs font-semibold transition sm:h-9 ${
                   dipilih ? "bg-utama text-white" : "text-tinta hover:bg-latar disabled:text-stone-400"
                 } ${tanggalLibur ? "line-through" : ""}`}>
                 {Number(tanggalItem.slice(8))}

@@ -186,16 +186,16 @@ export default function HalamanDapur() {
                     <p className="mt-2 text-sm font-semibold text-utama">{formatRupiah(p.total)}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {p.status === "baru" && (
-                        <Tombol nonaktif={sibuk} kelas="min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "diproses")}>Proses</Tombol>
+                        <Tombol nonaktif={sibuk} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "diproses")}>Proses</Tombol>
                       )}
                       {p.status === "diproses" && (
-                        <Tombol jenis="sukses" nonaktif={sibuk} kelas="min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "siap")}>Tandai siap</Tombol>
+                        <Tombol jenis="sukses" nonaktif={sibuk} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "siap")}>Tandai siap</Tombol>
                       )}
                       {p.status === "siap" && (
-                        <Tombol nonaktif={sibuk} kelas="min-h-[38px] px-3 text-xs" onClick={() => { setMetode("tunai"); setSelesaiId(p.id); }}>Selesai</Tombol>
+                        <Tombol nonaktif={sibuk} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => { setMetode("tunai"); setSelesaiId(p.id); }}>Selesai</Tombol>
                       )}
-                      <Tombol jenis="hapus" nonaktif={sibuk} kelas="min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "batal")}>Batal</Tombol>
-                      <Tombol jenis="sekunder" kelas="min-h-[38px] px-3 text-xs"
+                      <Tombol jenis="hapus" nonaktif={sibuk} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void ubah(p.id, "batal")}>Batal</Tombol>
+                      <Tombol jenis="sekunder" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs"
                         onClick={() => { setLabel(p); setTimeout(() => window.print(), 50); }}>Cetak label</Tombol>
                     </div>
                   </article>

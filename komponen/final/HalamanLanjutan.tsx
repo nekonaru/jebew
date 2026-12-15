@@ -277,7 +277,7 @@ export default function HalamanLanjutan() {
         className="mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
         {TAB.map((nama) => (
           <Tombol key={nama} onClick={() => setTab(nama)} jenis={tab === nama ? "utama" : "sekunder"}
-            ditekan={tab === nama} kelas="min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
+            ditekan={tab === nama} kelas="min-h-[44px] sm:min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
         ))}
       </div>
 
@@ -285,7 +285,7 @@ export default function HalamanLanjutan() {
         <Kartu>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Promo</h2>
-            <Tombol onClick={() => setDialog(true)} kelas="min-h-[38px] px-3 text-xs">Tambah promo</Tombol>
+            <Tombol onClick={() => setDialog(true)} kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs">Tambah promo</Tombol>
           </div>
           <ul className="mt-4 space-y-2">
             {data.map((p) => (
@@ -328,8 +328,8 @@ export default function HalamanLanjutan() {
                 <div className="flex items-center gap-2"><Badge>{String(u.rating)} bintang</Badge><span className="text-xs text-tinta-lemah">{String(u.kode_lacak)}</span></div>
                 <p className="mt-2">{String(u.komentar) || "(tanpa komentar)"}</p>
                 <div className="mt-3 flex gap-2">
-                  <Tombol jenis="sukses" kelas="min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "diterima")}>Terima</Tombol>
-                  <Tombol jenis="hapus" kelas="min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "ditolak")}>Tolak</Tombol>
+                  <Tombol jenis="sukses" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "diterima")}>Terima</Tombol>
+                  <Tombol jenis="hapus" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "ditolak")}>Tolak</Tombol>
                 </div>
               </li>
             ))}
@@ -484,10 +484,10 @@ export default function HalamanLanjutan() {
                   <span className="text-xs text-tinta-lemah">{String(p.supplier ?? "Tanpa supplier")} - {Number(p.jumlah_item)} item - {formatRupiah(Number(p.total))}</span>
                   {p.status === "draft" && (
                     <Tombol jenis="sekunder" onClick={() => void kirimOperasional({ aksi: "kirim_po", id: Number(p.id) }, "Purchase order dikirim.")}
-                      kelas="ml-auto min-h-[38px] px-3 text-xs">Kirim</Tombol>
+                      kelas="ml-auto min-h-[44px] sm:min-h-[38px] px-3 text-xs">Kirim</Tombol>
                   )}
                   {p.status === "dikirim" && (
-                    <Tombol onClick={() => void terimaPO(Number(p.id))} kelas="ml-auto min-h-[38px] px-3 text-xs">Terima</Tombol>
+                    <Tombol onClick={() => void terimaPO(Number(p.id))} kelas="ml-auto min-h-[44px] sm:min-h-[38px] px-3 text-xs">Terima</Tombol>
                   )}
                 </li>
               ))}
