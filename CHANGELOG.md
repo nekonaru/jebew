@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.28.0
+
+Mode malam panel dan pengelompokan Fitur lanjutan.
+
+### Fitur baru
+
+- **Mode malam panel.** Tombol di header mengganti tema terang dan gelap. Pilihan tersimpan di perangkat. Warna netral kini memakai variabel CSS sehingga tema berganti tanpa menyentuh setiap komponen.
+- **Fitur lanjutan dikelompokkan.** Empat belas tab dibagi menjadi enam grup: Pesanan, Jadwal, Stok, Keuangan, Harian, dan Konten, dengan sub-tab di bawahnya.
+
+### Perbaikan
+
+- **Layar dapur tetap gelap** di kedua tema, karena memakai warna merek tetap, bukan warna tema.
+- **Chip grup aktif** memakai warna utama agar tetap terbaca di mode malam.
+- Seluruh halaman panel tetap 100/100 di Lighthouse pada mode terang maupun gelap.
+
 ## final-v8.27.0
 
 Penyempurnaan visual panel dan konsumen.

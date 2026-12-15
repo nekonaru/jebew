@@ -18,7 +18,7 @@ export function Tombol({
 }) {
   const gaya = {
     utama: "bg-utama text-white hover:bg-utama-gelap shadow-sm",
-    sekunder: "border border-garis bg-white text-tinta hover:bg-latar",
+    sekunder: "border border-garis bg-permukaan text-tinta hover:bg-latar",
     hapus: "bg-red-50 text-bahaya hover:bg-red-100",
     sukses: "bg-sukses text-white hover:brightness-95",
     kosong: "text-utama hover:bg-red-50",

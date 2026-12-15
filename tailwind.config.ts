@@ -16,10 +16,14 @@ const konfigurasi: Config = {
         // Turunan identitas yang memenuhi kontras untuk teks di atas warna.
         utama: { DEFAULT: "#C2412C", gelap: "#9E3322", terang: "#E15A42" },
         aksen: { DEFAULT: "#F29A2E", terang: "#F5B05C" },
-        latar: "#FFF1D6",
-        permukaan: "#FFFFFF",
-        tinta: { DEFAULT: "#3A2218", lemah: "#6E5A4D" },
-        garis: "#EADCC3",
+        // Warna netral mengikuti tema terang atau gelap lewat variabel CSS.
+        latar: "rgb(var(--latar) / <alpha-value>)",
+        permukaan: "rgb(var(--permukaan) / <alpha-value>)",
+        tinta: {
+          DEFAULT: "rgb(var(--tinta) / <alpha-value>)",
+          lemah: "rgb(var(--tinta-lemah) / <alpha-value>)",
+        },
+        garis: "rgb(var(--garis) / <alpha-value>)",
         sukses: { DEFAULT: "#24613F", terang: "#E6F4EC" },
         bahaya: "#B42318",
         info: "#2563EB",

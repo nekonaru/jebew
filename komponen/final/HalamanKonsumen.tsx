@@ -761,7 +761,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </div>
             <button type="button" onClick={() => setDialogKeranjang(true)}
               aria-label={`Lihat keranjang, ${jumlahItem} item`}
-              className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-garis bg-white text-tinta transition-colors duration-[var(--gerak-cepat)] hover:border-utama/40">
+              className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-garis bg-permukaan text-tinta transition-colors duration-[var(--gerak-cepat)] hover:border-utama/40">
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.6L21 8H6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="10" cy="20" r="1" fill="currentColor" /><circle cx="18" cy="20" r="1" fill="currentColor" /></svg>
               {jumlahItem > 0 && (
                 <span key={jumlahItem} className="animasi-pop absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-utama px-1 text-[10px] font-bold text-white">{jumlahItem}</span>
@@ -884,7 +884,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               {["Semua", ...daftarKategori].map((k) => (
                 <button key={k} type="button" aria-pressed={kategori === k} onClick={() => setKategori(k)}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-[background-color,color,box-shadow] duration-[var(--gerak-cepat)] ${
-                    kategori === k ? "bg-utama text-white shadow-sm" : "border border-garis bg-white text-tinta-lemah hover:border-utama/40 hover:text-tinta"
+                    kategori === k ? "bg-utama text-white shadow-sm" : "border border-garis bg-permukaan text-tinta-lemah hover:border-utama/40 hover:text-tinta"
                   }`}>
                     {k}
                     <span className={`text-[10px] font-bold ${kategori === k ? "text-white" : "text-tinta-lemah"}`}>
@@ -948,7 +948,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                     <button type="button" onClick={() => toggleFavorit(m.id)}
                       aria-label={favorit.includes(m.id) ? `Hapus ${m.nama} dari favorit` : `Simpan ${m.nama} ke favorit`}
                       aria-pressed={favorit.includes(m.id)}
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-garis transition ${favorit.includes(m.id) ? "bg-utama text-white" : "bg-white text-tinta-lemah hover:text-utama"}`}>
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-garis transition ${favorit.includes(m.id) ? "bg-utama text-white" : "bg-permukaan text-tinta-lemah hover:text-utama"}`}>
                       <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
                         <path d="M12 20s-7-4.6-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.4-7 10-7 10z"
                           fill={favorit.includes(m.id) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -1088,7 +1088,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                   {rekomendasi.map((r) => (
                     <button key={r.id} type="button"
                       onClick={() => { const menu = data.menu.find((m) => m.id === r.id); if (menu) tambah(menu); }}
-                      className="rounded-full border border-garis bg-white px-3 py-1.5 text-xs font-semibold text-tinta hover:border-utama">
+                      className="rounded-full border border-garis bg-permukaan px-3 py-1.5 text-xs font-semibold text-tinta hover:border-utama">
                       + {r.nama}
                     </button>
                   ))}

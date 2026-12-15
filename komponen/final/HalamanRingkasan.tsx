@@ -217,7 +217,7 @@ export default function HalamanRingkasan() {
                     langkahPanduan.includes(i) ? "text-tinta-lemah line-through" : "text-tinta"
                   }`}>{langkah.teks}</label>
                 <Link href={langkah.href}
-                  className="shrink-0 rounded-lg border border-garis bg-white px-2.5 py-1 text-[11px] font-semibold text-utama transition hover:bg-latar">Buka</Link>
+                  className="shrink-0 rounded-lg border border-garis bg-permukaan px-2.5 py-1 text-[11px] font-semibold text-utama transition hover:bg-latar">Buka</Link>
               </li>
             ))}
           </ul>

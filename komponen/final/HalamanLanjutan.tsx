@@ -7,6 +7,16 @@ import { Badge, Dialog, Judul, Kartu, KeadaanKosong, Pesan, Tombol } from "./ui.
 
 const TAB = ["Promo", "Ulasan", "Jadwal harian", "Target", "Stok lanjutan", "Kalkulator", "Piutang", "Operasional", "Zona kirim", "Keuangan", "Langganan", "Artikel", "Riwayat resep", "Diagnostik jam"] as const;
 type Tab = typeof TAB[number];
+
+/** Tab dikelompokkan agar empat belas pilihan tetap mudah dipindai. */
+const GRUP_TAB: { nama: string; ikon: string; tab: Tab[] }[] = [
+  { nama: "Pesanan", ikon: "M6 2h9l5 5v15H6zM15 2v5h5", tab: ["Promo", "Ulasan", "Langganan", "Zona kirim"] },
+  { nama: "Jadwal", ikon: "M8 2v4m8-4v4M3 9h18M5 4h14v17H5z", tab: ["Jadwal harian", "Diagnostik jam"] },
+  { nama: "Stok", ikon: "M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m-8-14l8 4m-8-4v10l8 4m0-10v10", tab: ["Stok lanjutan", "Kalkulator", "Riwayat resep"] },
+  { nama: "Keuangan", ikon: "M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6", tab: ["Keuangan", "Piutang", "Target"] },
+  { nama: "Harian", ikon: "M4 6h16v12H4zM8 10h8M8 14h5", tab: ["Operasional"] },
+  { nama: "Konten", ikon: "M4 4h16v16H4zM8 9h8M8 13h6", tab: ["Artikel"] },
+];
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 type Baris = Record<string, unknown>;
@@ -273,9 +283,27 @@ export default function HalamanLanjutan() {
     <div>
       <Judul anak="Fitur lanjutan" sub="Promo, ulasan, jadwal per hari, dan target usaha." />
       <Pesan teks={pesan} jenis={jenis} />
+      <div role="tablist" aria-label="Kelompok fitur lanjutan"
+        className="mb-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+        {GRUP_TAB.map((grup) => {
+          const aktif = grup.tab.includes(tab);
+          return (
+            <button key={grup.nama} type="button" aria-pressed={aktif}
+              onClick={() => setTab(grup.tab[0])}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
+                aktif ? "bg-utama text-white" : "border border-garis bg-permukaan text-tinta-lemah hover:text-tinta"
+              }`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current stroke-2">
+                <path d={grup.ikon} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {grup.nama}
+            </button>
+          );
+        })}
+      </div>
       <div role="tablist" aria-label="Bagian fitur lanjutan"
-        className="mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
-        {TAB.map((nama) => (
+        className="mb-5 flex gap-2 overflow-x-auto border-b border-garis pb-2 [scrollbar-width:thin]">
+        {(GRUP_TAB.find((g) => g.tab.includes(tab))?.tab ?? []).map((nama) => (
           <Tombol key={nama} onClick={() => setTab(nama)} jenis={tab === nama ? "utama" : "sekunder"}
             ditekan={tab === nama} kelas="min-h-[44px] sm:min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
         ))}

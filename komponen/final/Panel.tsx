@@ -51,6 +51,11 @@ export default function Panel({
   const [cari, setCari] = useState("");
   const acuanCari = useRef<HTMLInputElement>(null);
   const [jumlahNotif, setJumlahNotif] = useState(0);
+  const [gelap, setGelap] = useState(false);
+
+  useEffect(() => {
+    try { setGelap(localStorage.getItem("jebew_gelap") === "true"); } catch { /* abaikan */ }
+  }, []);
 
   const item = useMemo(() => NAV.filter((n) => {
     if (peran === "dapur") return UNTUK_DAPUR.includes(n.href);
@@ -91,6 +96,11 @@ export default function Panel({
     router.refresh();
   }
 
+  function ubahTema(nilai: boolean) {
+    setGelap(nilai);
+    try { localStorage.setItem("jebew_gelap", String(nilai)); } catch { /* abaikan */ }
+  }
+
   function buka(href: string) {
     setPalette(false);
     router.push(href);
@@ -98,7 +108,7 @@ export default function Panel({
 
   return (
     <KonteksPeran.Provider value={peran}>
-      <div className="min-h-screen pb-16 lg:grid lg:grid-cols-[250px_1fr] lg:pb-0">
+      <div className={`min-h-screen bg-latar pb-16 text-tinta lg:grid lg:grid-cols-[250px_1fr] lg:pb-0 ${gelap ? "gelap" : ""}`}>
         <aside className="border-b border-garis bg-permukaan lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <div className="flex items-center gap-3 px-5 py-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -138,7 +148,7 @@ export default function Panel({
               <Link key={n.href} href={n.href}
                 aria-current={jalur === n.href ? "page" : undefined}
                 className={`shrink-0 rounded-full px-3 py-2 text-xs font-semibold ${
-                  jalur === n.href ? "bg-utama text-white" : "border border-garis bg-white text-tinta-lemah"
+                  jalur === n.href ? "bg-utama text-white" : "border border-garis bg-permukaan text-tinta-lemah"
                 }`}>{n.label}</Link>
             ))}
           </nav>
@@ -157,6 +167,20 @@ export default function Panel({
         <div className="min-w-0">
           <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-garis bg-permukaan/95 px-4 py-2.5 backdrop-blur sm:gap-4 sm:px-5 sm:py-3">
             <div className="ml-auto flex items-center gap-2 sm:gap-4">
+              <button type="button" onClick={() => ubahTema(!gelap)} aria-pressed={gelap}
+                aria-label={gelap ? "Gunakan tema terang" : "Gunakan tema malam"}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-garis text-tinta-lemah transition hover:bg-latar">
+                {gelap ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4" strokeLinecap="round" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
+                    <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
               <Link href="/admin/dapur" className="relative hidden text-sm font-semibold text-tinta-lemah hover:text-utama sm:inline-flex">
                 Notifikasi
                 {jumlahNotif > 0 && (

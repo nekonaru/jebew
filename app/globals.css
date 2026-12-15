@@ -5,12 +5,19 @@
 :root {
   color-scheme: light;
 
+  /* Kanal warna netral, dipakai Tailwind lewat rgb(var(--...) / alpha). */
+  --latar: 255 241 214;
+  --permukaan: 255 255 255;
+  --tinta: 58 34 24;
+  --tinta-lemah: 110 90 77;
+  --garis: 234 220 195;
+
   /* Warna semantik */
-  --warna-latar: #FFF1D6;
-  --warna-permukaan: #FFFFFF;
-  --warna-tinta: #3A2218;
-  --warna-tinta-lemah: #6E5A4D;
-  --warna-garis: #EADCC3;
+  --warna-latar: rgb(var(--latar));
+  --warna-permukaan: rgb(var(--permukaan));
+  --warna-tinta: rgb(var(--tinta));
+  --warna-tinta-lemah: rgb(var(--tinta-lemah));
+  --warna-garis: rgb(var(--garis));
   --warna-utama: #C2412C;
   --warna-utama-gelap: #9E3322;
   --warna-aksen: #F29A2E;
@@ -44,6 +51,34 @@
   --ruang-6: 24px;
   --ruang-8: 32px;
 }
+
+/* Tema malam hanya untuk panel admin, diterapkan pada pembungkus panel. */
+.gelap {
+  color-scheme: dark;
+  --latar: 30 20 14;
+  --permukaan: 42 27 18;
+  --tinta: 245 235 221;
+  --tinta-lemah: 201 184 166;
+  --garis: 74 53 39;
+  --warna-latar: rgb(var(--latar));
+  --warna-permukaan: rgb(var(--permukaan));
+  --warna-tinta: rgb(var(--tinta));
+  --warna-tinta-lemah: rgb(var(--tinta-lemah));
+  --warna-garis: rgb(var(--garis));
+}
+/* Warna merek dan chip pastel disesuaikan agar tetap terbaca di latar gelap. */
+.gelap .text-utama { color: #F0927F; }
+.gelap .text-sukses { color: #8ADCA8; }
+.gelap .text-bahaya { color: #FF9B8F; }
+.gelap .text-info { color: #9DBBFF; }
+.gelap .bg-sukses-terang { background-color: rgb(46 158 91 / 0.22); }
+.gelap .bg-red-50 { background-color: rgb(180 35 24 / 0.22); }
+.gelap .bg-red-100 { background-color: rgb(180 35 24 / 0.32); }
+.gelap .bg-amber-50 { background-color: rgb(180 83 9 / 0.22); }
+.gelap .bg-amber-100 { background-color: rgb(180 83 9 / 0.3); }
+.gelap .bg-blue-50 { background-color: rgb(37 99 235 / 0.22); }
+.gelap .bg-stone-100 { background-color: rgb(120 113 108 / 0.25); }
+.gelap .text-stone-600, .gelap .text-stone-500 { color: #CFC6BC; }
 
 html {
   scroll-behavior: smooth;
@@ -92,7 +127,7 @@ button, a, summary, label { touch-action: manipulation; }
 label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-tinta-lemah; }
 
 input, select, textarea {
-  @apply w-full rounded-xl border border-garis bg-white px-3.5 py-2 text-sm text-tinta;
+  @apply w-full rounded-xl border border-garis bg-permukaan px-3.5 py-2 text-sm text-tinta;
   min-height: 46px;
   transition: border-color var(--gerak-cepat) var(--ease-halus),
               box-shadow var(--gerak-cepat) var(--ease-halus);

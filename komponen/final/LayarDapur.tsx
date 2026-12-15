@@ -54,7 +54,7 @@ export default function LayarDapur() {
   }
 
   return (
-    <div className="min-h-screen bg-tinta p-6 text-white">
+    <div className="min-h-screen bg-coklat p-6 text-white">
       <header className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="font-judul text-3xl font-bold">PAPAN DAPUR</h1>
@@ -78,7 +78,7 @@ export default function LayarDapur() {
                 {items.map((p) => {
                   const sisa = Math.round((detikAmbil(p.waktu_ambil) - sekarang) / 60000);
                   return (
-                    <article key={p.id} className="rounded-2xl bg-white p-5 text-tinta shadow-lg">
+                    <article key={p.id} className="rounded-2xl bg-permukaan p-5 text-tinta shadow-lg">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="font-judul text-2xl font-bold">{p.kode}</p>
