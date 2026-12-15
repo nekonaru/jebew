@@ -1,5 +1,13 @@
 # Riwayat Perubahan
 
+## final-v8.26.0
+
+Pengujian end-to-end alur 2FA.
+
+### Perbaikan
+
+- Skrip `uji:putaran-22` menguji 12 kasus: aktivasi 2FA, penolakan menimpa rahasia aktif, tantangan saat masuk, verifikasi kode, sesi berlaku, tantangan sekali pakai, penonaktifan dengan kode, dan masuk biasa setelahnya.
+
 ## final-v8.25.0
 
 Penyempurnaan visual dan interaksi.
