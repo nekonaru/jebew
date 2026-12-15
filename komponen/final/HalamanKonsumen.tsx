@@ -777,6 +777,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-20 hidden h-80 w-80 opacity-[0.06] md:block" />
           <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-aksen/5" aria-hidden="true" />
+          <div aria-hidden="true" className="pola-titik pointer-events-none absolute inset-y-0 right-0 hidden w-64 [mask-image:linear-gradient(to_left,black,transparent)] md:block" />
           <div className="relative grid gap-8 md:grid-cols-[1.5fr_0.7fr] md:items-end">
             <div className="relative">
               <div className="animasi-geser flex items-center gap-3">
@@ -1024,7 +1025,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       )}
 
       {jumlahItem > 0 && (
-        <div className="animasi-muncul fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur"
+        <div className="animasi-naik fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur"
           style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-4xl items-center gap-3">
             <button type="button" onClick={() => setDialogKeranjang(true)}

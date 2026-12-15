@@ -179,6 +179,17 @@ button:active:not(:disabled) { transition-duration: var(--gerak-cepat); }
 .animasi-muncul { animation: muncul var(--gerak-lambat) var(--ease-masuk) both; }
 .animasi-geser { animation: geser var(--gerak-standar) var(--ease-masuk) both; }
 .animasi-toast { animation: naikToast var(--gerak-standar) var(--ease-masuk) both; }
+@keyframes naikBilah {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animasi-naik { animation: naikBilah var(--gerak-standar) var(--ease-masuk) both; }
+
+/* Pola titik halus untuk latar dekoratif. */
+.pola-titik {
+  background-image: radial-gradient(rgba(194, 65, 44, 0.16) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
 .animasi-pindah { animation: pindahKartu var(--gerak-standar) var(--ease-masuk) both; }
 .animasi-sukses path { stroke-dasharray: 32; animation: gambarCentang 360ms var(--ease-masuk) both; }
 .kerangka {

@@ -1,5 +1,17 @@
 # Riwayat Perubahan
 
+## final-v8.25.0
+
+Penyempurnaan visual dan interaksi.
+
+### Perbaikan
+
+- Keadaan kosong yang informatif dan beraksi di halaman Menu, Pre-order, dan Promo.
+- Bilah keranjang masuk dengan animasi geser dari bawah.
+- Pola titik halus pada hero konsumen sebagai pengganti ilustrasi.
+- Kartu statistik panel naik halus saat diarahkan.
+- Nama aksesibel tombol pencarian memuat teks pintasan yang terlihat.
+
 ## final-v8.24.0
 
 Aksesibilitas pilihan bintang ulasan.

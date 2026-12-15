@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRupiah } from "@/lib/format.ts";
 import { nomorWhatsApp } from "@/lib/wa.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
-import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
+import { Badge, Dialog, Judul, Kartu, KeadaanKosong, Pesan, Tombol } from "./ui.tsx";
 import { usePeran } from "./Panel.tsx";
 
 type Preorder = {
@@ -199,7 +199,13 @@ export default function HalamanPreorder() {
           </li>
         ))}
         {tampil.length === 0 && (
-          <li className="text-sm text-tinta-lemah">Tidak ada pre-order dengan status tersebut.</li>
+          <li className="lg:col-span-2">
+            <KeadaanKosong judul="Belum ada pre-order"
+              deskripsi="Tidak ada pesanan yang cocok dengan filter atau pencarian saat ini."
+              aksi={<Tombol jenis="sekunder" onClick={() => {
+                setFilter("semua"); setCari(""); setDari(""); setSampai("");
+              }}>Tampilkan semua pesanan</Tombol>} />
+          </li>
         )}
       </ul>
 

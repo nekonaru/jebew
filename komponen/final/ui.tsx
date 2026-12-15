@@ -73,7 +73,7 @@ export function Statistik({
   label, nilai, keterangan, aksen = false,
 }: { label: string; nilai: string; keterangan?: string; aksen?: boolean }) {
   return (
-    <Kartu kelas={aksen ? "border-l-4 border-l-utama" : ""}>
+    <Kartu kelas={`transition-shadow duration-[var(--gerak-standar)] hover:shadow-angkat ${aksen ? "border-l-4 border-l-utama" : ""}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-tinta-lemah">{label}</p>
       <p className="mt-2 font-judul text-2xl font-semibold">{nilai}</p>
       {keterangan && <p className="mt-1 text-xs text-tinta-lemah">{keterangan}</p>}

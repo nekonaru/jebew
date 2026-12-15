@@ -165,11 +165,11 @@ export default function Panel({
                   </span>
                 )}
               </Link>
-              <button type="button" onClick={() => setPalette(true)} aria-label="Cari halaman"
+              <button type="button" onClick={() => setPalette(true)} aria-label="Cari halaman, Ctrl K"
                 className="inline-flex items-center gap-2 rounded-xl border border-garis px-2.5 py-2 text-xs font-semibold text-tinta-lemah transition hover:bg-latar sm:px-3">
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" strokeLinecap="round" /></svg>
                 <span className="hidden sm:inline">Cari halaman</span>
-                <kbd className="hidden rounded-md bg-latar px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</kbd>
+                <kbd aria-hidden="true" className="hidden rounded-md bg-latar px-1.5 py-0.5 text-[10px] sm:inline">Ctrl K</kbd>
               </button>
               <Link href="/" className="hidden text-sm font-semibold text-utama hover:underline sm:inline">Lihat website</Link>
               <button onClick={() => void keluar()}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatAngka, formatRupiah } from "@/lib/format.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
-import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
+import { Badge, Dialog, Judul, Kartu, KeadaanKosong, Pesan, Tombol } from "./ui.tsx";
 import { usePeran } from "./Panel.tsx";
 
 type Menu = {
@@ -114,6 +114,16 @@ export default function HalamanMenu() {
       </div>
 
       <ul className="daftar-panjang grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {tampil.length === 0 && (
+          <li className="md:col-span-2 xl:col-span-3">
+            <KeadaanKosong judul="Menu tidak ditemukan"
+              deskripsi={cari ? `Tidak ada menu bernama "${cari}".` : "Belum ada menu yang tersimpan."}
+              aksi={<div className="flex flex-wrap justify-center gap-2">
+                {cari && <Tombol jenis="sekunder" onClick={() => setCari("")}>Hapus pencarian</Tombol>}
+                {pemilik && <Tombol onClick={() => buka()}>Tambah menu</Tombol>}
+              </div>} />
+          </li>
+        )}
         {tampil.map((m) => (
           <li key={m.id}>
             <Kartu>

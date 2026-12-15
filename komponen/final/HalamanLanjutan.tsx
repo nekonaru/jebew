@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatRupiah, tanggalHariIni } from "@/lib/format.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
-import { Badge, Dialog, Judul, Kartu, Pesan, Tombol } from "./ui.tsx";
+import { Badge, Dialog, Judul, Kartu, KeadaanKosong, Pesan, Tombol } from "./ui.tsx";
 
 const TAB = ["Promo", "Ulasan", "Jadwal harian", "Target", "Stok lanjutan", "Kalkulator", "Piutang", "Operasional", "Zona kirim", "Keuangan", "Langganan", "Artikel", "Riwayat resep", "Diagnostik jam"] as const;
 type Tab = typeof TAB[number];
@@ -298,7 +298,13 @@ export default function HalamanLanjutan() {
                   onClick={() => setHapusPromo(Number(p.id))}>Hapus</Tombol>
               </li>
             ))}
-            {data.length === 0 && <li className="text-sm text-tinta-lemah">Belum ada promo.</li>}
+            {data.length === 0 && (
+              <li>
+                <KeadaanKosong judul="Belum ada promo"
+                  deskripsi="Buat kode promo untuk memberi potongan harga di checkout."
+                  aksi={<Tombol onClick={() => setDialog(true)}>Tambah promo</Tombol>} />
+              </li>
+            )}
           </ul>
         </Kartu>
       )}
