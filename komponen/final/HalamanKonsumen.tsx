@@ -999,7 +999,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-utama text-xs font-bold text-white">{jumlahItem}</span>
               <span className="min-w-0">
                 <span className="block text-[10px] font-bold uppercase tracking-wide text-tinta-lemah">Keranjang kamu</span>
-                <span className="block truncate text-sm font-semibold text-tinta">{formatRupiah(totalKeranjang)}</span>
+                <span aria-live="polite" className="block truncate text-sm font-semibold text-tinta">{formatRupiah(totalKeranjang)}</span>
               </span>
             </button>
             <Tombol onClick={bukaCheckout} tidakAktif={!adaMenuUtama}

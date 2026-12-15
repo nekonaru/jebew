@@ -1,5 +1,14 @@
 # Riwayat Perubahan
 
+## final-v8.20.0
+
+Pencarian panel di ponsel dan umpan balik keranjang.
+
+### Perbaikan
+
+- **Tombol Cari halaman tersedia di ponsel**, hanya ikonnya yang tampil. Sebelumnya pencarian hanya bisa dibuka dari desktop.
+- **Total keranjang diumumkan pembaca layar** saat berubah, dengan `aria-live`.
+
 ## final-v8.19.0
 
 Penyempurnaan rasa native di ponsel dan detail visual.
