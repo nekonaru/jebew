@@ -122,6 +122,53 @@ export async function ambilKategoriPengeluaran() {
   return query("SELECT id, nama FROM kategori_pengeluaran ORDER BY nama");
 }
 
+/** Riwayat pengeluaran dengan filter tanggal dan kategori. */
+export async function ambilPengeluaran(
+  filter: { dari?: string; sampai?: string; kategoriId?: number; batas?: number } = {},
+): Promise<{
+  daftar: {
+    id: number; tanggal: string; nama: string; jumlah: number; catatan: string;
+    kategori: string | null; pengguna: string | null;
+  }[];
+  total: number;
+}> {
+  const syarat: string[] = [];
+  const nilai: unknown[] = [];
+  if (filter.dari) {
+    nilai.push(filter.dari);
+    syarat.push(`p.tanggal >= $${nilai.length}::date`);
+  }
+  if (filter.sampai) {
+    nilai.push(filter.sampai);
+    syarat.push(`p.tanggal <= $${nilai.length}::date`);
+  }
+  if (filter.kategoriId) {
+    nilai.push(filter.kategoriId);
+    syarat.push(`p.kategori_id = $${nilai.length}`);
+  }
+  const where = syarat.length > 0 ? `WHERE ${syarat.join(" AND ")}` : "";
+  const batas = Math.min(500, Math.max(1, filter.batas ?? 200));
+  const [daftar, total] = await Promise.all([
+    query<{
+      id: number; tanggal: string; nama: string; jumlah: number; catatan: string;
+      kategori: string | null; pengguna: string | null;
+    }>(
+      `SELECT p.id, p.tanggal, p.nama, p.jumlah, p.catatan,
+              k.nama AS kategori, u.nama AS pengguna
+       FROM pengeluaran p
+       LEFT JOIN kategori_pengeluaran k ON k.id = p.kategori_id
+       LEFT JOIN pengguna u ON u.id = p.pengguna_id
+       ${where} ORDER BY p.tanggal DESC, p.id DESC LIMIT $${nilai.length + 1}`,
+      [...nilai, batas],
+    ),
+    querySatu<{ total: number }>(
+      `SELECT COALESCE(SUM(p.jumlah), 0) AS total FROM pengeluaran p ${where}`,
+      nilai,
+    ),
+  ]);
+  return { daftar, total: Number(total?.total ?? 0) };
+}
+
 export async function ambilTutupKasir() {
   return query("SELECT * FROM tutup_kasir ORDER BY tanggal DESC LIMIT 30");
 }

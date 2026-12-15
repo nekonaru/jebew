@@ -1,5 +1,28 @@
 # Riwayat Perubahan
 
+## final-v8.30.0
+
+Riwayat pengeluaran yang bisa dilihat dan disaring.
+
+### Fitur baru
+
+- **Daftar pengeluaran** di halaman Keuangan: tanggal, kategori, nama, catatan, pencatat, dan jumlah.
+- **Filter rentang tanggal** dengan tombol Semua, serta total pengeluaran pada rentang yang dipilih.
+- **Akses per peran.** Kasir tidak menerima daftar pengeluaran, hanya kategori, karena itu data keuangan.
+
+### Perbaikan
+
+- Respons daftar pengeluaran memakai `Cache-Control: no-store` agar tidak menampilkan data lama dari cache.
+
+## final-v8.29.0
+
+Mode malam tanpa kedipan.
+
+### Perbaikan
+
+- Pilihan tema disimpan di cookie dan dibaca server, sehingga panel langsung tampil gelap sejak render pertama saat dimuat ulang.
+- Tombol tema tetap bisa diganti kapan saja dari header.
+
 ## final-v8.28.0
 
 Mode malam panel dan pengelompokan Fitur lanjutan.

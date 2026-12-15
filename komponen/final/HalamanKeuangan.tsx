@@ -7,6 +7,10 @@ import { usePeran } from "./Panel.tsx";
 import { Badge, Dialog, Judul, Kartu, Pesan, Tabel, Tombol, KepalaTabel, SelKepala, BarisKosong } from "./ui.tsx";
 
 type Kategori = { id: number; nama: string };
+type Pengeluaran = {
+  id: number; tanggal: string; nama: string; jumlah: number; catatan: string;
+  kategori: string | null; pengguna: string | null;
+};
 type Tutup = { id: number; tanggal: string; total_tunai: number; total_qris: number; total_transfer: number; kas_fisik: number; selisih: number; catatan: string };
 type Audit = { id: number; aksi: string; tabel: string; catatan: string; dibuat_pada: string; nama_pengguna: string | null };
 
@@ -14,6 +18,9 @@ export default function HalamanKeuangan() {
   const pemilik = usePeran() === "pemilik";
   const [kategori, setKategori] = useState<Kategori[]>([]);
   const [tutup, setTutup] = useState<Tutup[]>([]);
+  const [pengeluaran, setPengeluaran] = useState<Pengeluaran[]>([]);
+  const [totalPengeluaran, setTotalPengeluaran] = useState(0);
+  const [filterRiwayat, setFilterRiwayat] = useState({ dari: "", sampai: "" });
   const [audit, setAudit] = useState<Audit[]>([]);
   const [auditFilter, setAuditFilter] = useState({ aksi: "", tabel: "", cari: "" });
   const [cariAudit, setCariAudit] = useState("");
@@ -25,13 +32,21 @@ export default function HalamanKeuangan() {
 
   const muat = useCallback(async () => {
     try {
+      const q = new URLSearchParams();
+      if (filterRiwayat.dari) q.set("dari", filterRiwayat.dari);
+      if (filterRiwayat.sampai) q.set("sampai", filterRiwayat.sampai);
       const [k, t] = await Promise.all([
-        fetch("/api/pengeluaran").then(ambilJson<{ kategori: Kategori[] }>),
+        fetch(`/api/pengeluaran?${q}`).then(ambilJson<{
+          kategori: Kategori[]; pengeluaran?: Pengeluaran[]; total?: number;
+        }>),
         fetch("/api/tutup-kasir").then(ambilJson<{ daftar: Tutup[] }>),
       ]);
-      setKategori(k.kategori ?? []); setTutup(t.daftar ?? []);
+      setKategori(k.kategori ?? []);
+      setPengeluaran(k.pengeluaran ?? []);
+      setTotalPengeluaran(Number(k.total ?? 0));
+      setTutup(t.daftar ?? []);
     } catch { /* abaikan */ }
-  }, []);
+  }, [filterRiwayat]);
   useEffect(() => { void muat(); }, [muat]);
 
   const muatAudit = useCallback(async () => {
@@ -78,6 +93,45 @@ export default function HalamanKeuangan() {
       <Judul anak="Keuangan" sub="Catat pengeluaran, tutup kasir harian, dan lihat jejak aktivitas."
         aksi={pemilik ? <div className="flex gap-2"><Tombol onClick={() => setDialog("pengeluaran")}>Tambah pengeluaran</Tombol><Tombol onClick={() => setDialog("tutup")} jenis="sekunder">Tutup kasir</Tombol></div> : undefined} />
       <Pesan teks={pesan} jenis={jenis} />
+
+      {pemilik && (
+        <div className="mb-5">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Riwayat pengeluaran</h2>
+              <p className="mt-1 text-xs text-tinta-lemah">
+                Total pada rentang ini: <span className="font-semibold text-tinta">{formatRupiah(totalPengeluaran)}</span>
+              </p>
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+              <div><label htmlFor="kel-dari">Dari</label><input id="kel-dari" type="date" value={filterRiwayat.dari} max={filterRiwayat.sampai || undefined}
+                onChange={(e) => setFilterRiwayat({ ...filterRiwayat, dari: e.target.value })} /></div>
+              <div><label htmlFor="kel-sampai">Sampai</label><input id="kel-sampai" type="date" value={filterRiwayat.sampai} min={filterRiwayat.dari || undefined}
+                onChange={(e) => setFilterRiwayat({ ...filterRiwayat, sampai: e.target.value })} /></div>
+              <Tombol jenis="sekunder" onClick={() => setFilterRiwayat({ dari: "", sampai: "" })}>Semua</Tombol>
+            </div>
+          </div>
+          <Tabel>
+            <KepalaTabel><tr>
+              <SelKepala>Tanggal</SelKepala><SelKepala>Kategori</SelKepala><SelKepala>Nama</SelKepala>
+              <SelKepala>Catatan</SelKepala><SelKepala>Oleh</SelKepala><SelKepala>Jumlah</SelKepala>
+            </tr></KepalaTabel>
+            <tbody>
+              {pengeluaran.map((p) => (
+                <tr key={p.id} className="border-t border-garis">
+                  <td className="px-4 py-3 font-medium">{p.tanggal}</td>
+                  <td className="px-4 py-3 text-xs">{p.kategori ?? "-"}</td>
+                  <td className="px-4 py-3">{p.nama}</td>
+                  <td className="px-4 py-3 text-xs text-tinta-lemah">{p.catatan || "-"}</td>
+                  <td className="px-4 py-3 text-xs text-tinta-lemah">{p.pengguna ?? "-"}</td>
+                  <td className="px-4 py-3 font-semibold">{formatRupiah(p.jumlah)}</td>
+                </tr>
+              ))}
+              {pengeluaran.length === 0 && <BarisKosong kolom={6} teks="Belum ada pengeluaran pada rentang ini." />}
+            </tbody>
+          </Tabel>
+        </div>
+      )}
 
       <div className="mb-5">
         <h2 className="mb-3 text-lg font-semibold">Riwayat tutup kasir</h2>

@@ -28,6 +28,11 @@ for (const path of ["/api/laporan", "/api/tutup-kasir"]) {
   const r = await api(path, { headers: Hk });
   catat(`kasir ditolak ${path}`, r.status === 403, String(r.status));
 }
+const daftarKasir = JSON.parse((await api("/api/pengeluaran", { headers: Hk })).teks);
+catat("kasir tanpa daftar pengeluaran", Array.isArray(daftarKasir.kategori) && !("pengeluaran" in daftarKasir));
+const daftarPemilik = JSON.parse((await api("/api/pengeluaran", { headers: { Cookie: cp } })).teks);
+catat("pemilik melihat daftar pengeluaran", Array.isArray(daftarPemilik.pengeluaran)
+  && typeof daftarPemilik.total === "number", `${daftarPemilik.pengeluaran?.length ?? 0} baris, total ${daftarPemilik.total ?? "-"}`);
 const beli = JSON.parse((await api("/api/pembelian", { headers: Hk })).teks);
 catat("kasir tanpa rincian pembelian", Array.isArray(beli.pembelian) && beli.pembelian.length === 0 && Array.isArray(beli.supplier));
 for (const path of ["/admin/laporan", "/admin/keuangan"]) {

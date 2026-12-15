@@ -43,19 +43,16 @@ const HANYA_PEMILIK = [
 const UNTUK_DAPUR = ["/admin", "/admin/preorder", "/admin/dapur", "/admin/menu", "/admin/stok"];
 
 export default function Panel({
-  children, nama, peran,
-}: { children: ReactNode; nama: string; peran: Peran }) {
+  children, nama, peran, gelapAwal = false,
+}: { children: ReactNode; nama: string; peran: Peran; gelapAwal?: boolean }) {
   const jalur = usePathname();
   const router = useRouter();
   const [palette, setPalette] = useState(false);
   const [cari, setCari] = useState("");
   const acuanCari = useRef<HTMLInputElement>(null);
   const [jumlahNotif, setJumlahNotif] = useState(0);
-  const [gelap, setGelap] = useState(false);
-
-  useEffect(() => {
-    try { setGelap(localStorage.getItem("jebew_gelap") === "true"); } catch { /* abaikan */ }
-  }, []);
+  // Tema dibaca server dari cookie, jadi tidak ada kedipan saat halaman dimuat.
+  const [gelap, setGelap] = useState(gelapAwal);
 
   const item = useMemo(() => NAV.filter((n) => {
     if (peran === "dapur") return UNTUK_DAPUR.includes(n.href);
@@ -98,7 +95,7 @@ export default function Panel({
 
   function ubahTema(nilai: boolean) {
     setGelap(nilai);
-    try { localStorage.setItem("jebew_gelap", String(nilai)); } catch { /* abaikan */ }
+    document.cookie = `tema_panel=${nilai ? "gelap" : "terang"}; path=/; max-age=31536000; samesite=lax`;
   }
 
   function buka(href: string) {
