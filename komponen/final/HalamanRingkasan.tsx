@@ -226,9 +226,13 @@ export default function HalamanRingkasan() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {pemilik && <Statistik label="Omzet hari ini" nilai={gagal ? "-" : formatRupiah(statistik?.omzet ?? 0)}
-          keterangan={gagal ? undefined : `Kemarin ${formatRupiah(statistik?.omzetKemarin ?? 0)}`} aksen />}
+          keterangan={gagal ? undefined : `Kemarin ${formatRupiah(statistik?.omzetKemarin ?? 0)}`} aksen
+          tren={statistik && statistik.omzetKemarin > 0
+            ? Math.round(((statistik.omzet - statistik.omzetKemarin) / statistik.omzetKemarin) * 100) : null} />}
         {pemilik && <Statistik label="Transaksi" nilai={gagal ? "-" : String(statistik?.transaksi ?? 0)}
-          keterangan={gagal ? undefined : `Kemarin ${statistik?.transaksiKemarin ?? 0} transaksi`} />}
+          keterangan={gagal ? undefined : `Kemarin ${statistik?.transaksiKemarin ?? 0} transaksi`}
+          tren={statistik && statistik.transaksiKemarin > 0
+            ? Math.round(((statistik.transaksi - statistik.transaksiKemarin) / statistik.transaksiKemarin) * 100) : null} />}
         <Statistik label="Pre-order aktif" nilai={gagal ? "-" : String(statistik?.preorderAktif ?? 0)} keterangan="Perlu ditangani" />
         <Statistik label="Bahan menipis" nilai={gagal ? "-" : String(statistik?.bahanTipis ?? 0)} keterangan="Perlu restock" />
         {pemilik && <Statistik label="Nilai stok" nilai={gagal ? "-" : formatRupiah(statistik?.nilaiStok ?? 0)} keterangan="Bahan aktif" />}

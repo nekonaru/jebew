@@ -1,5 +1,16 @@
 # Riwayat Perubahan
 
+## final-v8.27.0
+
+Penyempurnaan visual panel dan konsumen.
+
+### Perbaikan
+
+- Kartu statistik omzet dan transaksi menampilkan tren persen dibanding kemarin, dengan panah naik atau turun.
+- Menu aktif di sidebar diberi penanda titik.
+- Hero konsumen memakai gradasi lembut dan kartu "Hari ini" bergradasi.
+- Nama aksesibel tombol pencarian panel kini persis sama dengan teks yang terlihat, menyelesaikan temuan Lighthouse.
+
 ## final-v8.26.0
 
 Pengujian end-to-end alur 2FA.

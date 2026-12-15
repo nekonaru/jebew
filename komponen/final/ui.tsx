@@ -70,11 +70,24 @@ export function Badge({
 }
 
 export function Statistik({
-  label, nilai, keterangan, aksen = false,
-}: { label: string; nilai: string; keterangan?: string; aksen?: boolean }) {
+  label, nilai, keterangan, aksen = false, tren,
+}: {
+  label: string; nilai: string; keterangan?: string; aksen?: boolean; tren?: number | null;
+}) {
   return (
     <Kartu kelas={`transition-shadow duration-[var(--gerak-standar)] hover:shadow-angkat ${aksen ? "border-l-4 border-l-utama" : ""}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-tinta-lemah">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-tinta-lemah">{label}</p>
+        {typeof tren === "number" && Number.isFinite(tren) && (
+          <span aria-label={`${tren >= 0 ? "Naik" : "Turun"} ${Math.abs(tren)} persen dari kemarin`}
+            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              tren > 0 ? "bg-sukses-terang text-sukses" : tren < 0 ? "bg-red-50 text-bahaya" : "bg-latar text-tinta-lemah"
+            }`}>
+            <span aria-hidden="true">{tren > 0 ? "↑" : tren < 0 ? "↓" : "·"}</span>
+            {Math.abs(tren)}%
+          </span>
+        )}
+      </div>
       <p className="mt-2 font-judul text-2xl font-semibold">{nilai}</p>
       {keterangan && <p className="mt-1 text-xs text-tinta-lemah">{keterangan}</p>}
     </Kartu>

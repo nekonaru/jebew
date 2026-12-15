@@ -772,7 +772,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       </header>
 
       <main id="konten-utama" tabIndex={-1} className={`mx-auto max-w-6xl px-4 ${jumlahItem > 0 ? "pb-28" : "pb-16"}`}>
-        <section className="animasi-muncul relative my-7 overflow-hidden rounded-kartu border border-garis bg-permukaan px-6 py-9 sm:px-10">
+        <section className="animasi-muncul relative my-7 overflow-hidden rounded-kartu border border-garis bg-gradient-to-br from-permukaan via-permukaan to-aksen/10 px-6 py-9 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-20 hidden h-80 w-80 opacity-[0.06] md:block" />
@@ -801,7 +801,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 </Link>
               </div>
             </div>
-            <div className="relative hidden overflow-hidden rounded-kartu bg-utama p-6 text-white md:block">
+            <div className="relative hidden overflow-hidden rounded-kartu bg-gradient-to-br from-utama to-utama-gelap p-6 text-white md:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
                 className="pointer-events-none absolute -bottom-12 -right-10 h-44 w-44 opacity-20" />
