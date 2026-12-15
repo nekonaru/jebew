@@ -1,5 +1,19 @@
 # Riwayat Perubahan
 
+## final-v8.19.0
+
+Penyempurnaan rasa native di ponsel dan detail visual.
+
+### Perbaikan
+
+- **Tidak ada zoom otomatis di iPhone.** Kolom input memakai 16 px di layar kecil.
+- **Tinggi layar dinamis.** Bagian layar penuh dan dialog memakai `dvh`, tidak terpotong bilah alamat browser.
+- **Bilah keranjang menghormati safe-area** bawah perangkat.
+- **Dialog tidak menggulir halaman di belakangnya** dengan `overscroll-behavior: contain`.
+- **Tata letak stabil** dengan `scrollbar-gutter: stable`.
+- **Hover hanya di perangkat berkursor**, tidak menempel di layar sentuh.
+- **Sorotan baris tabel** halus saat diarahkan.
+
 ## final-v8.18.0
 
 Perbaikan pencatatan pembayaran di layar dapur.

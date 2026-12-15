@@ -2,6 +2,8 @@ import type { Config } from "tailwindcss";
 
 const konfigurasi: Config = {
   content: ["./app/**/*.{ts,tsx}", "./komponen/**/*.{ts,tsx}"],
+  // Efek hover hanya di perangkat yang punya kursor, agar tidak menempel di layar sentuh.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

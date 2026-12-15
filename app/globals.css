@@ -50,6 +50,13 @@ html {
   /* Judul lengket tidak menutupi target tautan jangkar. */
   scroll-padding-top: 96px;
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+/* Satuan viewport dinamis agar tidak terpotong bilah alamat browser ponsel. */
+@supports (min-height: 100dvh) {
+  .min-h-screen { min-height: 100dvh; }
+  .h-screen { height: 100dvh; }
 }
 
 body {
@@ -99,6 +106,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline-offset: 2px;
 }
 textarea { @apply resize-y; min-height: 90px; }
+
+/* Safari iOS memperbesar halaman bila kolom input di bawah 16 px difokuskan. */
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px; }
+}
 
 /* Kontrol pilihan ringkas di formulir pemesanan. */
 input.centang-kecil[type="checkbox"],
@@ -213,6 +225,13 @@ dialog {
   @apply w-[min(100%-2rem,36rem)] rounded-kartu border border-garis bg-permukaan p-0 text-tinta shadow-angkat;
 }
 dialog:not([open]) { display: none; }
+dialog { overscroll-behavior: contain; max-height: 92dvh; }
+
+/* Sorotan baris tabel hanya di perangkat berkursor. */
+@media (hover: hover) {
+  tbody tr { transition: background-color 120ms ease; }
+  tbody tr:hover { background-color: rgba(255, 241, 214, 0.45); }
+}
 dialog[open] {
   opacity: 1;
   transform: translateY(0);

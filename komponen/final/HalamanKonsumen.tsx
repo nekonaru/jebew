@@ -991,7 +991,8 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
       )}
 
       {jumlahItem > 0 && (
-        <div className="animasi-muncul fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur">
+        <div className="animasi-muncul fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur"
+          style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
           <div className="mx-auto flex max-w-4xl items-center gap-3">
             <button type="button" onClick={() => setDialogKeranjang(true)}
               className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-garis px-3 py-2 text-left">
