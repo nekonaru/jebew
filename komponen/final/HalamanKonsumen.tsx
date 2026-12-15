@@ -411,8 +411,13 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
   }
 
   function ubahJumlah(indeks: number, selisih: number) {
-    setKeranjang((lama) => lama.map((item, i) => i === indeks
-      ? { ...item, jumlah: Math.min(100, Math.max(1, item.jumlah + selisih)) } : item));
+    setKeranjang((lama) => {
+      const item = lama[indeks];
+      // Kurangi dari 1 berarti hapus baris dari keranjang.
+      if (item && selisih < 0 && item.jumlah <= 1) return lama.filter((_, i) => i !== indeks);
+      return lama.map((x, i) => i === indeks
+        ? { ...x, jumlah: Math.min(100, Math.max(1, x.jumlah + selisih)) } : x);
+    });
   }
 
   function bukaCheckout() {
@@ -447,15 +452,30 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                 </div>
                 <button type="button" aria-label={`Hapus ${item.menu?.nama ?? "menu"} dari pesanan`}
                   onClick={() => setKeranjang((l) => l.filter((_, j) => j !== item.indeks))}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[11px] font-semibold text-bahaya hover:underline">Hapus</button>
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 text-[11px] font-semibold text-bahaya transition hover:bg-red-100">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current stroke-2">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Hapus
+                </button>
               </div>
               <div className="mt-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <button type="button" aria-label={`Kurangi ${item.menu?.nama ?? "menu"}`}
-                    onClick={() => ubahJumlah(item.indeks, -1)} className="h-10 w-10 rounded-lg border border-garis">-</button>
+                  <button type="button"
+                    aria-label={item.jumlah <= 1 ? `Hapus ${item.menu?.nama ?? "menu"} dari pesanan` : `Kurangi ${item.menu?.nama ?? "menu"}`}
+                    onClick={() => ubahJumlah(item.indeks, -1)}
+                    className={`flex h-11 w-11 items-center justify-center rounded-lg border ${
+                      item.jumlah <= 1 ? "border-red-200 bg-red-50 text-bahaya" : "border-garis"
+                    }`}>
+                    {item.jumlah <= 1 ? (
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 fill-none stroke-current stroke-2">
+                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : "-"}
+                  </button>
                   <span className="w-6 text-center text-sm font-semibold">{item.jumlah}</span>
                   <button type="button" aria-label={`Tambah ${item.menu?.nama ?? "menu"}`}
-                    onClick={() => ubahJumlah(item.indeks, 1)} className="h-10 w-10 rounded-lg border border-garis">+</button>
+                    onClick={() => ubahJumlah(item.indeks, 1)} className="h-11 w-11 rounded-lg border border-garis">+</button>
                 </div>
                 <span className="text-sm font-semibold">{formatRupiah(item.subtotal)}</span>
               </div>

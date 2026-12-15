@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.23.0
+
+Kontrol keranjang yang lebih jelas.
+
+### Perbaikan
+
+- Tombol Hapus di keranjang berbentuk tombol merah dengan ikon tempat sampah, lebih mudah terlihat.
+- Saat jumlah item 1, tombol minus berubah menjadi ikon hapus. Menekannya mengeluarkan item dari keranjang, setara jumlah 0.
+- Ukuran tombol minus dan plus dinaikkan ke 44 px.
+
 ## final-v8.22.0
 
 Formulir checkout yang lebih ringkas.
