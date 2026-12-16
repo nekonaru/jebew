@@ -20,7 +20,7 @@ export default function HalamanKeuangan() {
   const [tutup, setTutup] = useState<Tutup[]>([]);
   const [pengeluaran, setPengeluaran] = useState<Pengeluaran[]>([]);
   const [totalPengeluaran, setTotalPengeluaran] = useState(0);
-  const [filterRiwayat, setFilterRiwayat] = useState({ dari: "", sampai: "" });
+  const [filterRiwayat, setFilterRiwayat] = useState({ dari: "", sampai: "", kategori: "" });
   const [audit, setAudit] = useState<Audit[]>([]);
   const [auditFilter, setAuditFilter] = useState({ aksi: "", tabel: "", cari: "" });
   const [cariAudit, setCariAudit] = useState("");
@@ -35,6 +35,7 @@ export default function HalamanKeuangan() {
       const q = new URLSearchParams();
       if (filterRiwayat.dari) q.set("dari", filterRiwayat.dari);
       if (filterRiwayat.sampai) q.set("sampai", filterRiwayat.sampai);
+      if (filterRiwayat.kategori) q.set("kategori", filterRiwayat.kategori);
       const [k, t] = await Promise.all([
         fetch(`/api/pengeluaran?${q}`).then(ambilJson<{
           kategori: Kategori[]; pengeluaran?: Pengeluaran[]; total?: number;
@@ -108,7 +109,19 @@ export default function HalamanKeuangan() {
                 onChange={(e) => setFilterRiwayat({ ...filterRiwayat, dari: e.target.value })} /></div>
               <div><label htmlFor="kel-sampai">Sampai</label><input id="kel-sampai" type="date" value={filterRiwayat.sampai} min={filterRiwayat.dari || undefined}
                 onChange={(e) => setFilterRiwayat({ ...filterRiwayat, sampai: e.target.value })} /></div>
-              <Tombol jenis="sekunder" onClick={() => setFilterRiwayat({ dari: "", sampai: "" })}>Semua</Tombol>
+              <div>
+                <label htmlFor="kel-kategori">Kategori</label>
+                <select id="kel-kategori" value={filterRiwayat.kategori}
+                  onChange={(e) => setFilterRiwayat({ ...filterRiwayat, kategori: e.target.value })}>
+                  <option value="">Semua kategori</option>
+                  {kategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
+                </select>
+              </div>
+              <Tombol jenis="sekunder" onClick={() => {
+                const hari = tanggalHariIni();
+                setFilterRiwayat({ dari: `${hari.slice(0, 8)}01`, sampai: hari, kategori: "" });
+              }}>Bulan ini</Tombol>
+              <Tombol jenis="sekunder" onClick={() => setFilterRiwayat({ dari: "", sampai: "", kategori: "" })}>Semua</Tombol>
             </div>
           </div>
           <Tabel>

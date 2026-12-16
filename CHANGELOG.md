@@ -1,5 +1,14 @@
 # Riwayat Perubahan
 
+## final-v8.31.0
+
+Filter riwayat pengeluaran lebih lengkap.
+
+### Fitur baru
+
+- Filter kategori pada riwayat pengeluaran.
+- Pintasan Bulan ini untuk mengisi rentang tanggal bulan berjalan.
+
 ## final-v8.30.0
 
 Riwayat pengeluaran yang bisa dilihat dan disaring.
