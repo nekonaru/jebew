@@ -260,10 +260,13 @@ button:active:not(:disabled) { transition-duration: var(--gerak-cepat); }
   to { transform: translateX(-50%); }
 }
 
-/* Kabut gradasi ambient di hero. */
+/* Kabut gradasi ambient di hero. Tanpa will-change permanen agar tidak menahan lapisan komposit. */
 .kabut {
   animation: kabutGerak 24s ease-in-out infinite;
-  will-change: transform;
+}
+@media (max-width: 640px) {
+  /* Hemat baterai dan render di ponsel. */
+  .kabut { animation: none; }
 }
 @keyframes kabutGerak {
   0%, 100% { transform: translate(0, 0) scale(1); }

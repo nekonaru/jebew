@@ -1,5 +1,14 @@
 # Riwayat Perubahan
 
+## final-v8.33.0
+
+Optimasi animasi dekoratif.
+
+### Perbaikan
+
+- Kabut hero tidak beranimasi di layar kecil untuk menghemat baterai.
+- `will-change` permanen dihapus agar browser tidak menahan lapisan komposit terus-menerus.
+
 ## final-v8.32.0
 
 Sentuhan visual khas yang modern.
