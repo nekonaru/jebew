@@ -65,6 +65,9 @@
   --warna-tinta: rgb(var(--tinta));
   --warna-tinta-lemah: rgb(var(--tinta-lemah));
   --warna-garis: rgb(var(--garis));
+  /* Cahaya hangat tipis di atas panel agar latar gelap tidak terasa datar. */
+  background-image: radial-gradient(circle at 85% -10%, rgba(242, 154, 46, 0.10), transparent 45%);
+  background-repeat: no-repeat;
 }
 /* Warna merek dan chip pastel disesuaikan agar tetap terbaca di latar gelap. */
 .gelap .text-utama { color: #F0927F; }
@@ -224,6 +227,52 @@ button:active:not(:disabled) { transition-duration: var(--gerak-cepat); }
 .pola-titik {
   background-image: radial-gradient(rgba(194, 65, 44, 0.16) 1px, transparent 1px);
   background-size: 14px 14px;
+}
+
+/* Bilah progres gulir tipis di atas halaman, digerakkan CSS tanpa JS. */
+.bilah-gulir {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--warna-utama), var(--warna-aksen));
+  animation: isiGulir linear both;
+  animation-timeline: scroll(root);
+}
+@keyframes isiGulir {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports not (animation-timeline: scroll()) {
+  .bilah-gulir { display: none; }
+}
+
+/* Pita merek berjalan pelan. Isi diduplikasi agar ulangannya mulus. */
+.pita {
+  display: flex;
+  width: max-content;
+  animation: jalanPita 32s linear infinite;
+}
+@keyframes jalanPita {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Kabut gradasi ambient di hero. */
+.kabut {
+  animation: kabutGerak 24s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes kabutGerak {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-4%, 3%) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pita, .kabut { animation: none; }
+  .bilah-gulir { display: none; }
 }
 .animasi-pindah { animation: pindahKartu var(--gerak-standar) var(--ease-masuk) both; }
 .animasi-sukses path { stroke-dasharray: 32; animation: gambarCentang 360ms var(--ease-masuk) both; }

@@ -697,6 +697,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
 
   return (
     <div className="min-h-screen">
+      <div className="bilah-gulir" aria-hidden="true" />
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-garis bg-permukaan/95 backdrop-blur">
         <div className="h-0.5 bg-gradient-to-r from-utama via-aksen to-utama" aria-hidden="true" />
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
@@ -777,6 +778,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           <img src="/assets/jebew-mark.svg" alt="" aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-20 hidden h-80 w-80 opacity-[0.06] md:block" />
           <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-aksen/5" aria-hidden="true" />
+          <div aria-hidden="true" className="kabut pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-aksen/10 blur-2xl" />
           <div aria-hidden="true" className="pola-titik pointer-events-none absolute inset-y-0 right-0 hidden w-64 [mask-image:linear-gradient(to_left,black,transparent)] md:block" />
           <div className="relative grid gap-8 md:grid-cols-[1.5fr_0.7fr] md:items-end">
             <div className="relative">
@@ -819,6 +821,20 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
             </div>
           </div>
         </section>
+
+        <div aria-hidden="true" className="mb-9 overflow-hidden border-y border-garis bg-permukaan py-2.5">
+          <div className="pita items-center gap-8 text-[10px] font-bold uppercase tracking-[0.3em] text-tinta-lemah">
+            {[0, 1].map((ulang) => (
+              <span key={ulang} className="flex shrink-0 items-center gap-8">
+                <span>Mie Jebew</span><span className="text-utama">·</span>
+                <span>Chili Oil</span><span className="text-utama">·</span>
+                <span>Wonton Ayam</span><span className="text-utama">·</span>
+                <span>Pre-order</span><span className="text-utama">·</span>
+                <span>Warung Kak Ikaa</span><span className="text-utama">·</span>
+              </span>
+            ))}
+          </div>
+        </div>
 
         {data.pengaturan.banner_judul && (
           <section className="reveal mb-9 rounded-kartu border border-aksen/30 bg-gradient-to-r from-aksen/15 to-utama/10 px-6 py-5">

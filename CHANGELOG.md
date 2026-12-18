@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.32.0
+
+Sentuhan visual khas yang modern.
+
+### Fitur baru
+
+- **Bilah progres gulir** tipis di atas halaman konsumen, digerakkan CSS murni dengan scroll timeline dan otomatis hilang di browser yang tidak mendukung.
+- **Pita merek berjalan** di bawah hero berisi Mie Jebew, Chili Oil, Wonton Ayam, Pre-order, dan nama warung.
+- **Kabut gradasi ambient** di hero yang bergerak pelan.
+
+### Perbaikan
+
+- Semua animasi baru berhenti saat pengguna memilih pengurangan gerak.
+- Panel mode malam mendapat cahaya hangat tipis agar latar gelap tidak datar.
+
 ## final-v8.31.0
 
 Filter riwayat pengeluaran lebih lengkap.
