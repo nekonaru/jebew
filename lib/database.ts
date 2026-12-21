@@ -93,6 +93,11 @@ export async function denganTransaksi<T>(
   }
 }
 
+/** True bila kode berjalan di dalam denganTransaksi pada permintaan ini. */
+export function dalamTransaksi(): boolean {
+  return konteksTransaksi.getStore() !== undefined;
+}
+
 /** Tutup pool saat proses berhenti. Dipakai oleh skrip pengujian bila diperlukan. */
 export async function tutupKoneksi(): Promise<void> {
   if (kumpulan) {
