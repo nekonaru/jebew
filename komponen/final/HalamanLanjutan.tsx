@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatRupiah, tanggalHariIni } from "@/lib/format.ts";
 import { ambilJson } from "@/komponen/api-klien.ts";
 import { Badge, Dialog, Judul, Kartu, KeadaanKosong, Pesan, Tombol } from "./ui.tsx";
@@ -78,7 +78,12 @@ export default function HalamanLanjutan() {
   const [riwayatResep, setRiwayatResep] = useState<Baris[]>([]);
   const [diagnostik, setDiagnostik] = useState<Baris | null>(null);
 
-  const muat = useCallback(async () => {
+  const sudahDimuat = useRef(new Set<string>());
+  const [memuat, setMemuat] = useState(false);
+  const muat = useCallback(async (paksa = false) => {
+    // Tab yang sudah pernah dibuka memakai data yang masih ada, tanpa permintaan ulang.
+    if (!paksa && sudahDimuat.current.has(tab)) return;
+    setMemuat(true);
     try {
       if (tab === "Promo") {
         const d = await fetch("/api/promo").then(ambilJson<{ promo: Baris[] }>);
@@ -147,7 +152,9 @@ export default function HalamanLanjutan() {
         });
         setMasterBahan(bahan.bahan ?? []); setMasterSupplier(supplier.supplier ?? []);
       }
+      sudahDimuat.current.add(tab);
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal memuat data"); }
+    finally { setMemuat(false); }
   }, [tab]);
   useEffect(() => { void muat(); }, [muat]);
 
@@ -160,7 +167,7 @@ export default function HalamanLanjutan() {
           minimum_belanja: Number(formPromo.minimum_belanja), kuota: Number(formPromo.kuota) }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Promo tersimpan."); setDialog(false); void muat();
+      setJenis("sukses"); setPesan("Promo tersimpan."); setDialog(false); void muat(true);
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan promo"); }
   }
 
@@ -171,7 +178,7 @@ export default function HalamanLanjutan() {
         body: JSON.stringify({ id, status }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Ulasan ditinjau."); void muat();
+      setJenis("sukses"); setPesan("Ulasan ditinjau."); void muat(true);
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal meninjau ulasan"); }
   }
 
@@ -188,7 +195,7 @@ export default function HalamanLanjutan() {
         method: "PUT", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...p, jadwal_harian_aktif: "true" }),
       }).then(ambilJson);
-      setJenis("sukses"); setPesan("Jadwal harian tersimpan dan diaktifkan."); void muat();
+      setJenis("sukses"); setPesan("Jadwal harian tersimpan dan diaktifkan."); void muat(true);
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal menyimpan jadwal"); }
   }
 
@@ -200,7 +207,7 @@ export default function HalamanLanjutan() {
         body: JSON.stringify({ jadwal, libur: [formLibur], hapusLibur: [] }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Hari libur ditambahkan."); setFormLibur({ tanggal: "", keterangan: "" }); void muat();
+      setJenis("sukses"); setPesan("Hari libur ditambahkan."); setFormLibur({ tanggal: "", keterangan: "" }); void muat(true);
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menambah libur"); }
   }
 
@@ -219,7 +226,7 @@ export default function HalamanLanjutan() {
       });
       const hasil = await ambilJson<{ nomor?: string }>(respons);
       setJenis("sukses"); setPesan(hasil.nomor ? `Purchase order ${hasil.nomor} dibuat.` : "Harga supplier tercatat.");
-      void muat();
+      void muat(true);
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal menyimpan data stok"); }
   }
 
@@ -230,7 +237,7 @@ export default function HalamanLanjutan() {
         body: JSON.stringify(badan),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan(pesanSukses); void muat();
+      setJenis("sukses"); setPesan(pesanSukses); void muat(true);
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); }
   }
 
@@ -251,7 +258,7 @@ export default function HalamanLanjutan() {
       await ambilJson(respons);
       setJenis("sukses"); setPesan("Batch ditambahkan dan stok bertambah.");
       setFormBatch({ nomor_batch: "", tanggal_masuk: tanggalHariIni(), tanggal_kedaluwarsa: "", jumlah: "1", harga_satuan: "0" });
-      void muat();
+      void muat(true);
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menambah batch"); }
   }
 
@@ -262,7 +269,7 @@ export default function HalamanLanjutan() {
         body: JSON.stringify({ aksi: "terima", id }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Purchase order diterima. Stok dan riwayat harga diperbarui."); void muat();
+      setJenis("sukses"); setPesan("Purchase order diterima. Stok dan riwayat harga diperbarui."); void muat(true);
     } catch (e) { setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal menerima purchase order"); }
   }
 
@@ -275,7 +282,7 @@ export default function HalamanLanjutan() {
           target_transaksi: Number(formTarget.target_transaksi) }),
       });
       await ambilJson(respons);
-      setJenis("sukses"); setPesan("Target tersimpan."); void muat();
+      setJenis("sukses"); setPesan("Target tersimpan."); void muat(true);
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan target"); }
   }
 
@@ -305,7 +312,8 @@ export default function HalamanLanjutan() {
         className="mb-5 flex gap-2 overflow-x-auto border-b border-garis pb-2 [scrollbar-width:thin]">
         {(GRUP_TAB.find((g) => g.tab.includes(tab))?.tab ?? []).map((nama) => (
           <Tombol key={nama} onClick={() => setTab(nama)} jenis={tab === nama ? "utama" : "sekunder"}
-            ditekan={tab === nama} kelas="min-h-[44px] sm:min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
+            ditekan={tab === nama} memuat={memuat && tab === nama}
+            kelas="min-h-[44px] sm:min-h-[38px] shrink-0 snap-start px-3 text-xs">{nama}</Tombol>
         ))}
       </div>
 
@@ -345,7 +353,7 @@ export default function HalamanLanjutan() {
             if (hapusPromo === null) return;
             void fetch(`/api/promo?id=${hapusPromo}`, { method: "DELETE" })
               .then(ambilJson).then(() => {
-                setJenis("sukses"); setPesan("Promo dihapus."); setHapusPromo(null); void muat();
+                setJenis("sukses"); setPesan("Promo dihapus."); setHapusPromo(null); void muat(true);
               }).catch((err) => {
                 setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menghapus promo");
               });
@@ -555,7 +563,7 @@ export default function HalamanLanjutan() {
                 menu_id: Number(formLangganan.menu_id), jumlah: Number(formLangganan.jumlah),
                 hari: [1, 2, 3, 4, 5], jam: formLangganan.jam, aktif: true }),
             }).then(ambilJson).then(() => {
-              setJenis("sukses"); setPesan("Langganan ditambahkan."); void muat();
+              setJenis("sukses"); setPesan("Langganan ditambahkan."); void muat(true);
             }).catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); });
           }} className="mt-4 grid gap-3 sm:grid-cols-3">
             <div><label htmlFor="lg-nama">Nama pelanggan</label><input id="lg-nama" required value={formLangganan.nama} onChange={(e) => setFormLangganan({ ...formLangganan, nama: e.target.value })} /></div>
@@ -593,7 +601,7 @@ export default function HalamanLanjutan() {
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ...formArtikel, aktif: true }),
               }).then(ambilJson).then(() => {
-                setJenis("sukses"); setPesan("Artikel disimpan."); setFormArtikel({ judul: "", isi: "" }); void muat();
+                setJenis("sukses"); setPesan("Artikel disimpan."); setFormArtikel({ judul: "", isi: "" }); void muat(true);
               }).catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); });
             }} className="space-y-3">
               <div><label htmlFor="ar-judul">Judul</label><input id="ar-judul" required maxLength={150} value={formArtikel.judul} onChange={(e) => setFormArtikel({ ...formArtikel, judul: e.target.value })} /></div>
@@ -719,7 +727,7 @@ export default function HalamanLanjutan() {
                   method: "POST", headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ aksi: "anggaran", ...formAnggaran, jumlah: Number(formAnggaran.jumlah) }),
                 }).then(ambilJson).then(() => {
-                  setJenis("sukses"); setPesan("Anggaran tersimpan."); void muat();
+                  setJenis("sukses"); setPesan("Anggaran tersimpan."); void muat(true);
                 }).catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); });
               }} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <div><label htmlFor="ag-kategori">Kategori</label><input id="ag-kategori" required maxLength={100} value={formAnggaran.kategori} onChange={(e) => setFormAnggaran({ ...formAnggaran, kategori: e.target.value })} /></div>
@@ -757,7 +765,7 @@ export default function HalamanLanjutan() {
                       onClick={() => void fetch("/api/keuangan-lanjutan", {
                         method: "POST", headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ aksi: "lunas", id: Number(h.id) }),
-                      }).then(ambilJson).then(() => { setJenis("sukses"); setPesan("Tagihan lunas."); void muat(); })
+                      }).then(ambilJson).then(() => { setJenis("sukses"); setPesan("Tagihan lunas."); void muat(true); })
                         .catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal melunasi"); })}>Lunas</Tombol>
                   </li>
                 ))}
@@ -798,7 +806,7 @@ export default function HalamanLanjutan() {
                 keterangan: formZona.keterangan, aktif: true }),
             }).then(ambilJson).then(() => {
               setJenis("sukses"); setPesan("Zona kirim disimpan.");
-              setFormZona({ nama: "", tarif: "0", keterangan: "" }); void muat();
+              setFormZona({ nama: "", tarif: "0", keterangan: "" }); void muat(true);
             }).catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan zona"); });
           }} className="mt-4 grid gap-3 sm:grid-cols-3">
             <div><label htmlFor="z-nama">Nama zona</label><input id="z-nama" required maxLength={60} value={formZona.nama} onChange={(e) => setFormZona({ ...formZona, nama: e.target.value })} placeholder="Dekat" /></div>
@@ -824,7 +832,7 @@ export default function HalamanLanjutan() {
                 body: JSON.stringify({ nama: formLokasi.nama, alamat: formLokasi.alamat, aktif: true }),
               }).then(ambilJson).then(() => {
                 setJenis("sukses"); setPesan("Lokasi ditambahkan.");
-                setFormLokasi({ nama: "", alamat: "" }); void muat();
+                setFormLokasi({ nama: "", alamat: "" }); void muat(true);
               }).catch((err) => { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan lokasi"); });
             }} className="mt-3 grid gap-3 sm:grid-cols-3">
               <div><label htmlFor="lk-nama">Nama lokasi</label><input id="lk-nama" required maxLength={100} value={formLokasi.nama} onChange={(e) => setFormLokasi({ ...formLokasi, nama: e.target.value })} /></div>

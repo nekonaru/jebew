@@ -33,6 +33,7 @@ export default function HalamanMenu() {
   const [hapusTarget, setHapusTarget] = useState<{ id: number; nama: string } | null>(null);
   const [edit, setEdit] = useState<number | null>(null);
   const [form, setForm] = useState<Form>(kosong());
+  const [memproses, setMemproses] = useState(false);
   const [pesan, setPesan] = useState("");
   const [jenis, setJenis] = useState<"info" | "sukses" | "galat">("info");
   const [cari, setCari] = useState("");
@@ -64,6 +65,8 @@ export default function HalamanMenu() {
 
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
+    if (memproses) return;
+    setMemproses(true);
     try {
       const data = {
         nama: form.nama, harga: Number(form.harga), deskripsi: form.deskripsi, kategori: form.kategori,
@@ -82,6 +85,7 @@ export default function HalamanMenu() {
       await ambilJson(respons);
       setDialog(false); setJenis("sukses"); setPesan("Menu berhasil disimpan."); void muat();
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); }
+    finally { setMemproses(false); }
   }
 
   function hapus(id: number, nama: string) {
@@ -89,8 +93,9 @@ export default function HalamanMenu() {
   }
 
   async function konfirmasiHapus() {
-    if (!hapusTarget) return;
+    if (!hapusTarget || memproses) return;
     const id = hapusTarget.id;
+    setMemproses(true);
     try {
       const respons = await fetch("/api/menu", {
         method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }),
@@ -98,6 +103,7 @@ export default function HalamanMenu() {
       await ambilJson(respons);
       setJenis("sukses"); setPesan("Menu dihapus."); setHapusTarget(null); void muat();
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menghapus"); }
+    finally { setMemproses(false); }
   }
 
   const tampil = menu.filter((m) => m.nama.toLowerCase().includes(cari.toLowerCase()));
@@ -209,7 +215,7 @@ export default function HalamanMenu() {
             <Tombol jenis="sekunder" onClick={() => setForm({ ...form, varian: [...form.varian, { nama: "", harga_tambahan: "0", aktif: true, resep: [] }] })}>Tambah varian</Tombol>
           </fieldset>
 
-          <Tombol tipe="submit" kelas="w-full">Simpan menu</Tombol>
+          <Tombol tipe="submit" memuat={memproses} kelas="w-full">Simpan menu</Tombol>
         </form>
       </Dialog>
 
@@ -217,7 +223,7 @@ export default function HalamanMenu() {
         <p className="text-sm text-tinta-lemah">Menu {hapusTarget?.nama} akan dihapus. Menu yang masih dipakai preorder aktif tidak bisa dihapus.</p>
         <div className="mt-5 flex gap-3">
           <Tombol onClick={() => setHapusTarget(null)} jenis="sekunder" kelas="flex-1">Batal</Tombol>
-          <Tombol onClick={() => void konfirmasiHapus()} jenis="hapus" kelas="flex-1">Hapus menu</Tombol>
+          <Tombol onClick={() => void konfirmasiHapus()} jenis="hapus" memuat={memproses} kelas="flex-1">Hapus menu</Tombol>
         </div>
       </Dialog>
     </div>

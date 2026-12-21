@@ -1,5 +1,16 @@
 # Riwayat Perubahan
 
+## final-v8.34.0
+
+Interaksi yang lebih cepat dan halus.
+
+### Perbaikan
+
+- **Tombol punya status memuat.** Tombol menampilkan spinner dan tidak bisa ditekan dua kali saat proses berjalan.
+- **Tab Fitur lanjutan tidak memuat ulang.** Data tab yang sudah dibuka dipakai kembali, dan tab aktif menampilkan indikator memuat.
+- **Pemuatan menu paralel.** Empat kueri independen menu, bahan, resep, dan varian dijalankan bersamaan sehingga lebih cepat.
+- **Status memuat pada aksi simpan dan hapus** di halaman Menu serta simpan pengeluaran dan tutup kasir di halaman Keuangan.
+
 ## final-v8.33.0
 
 Optimasi animasi dekoratif.

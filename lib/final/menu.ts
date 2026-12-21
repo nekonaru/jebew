@@ -64,15 +64,17 @@ async function ambilSemuaResep(): Promise<ResepBaris[]> {
 }
 
 async function ambilSemuaVarian(): Promise<VarianTampil[]> {
-  const baris = await query<{
-    id: number; menu_id: number; nama: string; harga_tambahan: number; aktif: boolean;
-  }>("SELECT id, menu_id, nama, harga_tambahan, aktif FROM varian ORDER BY menu_id, id");
-  const item = await query<{
-    varian_id: number; bahan_id: number; jumlah_per_porsi: number; nama_bahan: string; satuan: string;
-  }>(
-    `SELECT iv.varian_id, iv.bahan_id, iv.jumlah_per_porsi, b.nama AS nama_bahan, b.satuan
-     FROM item_varian iv JOIN bahan b ON b.id = iv.bahan_id ORDER BY iv.id`,
-  );
+  const [baris, item] = await Promise.all([
+    query<{
+      id: number; menu_id: number; nama: string; harga_tambahan: number; aktif: boolean;
+    }>("SELECT id, menu_id, nama, harga_tambahan, aktif FROM varian ORDER BY menu_id, id"),
+    query<{
+      varian_id: number; bahan_id: number; jumlah_per_porsi: number; nama_bahan: string; satuan: string;
+    }>(
+      `SELECT iv.varian_id, iv.bahan_id, iv.jumlah_per_porsi, b.nama AS nama_bahan, b.satuan
+       FROM item_varian iv JOIN bahan b ON b.id = iv.bahan_id ORDER BY iv.id`,
+    ),
+  ]);
   const peta = new Map<number, VarianTampil["resep"]>();
   for (const barisItem of item) {
     const daftar = peta.get(barisItem.varian_id) ?? [];
@@ -88,14 +90,17 @@ async function ambilSemuaVarian(): Promise<VarianTampil[]> {
 }
 
 export async function ambilMenu(): Promise<MenuTampil[]> {
-  // Kueri dijalankan berurutan agar aman bila dipanggil di dalam transaksi.
-  const menu = await query<{
-    id: number; nama: string; harga: number; deskripsi: string; kategori: string;
-    foto: string | null; aktif: boolean;
-  }>("SELECT id, nama, harga, deskripsi, kategori, foto, aktif FROM menu ORDER BY kategori, nama");
-  const bahan = await ambilBahanSemua();
-  const resep = await ambilSemuaResep();
-  const varian = await ambilSemuaVarian();
+  // Di luar transaksi kueri berjalan paralel. Di dalam transaksi pg mengantrekannya
+  // pada satu koneksi, jadi hasilnya tetap benar.
+  const [menu, bahan, resep, varian] = await Promise.all([
+    query<{
+      id: number; nama: string; harga: number; deskripsi: string; kategori: string;
+      foto: string | null; aktif: boolean;
+    }>("SELECT id, nama, harga, deskripsi, kategori, foto, aktif FROM menu ORDER BY kategori, nama"),
+    ambilBahanSemua(),
+    ambilSemuaResep(),
+    ambilSemuaVarian(),
+  ]);
 
   const resepPerMenu = new Map<number, ResepBaris[]>();
   for (const baris of resep) {

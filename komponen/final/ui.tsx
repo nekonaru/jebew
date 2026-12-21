@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 export function Tombol({
   children, onClick, jenis = "utama", tipe = "button", nonaktif = false,
-  tidakAktif = false, kelas = "", nama = "", ditekan,
+  tidakAktif = false, memuat = false, kelas = "", nama = "", ditekan,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -12,6 +12,7 @@ export function Tombol({
   tipe?: "button" | "submit";
   nonaktif?: boolean;
   tidakAktif?: boolean;
+  memuat?: boolean;
   kelas?: string;
   nama?: string;
   ditekan?: boolean;
@@ -26,9 +27,14 @@ export function Tombol({
   return (
     <button
       type={tipe} name={nama} aria-pressed={ditekan} aria-disabled={tidakAktif || undefined}
-      disabled={nonaktif} onClick={onClick}
+      aria-busy={memuat || undefined}
+      disabled={nonaktif || memuat} onClick={onClick}
       className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-[var(--gerak-cepat)] ease-[var(--ease-halus)] disabled:cursor-not-allowed disabled:opacity-50 disabled:transform-none ${gaya} ${kelas}`}
     >
+      {memuat && (
+        <span aria-hidden="true"
+          className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      )}
       {children}
     </button>
   );

@@ -29,6 +29,7 @@ export default function HalamanKeuangan() {
   const [jenis, setJenis] = useState<"info" | "sukses" | "galat">("info");
   const [formPengeluaran, setFormPengeluaran] = useState({ kategori_id: "", nama: "", jumlah: "", tanggal: tanggalHariIni(), catatan: "" });
   const [formTutup, setFormTutup] = useState({ tanggal: tanggalHariIni(), kas_fisik: "", catatan: "" });
+  const [memproses, setMemproses] = useState(false);
 
   const muat = useCallback(async () => {
     try {
@@ -67,6 +68,8 @@ export default function HalamanKeuangan() {
 
   async function kirimPengeluaran(e: React.FormEvent) {
     e.preventDefault();
+    if (memproses) return;
+    setMemproses(true);
     try {
       const respons = await fetch("/api/pengeluaran", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -75,10 +78,13 @@ export default function HalamanKeuangan() {
       await ambilJson(respons);
       setDialog(null); setJenis("sukses"); setPesan("Pengeluaran tercatat."); void muat();
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); }
+    finally { setMemproses(false); }
   }
 
   async function kirimTutup(e: React.FormEvent) {
     e.preventDefault();
+    if (memproses) return;
+    setMemproses(true);
     try {
       const respons = await fetch("/api/tutup-kasir", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -87,6 +93,7 @@ export default function HalamanKeuangan() {
       await ambilJson(respons);
       setDialog(null); setJenis("sukses"); setPesan("Tutup kasir tersimpan."); void muat();
     } catch (err) { setJenis("galat"); setPesan(err instanceof Error ? err.message : "Gagal menyimpan"); }
+    finally { setMemproses(false); }
   }
 
   return (
@@ -241,7 +248,7 @@ export default function HalamanKeuangan() {
             <div><label htmlFor="e-tanggal">Tanggal</label><input id="e-tanggal" type="date" required max={tanggalHariIni()} value={formPengeluaran.tanggal} onChange={(e) => setFormPengeluaran({ ...formPengeluaran, tanggal: e.target.value })} /></div>
           </div>
           <div><label htmlFor="e-catatan">Catatan</label><input id="e-catatan" value={formPengeluaran.catatan} onChange={(e) => setFormPengeluaran({ ...formPengeluaran, catatan: e.target.value })} /></div>
-          <Tombol tipe="submit" kelas="w-full">Simpan</Tombol>
+          <Tombol tipe="submit" memuat={memproses} kelas="w-full">Simpan</Tombol>
         </form>
       </Dialog>
 
@@ -250,7 +257,7 @@ export default function HalamanKeuangan() {
           <div><label htmlFor="t-tanggal">Tanggal</label><input id="t-tanggal" type="date" required max={tanggalHariIni()} value={formTutup.tanggal} onChange={(e) => setFormTutup({ ...formTutup, tanggal: e.target.value })} /></div>
           <div><label htmlFor="t-kas">Kas fisik (Rp)</label><input id="t-kas" type="number" min={0} required value={formTutup.kas_fisik} onChange={(e) => setFormTutup({ ...formTutup, kas_fisik: e.target.value })} /></div>
           <div><label htmlFor="t-catatan">Catatan</label><input id="t-catatan" value={formTutup.catatan} onChange={(e) => setFormTutup({ ...formTutup, catatan: e.target.value })} /></div>
-          <Tombol tipe="submit" kelas="w-full">Simpan tutup kasir</Tombol>
+          <Tombol tipe="submit" memuat={memproses} kelas="w-full">Simpan tutup kasir</Tombol>
         </form>
       </Dialog>
     </div>
