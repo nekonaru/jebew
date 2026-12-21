@@ -830,7 +830,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           </div>
         </section>
 
-        <div aria-hidden="true" className="mb-9 overflow-hidden border-y border-garis bg-permukaan py-2.5">
+        <div aria-hidden="true" className="pita-mask mb-9 overflow-hidden border-y border-garis bg-permukaan py-2.5">
           <div className="pita items-center gap-8 text-[10px] font-bold uppercase tracking-[0.3em] text-tinta-lemah">
             {[0, 1].map((ulang) => (
               <span key={ulang} className="flex shrink-0 items-center gap-8">

@@ -99,6 +99,7 @@ html {
 
 body {
   @apply font-isi text-tinta antialiased;
+  caret-color: var(--warna-utama);
   font-size: 15px;
   line-height: 1.6;
   background-color: var(--warna-latar);
@@ -110,6 +111,8 @@ body {
   background: rgba(194, 65, 44, 0.18);
   color: var(--warna-tinta);
 }
+
+a { text-underline-offset: 3px; }
 
 h1, h2, h3, h4 { @apply font-judul; text-wrap: balance; }
 p, li, dd, blockquote { text-wrap: pretty; }
@@ -250,6 +253,10 @@ button:active:not(:disabled) { transition-duration: var(--gerak-cepat); }
 }
 
 /* Pita merek berjalan pelan. Isi diduplikasi agar ulangannya mulus. */
+.pita-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
 .pita {
   display: flex;
   width: max-content;

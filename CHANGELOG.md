@@ -1,5 +1,15 @@
 # Riwayat Perubahan
 
+## final-v8.36.0
+
+Detail halus pada tampilan.
+
+### Perbaikan
+
+- Tepi pita merek memudar dengan mask, bukan terpotong tajam.
+- Warna kursor teks mengikuti warna utama.
+- Jarak garis bawah tautan lebih lega.
+
 ## final-v8.35.0
 
 Informasi ketersediaan di ponsel.
