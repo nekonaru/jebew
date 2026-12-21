@@ -802,6 +802,14 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
                   Lacak pesanan
                 </Link>
               </div>
+              <div className="animasi-muncul mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-tinta-lemah md:hidden"
+                style={{ animationDelay: "240ms" }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-garis bg-permukaan px-3 py-1.5 font-semibold text-tinta">
+                  <span className={`h-1.5 w-1.5 rounded-full ${tokoBuka ? "bg-sukses" : "bg-bahaya"}`} aria-hidden="true" />
+                  {tokoBuka ? "Toko buka" : "Toko tutup"}
+                </span>
+                <span><strong className="font-semibold text-tinta">{tersediaCount}</strong> menu siap dipesan</span>
+              </div>
             </div>
             <div className="relative hidden overflow-hidden rounded-kartu bg-gradient-to-br from-utama to-utama-gelap p-6 text-white md:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}

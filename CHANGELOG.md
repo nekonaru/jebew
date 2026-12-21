@@ -1,5 +1,13 @@
 # Riwayat Perubahan
 
+## final-v8.35.0
+
+Informasi ketersediaan di ponsel.
+
+### Perbaikan
+
+- Ringkasan "Toko buka/tutup" dan jumlah menu siap dipesan kini tampil juga di ponsel pada hero, sebelumnya hanya di layar lebar.
+
 ## final-v8.34.0
 
 Interaksi yang lebih cepat dan halus.
