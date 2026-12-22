@@ -109,6 +109,8 @@ jobs:
           if [ $? -ne 0 ]; then cat server.log; exit 1; fi
 
       - name: Uji integrasi
+        env:
+          URL_UJI: http://localhost:60000
         run: |
           gagal=0
           skrip="uji-api uji-fitur-baru"

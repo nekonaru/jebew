@@ -28,9 +28,10 @@ if (env.IZINKAN_HAPUS_LAJU !== "1") {
   process.exit(1);
 }
 
+const lokal = /localhost|127\.0\.0\.1/.test(env.DATABASE_URL);
 const klien = new pg.Client({
   connectionString: env.DATABASE_URL,
-  ssl: { rejectUnauthorized: env.DATABASE_TLS_VERIFY !== "false" },
+  ssl: lokal ? undefined : { rejectUnauthorized: env.DATABASE_TLS_VERIFY !== "false" },
 });
 try {
   await klien.connect();
