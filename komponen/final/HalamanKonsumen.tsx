@@ -51,25 +51,25 @@ type Hasil = {
 
 const KATEGORI_OPSIONAL = new Set(["Minuman", "Extra Topping"]);
 
-const AKSESEN_KATEGORI: Record<string, { teks: string; garis: string; pinggir: string; ikon: string }> = {
+const AKSESEN_KATEGORI: Record<string, { teks: string; garis: string; ikon: string }> = {
   "Mie Jebew": {
-    teks: "text-utama", garis: "bg-utama", pinggir: "border-t-utama",
+    teks: "text-utama", garis: "bg-utama",
     ikon: "M4 12h16a8 8 0 01-16 0zM8 9c0-2 2-3 4-3s4 1 4 3",
   },
   "Mie Chili Oil": {
-    teks: "text-[#9A5608]", garis: "bg-aksen", pinggir: "border-t-aksen",
+    teks: "text-[#9A5608]", garis: "bg-aksen",
     ikon: "M12 3c1 4-3 5-3 9a3 3 0 006 0c0-2-1-3-1-5 3 2 4 4 4 6a6 6 0 11-12 0c0-4 4-6 6-10z",
   },
   "Wonton Ayam Chili Oil": {
-    teks: "text-orange-700", garis: "bg-orange-500", pinggir: "border-t-orange-500",
+    teks: "text-orange-700", garis: "bg-orange-500",
     ikon: "M4 12a8 8 0 1116 0 8 8 0 01-16 0zM8 12h8M12 8v8",
   },
   "Extra Topping": {
-    teks: "text-amber-700", garis: "bg-amber-500", pinggir: "border-t-amber-500",
+    teks: "text-amber-700", garis: "bg-amber-500",
     ikon: "M12 5v14M5 12h14",
   },
   Minuman: {
-    teks: "text-info", garis: "bg-blue-500", pinggir: "border-t-blue-500",
+    teks: "text-info", garis: "bg-blue-500",
     ikon: "M6 8h12l-1 12H7L6 8zM9 8V5h6v3",
   },
 };
@@ -940,7 +940,7 @@ export default function HalamanKonsumen({ awal }: { awal: DataAwal }) {
           )}
           <div className="daftar-panjang mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tersaring.map((m, indeks) => (
-              <article key={m.id} className={`animasi-muncul group flex flex-col overflow-hidden rounded-kartu border border-t-2 border-garis bg-permukaan shadow-kartu transition-[transform,box-shadow] duration-[var(--gerak-standar)] ease-[var(--ease-halus)] hover:-translate-y-1 hover:shadow-angkat ${AKSESEN_KATEGORI[m.kategori]?.pinggir ?? "border-t-tinta-lemah"}`}
+              <article key={m.id} className="animasi-muncul group flex flex-col overflow-hidden rounded-kartu border border-garis bg-permukaan shadow-kartu transition-[transform,box-shadow] duration-[var(--gerak-standar)] ease-[var(--ease-halus)] hover:-translate-y-1 hover:shadow-angkat"
                 style={{ animationDelay: `${Math.min(indeks, 12) * 35}ms` }}>
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">

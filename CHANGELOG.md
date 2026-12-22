@@ -1,5 +1,13 @@
 # Riwayat Perubahan
 
+## final-v8.37.0
+
+Perapian kartu menu sesuai temuan detektor desain.
+
+### Perbaikan
+
+- Garis aksen di sisi atas kartu menu dihapus karena bentrok dengan sudut membulat. Identitas kategori tetap tampil lewat ikon dan warna label.
+
 ## final-v8.36.0
 
 Detail halus pada tampilan.
