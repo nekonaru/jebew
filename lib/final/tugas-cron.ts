@@ -85,5 +85,11 @@ export async function simpanBackup(): Promise<{ tabel: number; ukuran: number }>
     "INSERT INTO backup_terjadwal (jumlah_tabel, ukuran, isi) VALUES ($1,$2,$3)",
     [Object.keys(isi).length, teks.length, teks],
   );
+  // Simpan hanya tujuh salinan terbaru agar kuota database tidak habis.
+  await jalankan(
+    `DELETE FROM backup_terjadwal WHERE id NOT IN (
+       SELECT id FROM backup_terjadwal ORDER BY id DESC LIMIT 7
+     )`,
+  );
   return { tabel: Object.keys(isi).length, ukuran: teks.length };
 }

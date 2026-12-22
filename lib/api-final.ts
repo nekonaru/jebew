@@ -1,9 +1,27 @@
 // Pembantu bersama untuk handler API final: keamanan, validasi, dan respons galat.
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { ZodError } from "zod";
 import { GalatBisnis } from "./final/galat.ts";
 import { query, querySatu } from "./database.ts";
 import { penggunaSaatIni, type PenggunaSesi } from "./auth.ts";
+
+/** Bandingkan dua rahasia dalam waktu konstan. */
+export function samaAman(a: string, b: string): boolean {
+  const x = createHash("sha256").update(a).digest();
+  const y = createHash("sha256").update(b).digest();
+  return timingSafeEqual(x, y);
+}
+
+/** True bila kunci masih punya jatah pada jendela pembatasan yang berjalan. */
+export async function sisaLaju(kunci: string, batas: number): Promise<boolean> {
+  const baris = await querySatu<{ jumlah: number; reset_pada: number }>(
+    "SELECT jumlah, reset_pada FROM pembatasan_laju WHERE kunci = $1", [kunci],
+  );
+  if (!baris) return true;
+  if (Number(baris.reset_pada) <= Date.now()) return true;
+  return Number(baris.jumlah) < batas;
+}
 
 const BATAS_UKURAN = 128 * 1024;
 

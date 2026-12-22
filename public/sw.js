@@ -1,4 +1,4 @@
-const NAMA = "jebew-shell-v4";
+const NAMA = "jebew-shell-v5";
 const BERKAS = ["/", "/manifest.webmanifest", "/assets/jebew-icon.svg"];
 
 self.addEventListener("install", (peristiwa) => {
@@ -18,8 +18,11 @@ self.addEventListener("fetch", (peristiwa) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
   peristiwa.respondWith(
     fetch(peristiwa.request).then((jawaban) => {
-      const salinan = jawaban.clone();
-      caches.open(NAMA).then((cache) => cache.put(peristiwa.request, salinan)).catch(() => {});
+      // Hanya respons berhasil yang disimpan, agar galat tidak tersaji saat offline.
+      if (jawaban.ok && jawaban.type === "basic") {
+        const salinan = jawaban.clone();
+        caches.open(NAMA).then((cache) => cache.put(peristiwa.request, salinan)).catch(() => {});
+      }
       return jawaban;
     }).catch(() => caches.match(peristiwa.request)),
   );

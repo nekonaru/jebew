@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { galat } from "@/lib/api-final.ts";
+import { galat , samaAman} from "@/lib/api-final.ts";
 import { simpanBackup } from "@/lib/final/tugas-cron.ts";
 
 export const runtime = "nodejs";
@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 function terotorisasi(req: Request): boolean {
   const rahasia = (process.env.CRON_SECRET ?? process.env.CRON_RAHASIA ?? "").trim();
-  return rahasia !== "" && req.headers.get("authorization") === `Bearer ${rahasia}`;
+  return rahasia !== "" && samaAman(req.headers.get("authorization") ?? "", `Bearer ${rahasia}`);
 }
 
 async function jalankan(req: Request) {

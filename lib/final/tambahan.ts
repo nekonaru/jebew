@@ -339,7 +339,7 @@ export async function simpanUlasan(
 
 export async function ambilUlasan(status = "menunggu"): Promise<Baris[]> {
   return query(
-    `SELECT id, kode_lacak, rating, komentar, status, dibuat_pada
+    `SELECT id, kode_lacak, rating, komentar, foto, status, dibuat_pada
      FROM ulasan WHERE status = $1 ORDER BY dibuat_pada DESC LIMIT 200`,
     [status],
   );

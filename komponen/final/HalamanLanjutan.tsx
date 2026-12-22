@@ -369,6 +369,11 @@ export default function HalamanLanjutan() {
               <li key={String(u.id)} className="rounded-xl border border-garis p-3 text-sm">
                 <div className="flex items-center gap-2"><Badge>{String(u.rating)} bintang</Badge><span className="text-xs text-tinta-lemah">{String(u.kode_lacak)}</span></div>
                 <p className="mt-2">{String(u.komentar) || "(tanpa komentar)"}</p>
+                {Boolean(u.foto) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={String(u.foto)} alt="Foto dari pelanggan"
+                    className="mt-2 h-28 w-full max-w-xs rounded-lg object-cover" />
+                )}
                 <div className="mt-3 flex gap-2">
                   <Tombol jenis="sukses" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "diterima")}>Terima</Tombol>
                   <Tombol jenis="hapus" kelas="min-h-[44px] sm:min-h-[38px] px-3 text-xs" onClick={() => void tinjau(Number(u.id), "ditolak")}>Tolak</Tombol>

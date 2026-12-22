@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
 import { jalankan, querySatu } from "@/lib/database.ts";
-import { nomorSama, nomorValid} from "@/lib/wa.ts";
+import { nomorSama, nomorValid } from "@/lib/wa.ts";
 
 export const runtime = "nodejs";
 
@@ -32,8 +32,28 @@ export async function POST(req: Request) {
     if (!ada || !nomorSama(ada.whatsapp, badan.whatsapp)) {
       return NextResponse.json({ pesan: "Kode lacak dan WhatsApp tidak cocok" }, { status: 403 });
     }
-    await jalankan("UPDATE preorder SET bukti_bayar = $1 WHERE id = $2",
-      [badan.data_url, ada.id]);
+    // bukti_bayar tetap untuk nomor referensi teks, gambar disimpan terpisah.
+    await jalankan("UPDATE preorder SET bukti_gambar = $1 WHERE id = $2", [badan.data_url, ada.id]);
     return NextResponse.json({ berhasil: true });
+  } catch (e) { return galat(e) as NextResponse; }
+}
+
+/** Ambil gambar bukti transfer untuk kasir atau pemilik. */
+export async function GET(req: Request) {
+  try {
+    const { penolakan } = await aman(req, "kasir");
+    if (penolakan) return penolakan;
+    const id = Number(new URL(req.url).searchParams.get("id") ?? 0);
+    if (!Number.isInteger(id) || id <= 0) {
+      return NextResponse.json({ pesan: "Id pesanan tidak valid" }, { status: 400 });
+    }
+    const baris = await querySatu<{ gambar: string }>(
+      `SELECT COALESCE(NULLIF(bukti_gambar, ''),
+        CASE WHEN bukti_bayar LIKE 'data:image/%' THEN bukti_bayar ELSE '' END) AS gambar
+       FROM preorder WHERE id = $1`, [id],
+    );
+    return NextResponse.json({ gambar: baris?.gambar ?? "" }, {
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch (e) { return galat(e) as NextResponse; }
 }

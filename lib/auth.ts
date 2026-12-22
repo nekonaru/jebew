@@ -1,9 +1,15 @@
 // Autentikasi pengguna: kata sandi di-hash dengan scrypt, sesi ditandatangani HMAC.
 // Pemeriksaan peran dilakukan di server pada setiap endpoint.
 
-import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { jalankan, query, querySatu } from "./database.ts";
+
+const scryptAsinkron = promisify(scrypt) as (sandi: string, garam: string, panjang: number) => Promise<Buffer>;
+
+// Hash tiruan dipakai saat email tidak ditemukan, agar waktu responsnya sama.
+const HASH_TIRUAN = `${"0".repeat(32)}:${"0".repeat(128)}`;
 
 const NAMA_COOKIE = "jebew_final_sesi";
 const DURASI = 60 * 60 * 12;
@@ -34,6 +40,16 @@ export function cocokKataSandi(kataSandi: string, tersimpan: string): boolean {
   const hash = Buffer.from(hashTeks, "hex");
   if (hash.length < 32) return false;
   const hitung = scryptSync(kataSandi, garam, hash.length);
+  return hash.length === hitung.length && timingSafeEqual(hash, hitung);
+}
+
+/** Versi asinkron agar scrypt tidak memblokir event loop saat login. */
+export async function cocokKataSandiAsinkron(kataSandi: string, tersimpan: string): Promise<boolean> {
+  const [garam, hashTeks] = tersimpan.split(":");
+  if (!garam || !hashTeks || !/^[0-9a-f]{128}$/.test(hashTeks)) return false;
+  const hash = Buffer.from(hashTeks, "hex");
+  if (hash.length < 32) return false;
+  const hitung = await scryptAsinkron(kataSandi, garam, hash.length);
   return hash.length === hitung.length && timingSafeEqual(hash, hitung);
 }
 
@@ -150,7 +166,13 @@ export async function penggunaSaatIni(): Promise<PenggunaSesi | null> {
     [dariToken.jti, dariToken.id],
   );
   if (!sesi) return null;
-  await jalankan("UPDATE sesi_aktif SET terakhir_pakai = (now() AT TIME ZONE 'Asia/Jakarta') WHERE id = $1", [sesi.id]);
+  // Tulis paling sering sekali per lima menit agar tidak membebani database tiap permintaan.
+  await jalankan(
+    `UPDATE sesi_aktif SET terakhir_pakai = (now() AT TIME ZONE 'Asia/Jakarta')
+     WHERE id = $1
+       AND terakhir_pakai < (now() AT TIME ZONE 'Asia/Jakarta') - INTERVAL '5 minutes'`,
+    [sesi.id],
+  );
   return {
     id: baris.id, email: baris.email, nama: baris.nama,
     peran: baris.peran, versi: baris.sesi_versi, jti: dariToken.jti,
@@ -168,7 +190,9 @@ export async function verifikasiLogin(email: string, kataSandi: string): Promise
     sesi_versi: number;
   }>("SELECT id, email, nama, kata_sandi, peran, aktif, sesi_versi FROM pengguna WHERE email = $1", [email]);
 
-  if (!baris || !baris.aktif || !cocokKataSandi(kataSandi, baris.kata_sandi)) return null;
+  // Hash tiruan tetap dijalankan bila email tidak ada, agar waktu respons tidak membocorkan keberadaan akun.
+  const cocok = await cocokKataSandiAsinkron(kataSandi, baris?.kata_sandi ?? HASH_TIRUAN);
+  if (!baris || !baris.aktif || !cocok) return null;
   return { id: baris.id, email: baris.email, nama: baris.nama, peran: baris.peran, versi: Number(baris.sesi_versi) };
 }
 

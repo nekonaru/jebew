@@ -404,8 +404,12 @@ export async function ambilPreorder(filter: FilterPreorder = {}) {
     waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null;
     dibuat_pada: string; diskon: number; ongkir: number; pajak: number;
     markup: number; biaya_layanan: number;
+    tipe_pesanan: string; meja: string; alamat_kirim: string; zona_kirim: string;
+    metode_bayar: string; ada_bukti: boolean;
   }>(`SELECT id, kode, kode_lacak, nama_pelanggan, whatsapp, waktu_ambil, catatan, status,
-        penjualan_id, dibuat_pada, diskon, ongkir, pajak, markup, biaya_layanan
+        penjualan_id, dibuat_pada, diskon, ongkir, pajak, markup, biaya_layanan,
+        tipe_pesanan, meja, alamat_kirim, zona_kirim, metode_bayar,
+        (bukti_gambar <> '' OR bukti_bayar LIKE 'data:image/%') AS ada_bukti
       FROM preorder ${where} ORDER BY id DESC LIMIT $${nilai.length + 1}`,
       [...nilai, Math.min(Math.max(1, filter.batas ?? 500), 501)]);
   const ids = daftar.map((p) => p.id);

@@ -1,5 +1,31 @@
 # Riwayat Perubahan
 
+## final-v8.38.0
+
+Paket perbaikan fungsional dan keamanan dari laporan audit.
+
+### Fitur baru
+
+- **Kartu pre-order admin menampilkan jenis pesanan**, meja, alamat kirim beserta zona, dan metode bayar.
+- **Bukti transfer bisa dilihat** kasir atau pemilik lewat tombol dan dialog gambar, dengan opsi unduh.
+
+### Perbaikan
+
+- Gambar bukti transfer disimpan di kolom sendiri, tidak lagi menimpa nomor referensi teks.
+- Backup harian menyimpan paling banyak tujuh salinan terbaru.
+- Sitemap diperbarui setiap permintaan, bukan membeku saat build.
+- Moderasi ulasan menampilkan foto dari pelanggan.
+- Service worker hanya menyimpan respons berhasil, versi cache dinaikkan.
+
+### Keamanan
+
+- Pemeriksaan kata sandi memakai scrypt asinkron agar tidak memblokir server.
+- Hash tiruan dijalankan untuk email tak dikenal, mencegah enumerasi akun lewat waktu respons.
+- Pembatas 2FA hanya menghitung kegagalan, lima per alamat dan sepuluh per akun.
+- Rahasia Cron dan API key mitra dibandingkan dalam waktu konstan.
+- `/api/health` publik hanya mengembalikan kesiapan dan versi. Rincian operasional hanya untuk pengguna yang masuk.
+- Waktu pakai sesi diperbarui paling sering sekali per lima menit.
+
 ## final-v8.37.0
 
 Perapian kartu menu sesuai temuan detektor desain.

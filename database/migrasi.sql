@@ -215,6 +215,9 @@ INSERT INTO pengaturan (kunci, nilai) VALUES
   ('biaya_kirim', '0')
 ON CONFLICT (kunci) DO NOTHING;
 
+-- Gambar bukti transfer dipisah dari nomor referensi teks.
+ALTER TABLE preorder ADD COLUMN IF NOT EXISTS bukti_gambar TEXT NOT NULL DEFAULT '';
+
 -- Metode bayar, bukti transfer, dan ongkir pada preorder.
 ALTER TABLE preorder
   ADD COLUMN IF NOT EXISTS metode_bayar TEXT NOT NULL DEFAULT 'tunai'

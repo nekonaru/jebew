@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aman, galat, izinLaju } from "@/lib/api-final.ts";
+import { aman, galat, izinLaju , samaAman} from "@/lib/api-final.ts";
 import { querySatu } from "@/lib/database.ts";
 import { batalkanLewatWaktu } from "@/lib/final/tugas-cron.ts";
 
@@ -10,7 +10,7 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   try {
     const rahasia = (process.env.CRON_SECRET ?? process.env.CRON_RAHASIA ?? "").trim();
-    const panggilanCron = rahasia !== "" && req.headers.get("authorization") === `Bearer ${rahasia}`;
+    const panggilanCron = rahasia !== "" && samaAman(req.headers.get("authorization") ?? "", `Bearer ${rahasia}`);
     if (!panggilanCron) {
       const hasil = await aman(req, "masuk");
       if (hasil.penolakan) return hasil.penolakan;

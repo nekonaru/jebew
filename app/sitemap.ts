@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { query } from "@/lib/database.ts";
 
+export const dynamic = "force-dynamic";
+
 /** Peta situs dinamis untuk halaman publik, menu, dan artikel. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dasar = (process.env.SITE_URL ?? "https://jebew-final.vercel.app").replace(/\/$/, "");

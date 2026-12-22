@@ -12,6 +12,8 @@ type Preorder = {
   waktu_ambil: string; catatan: string; status: string; penjualan_id: number | null;
   dibuat_pada: string; total: number;
   diskon?: number; markup?: number; biaya_layanan?: number; ongkir?: number; pajak?: number;
+  tipe_pesanan?: string; meja?: string; alamat_kirim?: string; zona_kirim?: string;
+  metode_bayar?: string; ada_bukti?: boolean;
   items: { menu_id: number; nama_menu: string; nama_varian: string; jumlah: number; subtotal: number }[];
 };
 
@@ -28,6 +30,16 @@ export default function HalamanPreorder() {
   const [jenis, setJenis] = useState<"info" | "sukses" | "galat">("info");
   const [aksi, setAksi] = useState<{ id: number; status: "diproses" | "siap" | "selesai" | "batal" } | null>(null);
   const [memproses, setMemproses] = useState(false);
+  const [bukti, setBukti] = useState<{ id: number; gambar: string } | null>(null);
+
+  async function lihatBukti(id: number) {
+    try {
+      const d = await fetch(`/api/bukti-bayar?id=${id}`).then(ambilJson<{ gambar: string }>);
+      setBukti({ id, gambar: d.gambar ?? "" });
+    } catch (e) {
+      setJenis("galat"); setPesan(e instanceof Error ? e.message : "Gagal memuat bukti transfer");
+    }
+  }
   const [metode, setMetode] = useState<"tunai" | "qris" | "transfer">("tunai");
 
   const urutMuat = useRef(0);
@@ -180,6 +192,21 @@ export default function HalamanPreorder() {
                 </li>
               </ul>
 
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-tinta-lemah">
+                <Badge warna="info">
+                  {p.tipe_pesanan === "dine_in" ? "Makan di tempat" : p.tipe_pesanan === "kirim" ? "Dikirim" : "Ambil di warung"}
+                </Badge>
+                {p.tipe_pesanan === "dine_in" && p.meja && <span>Meja {p.meja}</span>}
+                {p.tipe_pesanan === "kirim" && (
+                  <span>{p.alamat_kirim}{p.zona_kirim ? ` (${p.zona_kirim})` : ""}</span>
+                )}
+                <span>Bayar: {p.metode_bayar ?? "tunai"}</span>
+              </div>
+              {p.ada_bukti && (
+                <Tombol jenis="sekunder" kelas="mt-3 min-h-[44px] sm:min-h-[38px] px-3 text-xs"
+                  onClick={() => void lihatBukti(p.id)}>Lihat bukti transfer</Tombol>
+              )}
+
               {p.catatan && <p className="mt-3 text-xs text-tinta-lemah">Catatan: {p.catatan}</p>}
 
               {(p.status === "baru" || p.status === "diproses" || p.status === "siap") && (
@@ -234,6 +261,22 @@ export default function HalamanPreorder() {
               <Tombol kelas="flex-1" nonaktif={memproses} onClick={() => void kirimAksi()}>{memproses ? "Memproses..." : "Ya, lanjutkan"}</Tombol>
             </div>
           </div>
+        )}
+      </Dialog>
+
+      <Dialog terbuka={bukti !== null} judul="Bukti transfer" padaTutup={() => setBukti(null)}>
+        {bukti?.gambar ? (
+          <div className="space-y-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={bukti.gambar} alt="Bukti transfer pelanggan"
+              className="max-h-[60dvh] w-full rounded-xl border border-garis object-contain" />
+            <a href={bukti.gambar} download={`bukti-transfer-${bukti.id}.png`}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-garis px-4 text-sm font-semibold text-utama hover:bg-latar">
+              Unduh bukti
+            </a>
+          </div>
+        ) : (
+          <p className="text-sm text-tinta-lemah">Bukti transfer tidak ditemukan untuk pesanan ini.</p>
         )}
       </Dialog>
     </div>

@@ -19,7 +19,12 @@ const H = { Cookie: cp };
 
 const sehat = await api("/api/health");
 const isiSehat = sehat.status === 200 ? JSON.parse(sehat.teks) : {};
-catat("health menyertakan statistik", sehat.status === 200 && Boolean(isiSehat.statistik), String(sehat.status));
+catat("health publik tanpa statistik", sehat.status === 200
+  && isiSehat.siap === true && !("statistik" in isiSehat), String(sehat.status));
+const sehatMasuk = await api("/api/health", { headers: H });
+const isiMasuk = sehatMasuk.status === 200 ? JSON.parse(sehatMasuk.teks) : {};
+catat("health masuk menyertakan statistik", sehatMasuk.status === 200
+  && Boolean(isiMasuk.statistik), String(sehatMasuk.status));
 
 const lokasi = await api("/api/lokasi", {
   ...json({ nama: `Cabang Uji ${Date.now().toString().slice(-5)}`, alamat: "Jalan Uji", aktif: true }, cp),
