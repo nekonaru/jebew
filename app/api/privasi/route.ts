@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
+import { aman, bacaJsonTerbatasi, galat, izinLaju, alamatKlien} from "@/lib/api-final.ts";
 import { jalankan, query, querySatu } from "@/lib/database.ts";
 import { nomorSama, nomorWhatsApp, nomorValid} from "@/lib/wa.ts";
 
@@ -12,7 +12,7 @@ const skema = z.object({
 }).strict();
 
 function kunci(req: Request, kode: string): string {
-  return `privasi:${req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal"}:${kode.slice(-4)}`;
+  return `privasi:${alamatKlien(req)}:${kode.slice(-4)}`;
 }
 
 /** Pastikan nomor dan kode lacak benar-benar milik satu pesanan. */

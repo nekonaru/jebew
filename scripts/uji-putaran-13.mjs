@@ -68,6 +68,16 @@ if (hasilPo.kode_lacak) {
     kode_lacak: hasilPo.kode_lacak, whatsapp: "081200000000", rating: 5, komentar: "Enak",
   }));
   catat("ulasan nomor salah ditolak", ulasanSalah.status === 403, String(ulasanSalah.status));
+  const belumSelesai = await api("/api/ulasan", json({
+    kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890", rating: 5, komentar: "Enak",
+  }));
+  catat("ulasan sebelum selesai ditolak", belumSelesai.status === 400, String(belumSelesai.status));
+  const idUji = JSON.parse((await api("/api/preorder?status=semua", { headers: H })).teks)
+    .preorder.find((p) => p.kode_lacak === hasilPo.kode_lacak)?.id;
+  await api("/api/preorder", {
+    method: "PUT", headers: { "Content-Type": "application/json", Cookie: cp },
+    body: JSON.stringify({ id: idUji, status: "selesai", metode: "tunai" }),
+  });
   const ulasan = await api("/api/ulasan", json({
     kode_lacak: hasilPo.kode_lacak, whatsapp: "081234567890",
     rating: 5, komentar: "Enak", foto: gambar,

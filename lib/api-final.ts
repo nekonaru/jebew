@@ -6,6 +6,13 @@ import { GalatBisnis } from "./final/galat.ts";
 import { query, querySatu } from "./database.ts";
 import { penggunaSaatIni, type PenggunaSesi } from "./auth.ts";
 
+/** Alamat klien dari header platform, dipakai semua endpoint dengan aturan sama. */
+export function alamatKlien(permintaan: Request): string {
+  return permintaan.headers.get("x-real-ip")
+    ?? permintaan.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim()
+    ?? "lokal";
+}
+
 /** Bandingkan dua rahasia dalam waktu konstan. */
 export function samaAman(a: string, b: string): boolean {
   const x = createHash("sha256").update(a).digest();

@@ -48,6 +48,13 @@ if (hasilPo.kode_lacak) {
       .preorder.find((p) => p.kode_lacak === hasilPo.kode_lacak).id, status: "siap" }),
   });
   catat("status siap diterima", dapur.status === 200, String(dapur.status));
+  const idUji = JSON.parse((await api("/api/preorder?status=semua", { headers: { Cookie: cp } })).teks)
+    .preorder.find((p) => p.kode_lacak === hasilPo.kode_lacak).id;
+  const tuntaskan = await api("/api/preorder", {
+    method: "PUT", headers: { "Content-Type": "application/json", Cookie: cp },
+    body: JSON.stringify({ id: idUji, status: "selesai", metode: "tunai" }),
+  });
+  catat("pesanan selesai sebelum ulasan", tuntaskan.status === 200, String(tuntaskan.status));
   const notif = await api("/api/notifikasi?batas=10", { headers: { Cookie: cp } });
   catat("notifikasi tercatat", notif.status === 200 && JSON.parse(notif.teks).notifikasi.length > 0, String(notif.status));
   const lacak = await api(`/api/lacak?kode=${hasilPo.kode_lacak}`);

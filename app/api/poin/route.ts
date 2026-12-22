@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, galat, izinLaju } from "@/lib/api-final.ts";
+import { aman, galat, izinLaju, alamatKlien} from "@/lib/api-final.ts";
 import { ambilPoin } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 import { nomorSama } from "@/lib/wa.ts";
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   try {
     const { penolakan } = await aman(req, "publik");
     if (penolakan) return penolakan;
-    const alamat = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal";
+    const alamat = alamatKlien(req);
     if (!(await izinLaju(`poin:${alamat}`, 30, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });
     }

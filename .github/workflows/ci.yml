@@ -44,3 +44,86 @@ jobs:
 
       - name: Build produksi
         run: npm run build
+
+  integrasi:
+    name: Uji integrasi dengan Postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jebew
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Ambil kode sumber
+        uses: actions/checkout@v4
+
+      - name: Pasang Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pasang dependensi
+        run: npm ci
+
+      - name: Siapkan variabel uji
+        run: |
+          cat > .env.local <<'EOF'
+          DATABASE_URL=postgresql://postgres:postgres@localhost:5432/jebew
+          RAHASIA_SESI=kunci-uji-ci-jebew
+          WHATSAPP_ADMIN=6282173282591
+          IZINKAN_HAPUS_LAJU=1
+          EOF
+
+      - name: Siapkan database
+        run: npm run siap:supabase
+
+      - name: Buka jam sepanjang hari untuk uji
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d jebew -c "
+            UPDATE pengaturan SET nilai = CASE
+              WHEN kunci IN ('jam_tutup', 'preorder_jam_tutup') THEN '23:59'
+              ELSE '00:00' END
+            WHERE kunci IN ('jam_buka', 'jam_tutup', 'preorder_jam_buka', 'preorder_jam_tutup');"
+
+      - name: Build produksi
+        run: npm run build
+
+      - name: Jalankan server
+        run: |
+          npm run start -- -p 60000 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:60000/api/health; then break; fi
+            sleep 2
+          done
+          curl -sf http://localhost:60000/api/health
+          if [ $? -ne 0 ]; then cat server.log; exit 1; fi
+
+      - name: Uji integrasi
+        run: |
+          gagal=0
+          skrip="uji-api uji-fitur-baru"
+          for n in $(seq 2 22); do skrip="$skrip uji-putaran-$n"; done
+          for s in $skrip; do
+            echo "::group::$s"
+            # Data contoh dimuat ulang per skrip agar stok dan pengaturan tidak saling memengaruhi.
+            npm run muat:contoh > /dev/null || gagal=1
+            PGPASSWORD=postgres psql -h localhost -U postgres -d jebew -q -c "
+              UPDATE pengaturan SET nilai = CASE
+                WHEN kunci IN ('jam_tutup', 'preorder_jam_tutup') THEN '23:59'
+                ELSE '00:00' END
+              WHERE kunci IN ('jam_buka', 'jam_tutup', 'preorder_jam_buka', 'preorder_jam_tutup');"
+            node scripts/$s.mjs || gagal=1
+            node scripts/bersihkan-laju.mjs --iya > /dev/null || true
+            echo "::endgroup::"
+          done
+          if [ $gagal -ne 0 ]; then cat server.log; exit 1; fi

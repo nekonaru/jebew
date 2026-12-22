@@ -324,10 +324,13 @@ export async function simpanUlasan(
   kodeLacak: string, rating: number, komentar: string, foto = "",
 ): Promise<void> {
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new GalatBisnis("Rating 1 sampai 5");
-  const ada = await querySatu<{ id: number }>(
-    "SELECT id FROM preorder WHERE kode_lacak = $1", [kodeLacak.trim().toUpperCase()],
+  const ada = await querySatu<{ id: number; status: string }>(
+    "SELECT id, status FROM preorder WHERE kode_lacak = $1", [kodeLacak.trim().toUpperCase()],
   );
   if (!ada) throw new GalatBisnis("Pesanan tidak ditemukan");
+  if (ada.status !== "selesai") {
+    throw new GalatBisnis("Ulasan bisa dikirim setelah pesanan selesai");
+  }
   await jalankan(
     `INSERT INTO ulasan (kode_lacak, rating, komentar, foto) VALUES ($1,$2,$3,$4)
      ON CONFLICT (kode_lacak) DO UPDATE SET rating = EXCLUDED.rating,

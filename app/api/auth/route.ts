@@ -5,7 +5,7 @@ import {
   buatTantangan2FA, buatToken, cabutSesi, daftarkanSesi,
   penggunaSaatIni, pilihanCookie, verifikasiLogin,
 } from "@/lib/auth.ts";
-import { asalValid, galat, izinLaju, bacaJsonTerbatasi } from "@/lib/api-final.ts";
+import { asalValid, galat, izinLaju, bacaJsonTerbatasi, alamatKlien} from "@/lib/api-final.ts";
 import { querySatu } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -31,9 +31,7 @@ export async function POST(permintaan: Request) {
     }
     const badan = skemaLogin.parse(await bacaJsonTerbatasi(permintaan));
     const email = badan.email.toLowerCase();
-    const alamat = permintaan.headers.get("x-real-ip")
-      ?? permintaan.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim()
-      ?? "lokal";
+    const alamat = alamatKlien(permintaan);
     const kunci = `login:${alamat}:${email}`;
     const kunciKasar = `login-kasar:${alamat}`;
     // Batas total permintaan login untuk melindungi biaya scrypt; batas kegagalan tetap di bawah.

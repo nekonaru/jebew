@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { aman, galat, izinLaju } from "@/lib/api-final.ts";
+import { aman, galat, izinLaju, alamatKlien} from "@/lib/api-final.ts";
 import { query } from "@/lib/database.ts";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   try {
     const { penolakan } = await aman(req, "publik");
     if (penolakan) return penolakan;
-    const alamat = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal";
+    const alamat = alamatKlien(req);
     if (!(await izinLaju(`rekomendasi:${alamat}`, 120, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });
     }

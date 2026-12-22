@@ -1,5 +1,20 @@
 # Riwayat Perubahan
 
+## final-v8.39.0
+
+Pengerasan platform dan pengujian integrasi otomatis.
+
+### Fitur baru
+
+- **Job CI integrasi** menjalankan Postgres 16, memasang skema dan data contoh, lalu menjalankan seluruh skrip uji dengan data yang dimuat ulang per skrip.
+
+### Perbaikan
+
+- **Content-Security-Policy** ditambahkan bersama header keamanan lain, membatasi sumber skrip, gaya, gambar, dan koneksi.
+- **Satu helper alamat klien** dipakai semua endpoint, tidak lagi campur `x-real-ip` dan `x-forwarded-for`.
+- **Notifikasi kedaluwarsa sekali sehari** per batch, bukan berulang tiap hari selama tiga hari.
+- **Ulasan hanya setelah pesanan selesai**, mencegah ulasan untuk pesanan yang belum diterima.
+
 ## final-v8.38.0
 
 Paket perbaikan fungsional dan keamanan dari laporan audit.

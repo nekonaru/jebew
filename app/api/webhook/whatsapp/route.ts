@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { galat, izinLaju } from "@/lib/api-final.ts";
+import { galat, izinLaju, alamatKlien} from "@/lib/api-final.ts";
 import { lacakPreorder } from "@/lib/final/transaksi.ts";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     if (!rahasia) {
       return NextResponse.json({ pesan: "Webhook belum dikonfigurasi" }, { status: 503 });
     }
-    const alamat = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal";
+    const alamat = alamatKlien(req);
     if (!(await izinLaju(`webhook:${alamat}`, 60, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });
     }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
+import { aman, galat, izinLaju , bacaJsonTerbatasi, alamatKlien} from "@/lib/api-final.ts";
 import { ambilPreorder, selesaikanPreorder, simpanPreorder, ubahStatusPreorder } from "@/lib/final/transaksi.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { susunPesanWhatsApp, tautanWhatsApp, nomorValid} from "@/lib/wa.ts";
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
   try {
     const { penolakan } = await aman(req, "publik");
     if (penolakan) return penolakan;
-    const kunci = `preorder:${req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal"}`;
+    const kunci = `preorder:${alamatKlien(req)}`;
     if (!(await izinLaju(kunci, 5, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak pre-order. Coba lagi sebentar." }, { status: 429 });
     }

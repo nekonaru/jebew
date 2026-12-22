@@ -48,11 +48,19 @@ export async function peringatanKedaluwarsa(): Promise<{ dibuat: number }> {
     "SELECT nilai FROM pengaturan WHERE kunci = 'whatsapp_admin'",
   );
   const tujuan = (process.env.WHATSAPP_ADMIN ?? "").trim() || (baris[0]?.nilai ?? "").trim();
+  let dibuat = 0;
   for (const b of batch) {
-    await catatNotifikasi(null, tujuan,
-      `Peringatan: batch ${b.nomor_batch} dari ${b.nama} kedaluwarsa ${String(b.tanggal_kedaluwarsa).slice(0, 10)}. Sisa ${b.sisa}.`);
+    const pesan = `Peringatan: batch ${b.nomor_batch} dari ${b.nama} kedaluwarsa ${String(b.tanggal_kedaluwarsa).slice(0, 10)}. Sisa ${b.sisa}.`;
+    // Satu peringatan per batch per hari.
+    const sudah = await query(
+      `SELECT 1 FROM notifikasi WHERE pesan = $1
+       AND dicatat_pada::date = (now() AT TIME ZONE 'Asia/Jakarta')::date`, [pesan],
+    );
+    if (sudah.length > 0) continue;
+    await catatNotifikasi(null, tujuan, pesan);
+    dibuat += 1;
   }
-  return { dibuat: batch.length };
+  return { dibuat };
 }
 
 /** Batalkan preorder aktif yang sudah lewat waktu ambil. */

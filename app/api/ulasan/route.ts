@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, bacaJsonTerbatasi, galat, izinLaju } from "@/lib/api-final.ts";
+import { aman, bacaJsonTerbatasi, galat, izinLaju, alamatKlien} from "@/lib/api-final.ts";
 import { ambilUlasan, simpanUlasan, tinjauUlasan } from "@/lib/final/tambahan.ts";
 import { querySatu } from "@/lib/database.ts";
 import { nomorSama, nomorValid} from "@/lib/wa.ts";
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   try {
     const { penolakan } = await aman(req, "publik");
     if (penolakan) return penolakan;
-    const alamat = req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal";
+    const alamat = alamatKlien(req);
     if (!(await izinLaju(`ulasan:${alamat}`, 10, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak pengiriman. Coba lagi sebentar." }, { status: 429 });
     }

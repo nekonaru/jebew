@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { aman, galat, izinLaju , bacaJsonTerbatasi} from "@/lib/api-final.ts";
+import { aman, galat, izinLaju , bacaJsonTerbatasi, alamatKlien} from "@/lib/api-final.ts";
 import { ambilSlotWaktu, simpanSlotWaktu } from "@/lib/final/pengaturan.ts";
 import { penggunaSaatIni } from "@/lib/auth.ts";
 import { jamMenitWIB, tanggalHariIni, tanggalValid } from "@/lib/format.ts";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   try {
-    const kunci = `slot:${req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "lokal"}`;
+    const kunci = `slot:${alamatKlien(req)}`;
     if (!(await izinLaju(kunci, 200, 60 * 1000))) {
       return NextResponse.json({ pesan: "Terlalu banyak permintaan. Coba lagi sebentar." }, { status: 429 });
     }
